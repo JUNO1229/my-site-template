@@ -725,3 +725,13 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 }
 @media(min-width:961px){.mon .rooms.fit .acard.compact .ac-n b{font-size:clamp(14px,calc(var(--rowh,40px)*.3),16px)}}
 @container (max-width:178px){.mon .rooms.fit .acard.compact .ac-n b,.acard.compact .ac-n b{font-size:13px}.mon .rooms.fit .acard.compact .ac-t,.acard.compact .ac-t{font-size:11.5px}.acard.compact .warn-ic svg{width:12px;height:12px}}
+/* 좁은 칸에서도 치료상태를 글자 그대로 표시 (글자·여백을 줄이고, 충돌은 빨간 테두리로만 표시) */
+@container (max-width:178px){
+  .acard.compact .ac-s .pill .full{display:inline}.acard.compact .ac-s .pill .short{display:none}
+  .acard.compact .ac-s .pill{width:auto;height:auto;padding:1px 4px;font-size:9.5px;letter-spacing:-.3px}.acard.compact .ac-s .pill .ic{display:none}
+  .acard.compact .warn-ic{display:none}
+  .acard.compact{gap:3px;padding-left:5px;padding-right:0}
+  .mon .rooms.fit .acard.compact .ac-t,.acard.compact .ac-t{font-size:11px;letter-spacing:-.3px}
+  .acard.compact .icon-btn{width:15px;margin-left:-1px}
+  .acard.compact .ac-n{gap:3px}.acard.compact .ac-opt{width:14px;min-width:14px;height:14px;padding:0;font-size:9.5px}
+}
