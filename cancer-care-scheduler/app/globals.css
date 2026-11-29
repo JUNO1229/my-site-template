@@ -757,3 +757,19 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 .setpage .card{padding:12px 16px;gap:8px;margin-bottom:10px}.setpage .row{gap:8px 10px}.setpage label{font-size:12.5px;gap:3px}.setpage input{height:36px;font-size:13.5px}.setpage .row.sub{padding-left:12px}
 @media(min-width:961px){main:has(.setpage),main:has(.adminpage){padding-bottom:14px}}
 @media(max-width:960px){.fitscroll{overflow:visible}.adminpage .tblwrap.fixhead{max-height:calc(100dvh - 170px);min-height:320px}}
+
+/* ===== 사용자 화면 점검 · 치료정보 구조 설문: 한 화면에 들어오는 레이아웃 ===== */
+.devmon>.toolbar,.survey>.toolbar{margin:4px 0 10px;gap:8px 10px}.devmon>.toolbar h2,.survey>.toolbar h2{font-size:18px}
+.devmon>.card{padding:10px 16px;gap:4px;margin-bottom:10px!important}.devmon .ulist{gap:8px}.devmon .ucard{padding:10px 16px;gap:8px}.devmon .sec2{margin:16px 0 8px}
+.survey .svbar{margin-bottom:10px}.survey .svintro{padding:12px 18px;gap:6px;margin-bottom:10px;font-size:13px}
+@media(min-width:961px){
+  main:has(.devmon),main:has(.survey){padding-bottom:14px}
+  .survey .fitscroll .svwrap{overflow:visible}
+  .survey .fitscroll .survtbl th:first-child{border-top-left-radius:var(--r-l)}.survey .fitscroll .survtbl th:last-child{border-top-right-radius:var(--r-l)}
+}
+@media(min-width:961px){
+  .survey .fitscroll{padding:0 4px 0 0;border-radius:var(--r-l)}
+  .survey .fitscroll .survtbl th{top:0}
+  .survey .fitscroll .survtbl th:first-child,.survey .fitscroll .survtbl th:last-child{border-radius:0}
+  .survey .fitscroll .svwrap{border-radius:0;box-shadow:none}
+}

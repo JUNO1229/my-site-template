@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/api";
 import { useToast } from "@/lib/toast";
+import { useFitRows } from "@/lib/ui";
 import Link from "next/link";
 import { applyCatalog, compact, describe, parsePlan, shortOf, type CatEntry, type PlanItem } from "@/lib/planParse";
 import { RULE_CASES, hash } from "@/lib/planSurvey";
@@ -74,10 +75,19 @@ export default function PlanSurvey() {
     const lines = [head.join(",")]; for (const r of all) { for (const a of answers.filter((x) => x.key === r.key)) lines.push([r.sec === "A" ? "표기규칙" : "환자 치료정보", r.key, r.raw.replace(/\n/g, " / "), r.to.join(" / "), r.questions.join(" / "), a.name || a.user, a.verdict === "ok" ? "맞음" : a.verdict === "fix" ? "다름" : "", a.answer, a.at].map((v) => csvEscape(String(v))).join(",")); }
     const url = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" })); const a = document.createElement("a"); a.href = url; a.download = "치료정보_설문_응답.csv"; a.click(); URL.revokeObjectURL(url);
   };
+  const fitRef = useFitRows([ready, loaded, catVer, sec, filter]); // 안내·표 영역을 화면 아래 끝까지 채우고 그 안에서 스크롤
   if (!ready || !loaded || !catVer) return <div className="card"><p>불러오는 중…</p></div>;
   return (
     <div className="survey">
       <div className="toolbar"><h2>치료정보 구조 설문</h2><span className="hint">환자 치료정보를 항목·횟수가 구분되는 구조로 바꾸기 위해, 현재 기재 방식을 어떻게 해석했는지 확인받는 페이지입니다.</span></div>
+      <div className="toolbar svbar">
+        <div className="seg"><button className={sec === "A" ? "on" : ""} onClick={() => setSec("A")}>표기 규칙 확인 {doneA}/{rowsA.length}</button><button className={sec === "B" ? "on" : ""} onClick={() => setSec("B")}>현재 환자 치료정보 {doneB}/{rowsB.length}</button></div>
+        <div className="seg">{([["all", "전체"], ["todo", "미응답"], ["q", "질문 있는 것"]] as const).map(([k, t]) => <button key={k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>{t}</button>)}</div>
+        <span className="qwrap"><Icon name="search" size={16} /><input className="qinput" placeholder="기재 내용 검색" value={kw} onChange={(e) => setKw(e.target.value)} /></span>
+        {canAll && <button className="btn-soft" onClick={exportCsv}><Icon name="download" size={16} />응답 CSV</button>}
+        {!canAnswer && <span className="hint">조회전용 계정은 답변할 수 없습니다.</span>}
+      </div>
+      <div className="fitscroll" ref={fitRef}>
       <div className="card svintro">
         <b>확인 방법</b>
         <ol><li><b>①</b> 지금 적는 방식 → <b>②</b> 새 방식으로 바꾼 모습 → <b>③</b> 저희가 읽은 뜻을 차례로 보세요.</li>
@@ -85,13 +95,6 @@ export default function PlanSurvey() {
           <li>입력하면 자동 저장되고, 언제든 다시 열어 고칠 수 있습니다. 환자 이름은 표시하지 않습니다.</li></ol>
         <small className="hint" style={{ display: "block", marginBottom: 6 }}>약식 표기·인식 약어는 <b>치료항목 설정</b>에서 정한 값을 기준으로 표시됩니다.{(me?.role === "admin" || me?.role === "manager") && <> <Link href="/treatment-settings" className="linkbtn" style={{ display: "inline" }}>치료항목 설정 열기 →</Link></>}</small>
         <small className="hint">용어: 주N = 주 N회, 월N = 월 N회, 격주N = 2주에 N회 · 옵션은 이니셜(J·K·C·S)로 표시 · 포·정 = 총 수량 · 페인잼머(PJ) 뒤의 도수·림프·파동·역박동 = 후속치료</small>
-      </div>
-      <div className="toolbar svbar">
-        <div className="seg"><button className={sec === "A" ? "on" : ""} onClick={() => setSec("A")}>표기 규칙 확인 {doneA}/{rowsA.length}</button><button className={sec === "B" ? "on" : ""} onClick={() => setSec("B")}>현재 환자 치료정보 {doneB}/{rowsB.length}</button></div>
-        <div className="seg">{([["all", "전체"], ["todo", "미응답"], ["q", "질문 있는 것"]] as const).map(([k, t]) => <button key={k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>{t}</button>)}</div>
-        <span className="qwrap"><Icon name="search" size={16} /><input className="qinput" placeholder="기재 내용 검색" value={kw} onChange={(e) => setKw(e.target.value)} /></span>
-        {canAll && <button className="btn-soft" onClick={exportCsv}><Icon name="download" size={16} />응답 CSV</button>}
-        {!canAnswer && <span className="hint">조회전용 계정은 답변할 수 없습니다.</span>}
       </div>
       <div className="tblwrap svwrap">
         <table className="survtbl">
@@ -108,6 +111,7 @@ export default function PlanSurvey() {
                 <td data-label="⑤ 사용자 답변"><SaveCell row={r} mine={mineMap.get(r.key)} others={othersOf(r.key)} canAnswer={canAnswer} onSave={save} /></td>
               </tr>))}</tbody>
         </table>
+      </div>
       </div>
     </div>
   );

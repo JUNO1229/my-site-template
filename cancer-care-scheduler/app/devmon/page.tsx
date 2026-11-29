@@ -5,6 +5,7 @@ import { ROLE_LABEL, isAdmin, roleLabel, type Role } from "@/lib/perm";
 import { menuFor } from "@/lib/menu";
 import { api } from "@/lib/api";
 import { useToast } from "@/lib/toast";
+import { useFitRows } from "@/lib/ui";
 import { Icon } from "@/components/Icons";
 
 interface U { id: number; username: string; name: string; role: Role; roomIds: string[]; allRooms?: boolean; active: boolean; mustChange: boolean; lastLogin: string | null }
@@ -28,6 +29,7 @@ export default function DevMon() {
   const { me, db } = useStore(); const { toast } = useToast();
   const [users, setUsers] = useState<U[]>([]); const [rw, setRw] = useState(false); const [busy, setBusy] = useState("");
   useEffect(() => { if (isAdmin(me) && !me?.viewAs) api<{ users: U[] }>("/api/users").then((r) => setUsers(r.users)).catch((e) => toast(e.message, "err")); }, [me]); // eslint-disable-line
+  const fitRef = useFitRows([me?.role, users.length]); // 계정 목록을 화면 아래 끝까지 채우고 그 안에서 스크롤
   if (!isAdmin(me)) return <div className="card"><p>시스템관리자만 사용할 수 있는 화면입니다.</p></div>;
   const go = async (u: U, href: string) => {
     setBusy(u.username + href);
@@ -43,6 +45,7 @@ export default function DevMon() {
         <label className="chk"><input type="checkbox" checked={rw} onChange={(e) => setRw(e.target.checked)} />저장 허용 (테스트용 — 켜면 그 사용자 권한으로 등록·수정이 실제 데이터에 반영됩니다)</label>
         <p className="hint" style={{ margin: "6px 0 0" }}>기본은 읽기 전용이라 어떤 화면을 눌러도 데이터가 바뀌지 않습니다. 점검 중에는 화면 상단에 주황색 바가 표시되고, 거기서 종료할 수 있습니다.</p>
       </div>
+      <div className="fitscroll" ref={fitRef}>
       <div className="ulist">
         {users.map((u) => {
           const self = u.id === me?.id; const links = menuFor(u.role);
@@ -60,6 +63,7 @@ export default function DevMon() {
       <div className="sec2">권한별 기능 일람</div>
       <div className="tblwrap"><table className="matrix"><thead><tr><th>기능</th>{ROLES.map((r) => <th key={r}>{ROLE_LABEL[r]}</th>)}</tr></thead>
         <tbody>{MATRIX.map(([f, m]) => <tr key={f}><td>{f}</td>{ROLES.map((r) => <td key={r} className={m[r] ? "ok" : "no"}>{m[r] ?? "—"}</td>)}</tr>)}</tbody></table></div>
+      </div>
     </div>
   );
 }
