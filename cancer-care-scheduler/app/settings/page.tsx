@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import type { Item, Room } from "@/lib/types";
 import { PageSkeleton } from "@/components/Ui";
 import { useToast } from "@/lib/toast";
+import { useFitRows } from "@/lib/ui";
 
 export default function Settings() {
   const { db, me, ready, refresh } = useStore();
@@ -13,6 +14,7 @@ export default function Settings() {
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
   const { toast } = useToast();
   useEffect(() => { setRooms(db.rooms); setItems(db.items.map((i) => ({ ...i, slotText: i.slots.join(",") }))); }, [db]);
+  const fitRef = useFitRows([ready, me?.role, rooms.length, items.length]); // 설정 목록을 화면 아래 끝까지 채우고 그 안에서 스크롤
   if (!ready) return <PageSkeleton />;
   if (!isAdmin(me)) return <p className="err">시스템관리자만 접근할 수 있습니다.</p>;
   const saveAll = async () => {
@@ -24,8 +26,9 @@ export default function Settings() {
     } catch (e) { setErr((e as Error).message); }
   };
   return (
-    <>
+    <div className="setpage">
       <div className="toolbar"><h2>치료실 설정</h2><button className="primary" onClick={saveAll}>전체 저장</button>{msg && <span className="ok">{msg}</span>}{err && <span className="err">{err}</span>}</div>
+      <div className="fitscroll" ref={fitRef}>
       {rooms.map((r) => (
         <section key={r.id} className="card">
           <div className="row"><label>치료실<input value={r.name} onChange={(e) => setRooms(rooms.map((x) => x.id === r.id ? { ...x, name: e.target.value } : x))} /></label>
@@ -37,6 +40,7 @@ export default function Settings() {
               <label>동시 수용 인원<input type="number" min={1} value={i.capacity} onChange={(e) => setItems(items.map((x) => x.id === i.id ? { ...x, capacity: Number(e.target.value) } : x))} /></label>
               <label>시작시간 목록(HH:MM, 쉼표)<input value={i.slotText} onChange={(e) => setItems(items.map((x) => x.id === i.id ? { ...x, slotText: e.target.value } : x))} /></label></div>))}
         </section>))}
-    </>
+      </div>
+    </div>
   );
 }

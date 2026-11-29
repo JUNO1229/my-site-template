@@ -749,3 +749,11 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 @media(min-width:961px){main:has(.fillpage){padding-bottom:14px}.fillpage{min-height:0}}
 .fillpage>.toolbar{margin:4px 0 10px;gap:8px 10px}.fillpage>.toolbar h2{font-size:18px}
 @media(max-width:960px){.hmain>.tblwrap{max-height:calc(100dvh - 170px);min-height:320px;overflow:auto}}
+
+/* ===== 치료실 설정 · 계정·접속기록: 한 화면에 들어오는 레이아웃 ===== */
+.setpage>.toolbar,.adminpage>.toolbar{margin:4px 0 10px;gap:8px 10px}.setpage>.toolbar h2,.adminpage>.toolbar h2{font-size:18px}
+.adminpage .toolbar+.toolbar,.adminpage .toolbar .hint{margin-top:0}.adminpage>.toolbar .hint,.adminpage .toolbar .hint{font-size:12px;line-height:1.5}
+.fitscroll{overflow:auto;min-height:0;padding:2px 4px 2px 2px;overscroll-behavior:contain}
+.setpage .card{padding:12px 16px;gap:8px;margin-bottom:10px}.setpage .row{gap:8px 10px}.setpage label{font-size:12.5px;gap:3px}.setpage input{height:36px;font-size:13.5px}.setpage .row.sub{padding-left:12px}
+@media(min-width:961px){main:has(.setpage),main:has(.adminpage){padding-bottom:14px}}
+@media(max-width:960px){.fitscroll{overflow:visible}.adminpage .tblwrap.fixhead{max-height:calc(100dvh - 170px);min-height:320px}}

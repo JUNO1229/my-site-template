@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { confirmType } from "@/lib/util";
 import ImportPanel from "@/components/ImportPanel";
 import { useToast } from "@/lib/toast";
+import { useFitRows } from "@/lib/ui";
 
 interface U { id: number; username: string; name: string; role: Role; roomIds: string[]; allRooms?: boolean; active: boolean; mustChange: boolean; lastLogin: string | null }
 interface Log { ts: string; username: string | null; action: string; detail: string }
@@ -38,6 +39,7 @@ export default function Admin() {
     api<{ logs: Log[] }>("/api/audit").then((r) => setLogs(r.logs)).catch(() => {});
   }, []);
   useEffect(() => { if (isAdmin(me)) load(); }, [me, load]);
+  const fitRef = useFitRows([me?.role, tab, users.length, logs.length, backups.length]); // 표·관리 영역을 화면 아래 끝까지 채운다
   if (!me) return <p>불러오는 중…</p>;
   if (!isAdmin(me)) return <p className="err">시스템관리자만 접근할 수 있습니다.</p>;
 
@@ -59,7 +61,7 @@ export default function Admin() {
   const toggleRoom = (id: string) => setEdit((e) => e && { ...e, roomIds: e.roomIds?.includes(id) ? e.roomIds.filter((x) => x !== id) : [...(e.roomIds ?? []), id] });
 
   return (
-    <>
+    <div className="adminpage">
       <div className="toolbar"><h2>계정·접속기록</h2>
         <div className="seg">{([["users", "계정 관리"], ["audit", "접속·변경 기록"], ["data", "데이터 가져오기·관리"]] as const).map(([k, t]) =>
           <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{t}</button>)}</div></div>
@@ -67,21 +69,21 @@ export default function Admin() {
       {tab === "users" && (<>
         <div className="toolbar"><button className="primary" onClick={() => setEdit({ role: "therapist", roomIds: [], active: true })}>+ 계정 발급</button>
           <span className="hint">{ROLE_OPTS.map((r) => `${r.label}: ${r.desc}`).join("  |  ")}</span></div>
-        <div className="tblwrap"><table className="tbl"><thead><tr><th>아이디</th><th>이름</th><th>권한</th><th>담당 치료실</th><th>상태</th><th>최근 로그인</th><th /></tr></thead>
+        <div className="tblwrap fixhead" ref={fitRef}><table className="tbl compact"><thead><tr><th>아이디</th><th>이름</th><th>권한</th><th>담당 치료실</th><th>상태</th><th>최근 로그인</th><th /></tr></thead>
           <tbody>{users.map((u) => (<tr key={u.id}><td>{u.username}</td><td>{u.name}</td><td>{roleLabel(u)}</td>
             <td>{u.role === "therapist" ? <>{u.roomIds.map((id) => db.rooms.find((r) => r.id === id)?.name ?? id).join(", ") || "-"}{u.allRooms && <em className="tmpbadge" style={{ background: "#dbeafe", color: "#1e40af" }}>전체 치료실</em>}</> : "전체"}</td>
             <td>{!u.active ? "사용중지" : u.mustChange ? "비밀번호 변경 대기" : "정상"}</td><td>{fmt(u.lastLogin)}</td>
             <td><button onClick={() => setEdit({ ...u })}>수정</button></td></tr>))}</tbody></table></div></>)}
       {tab === "audit" && (
-        <div className="tblwrap"><table className="tbl"><thead><tr><th>시각(KST)</th><th>사용자</th><th>작업</th><th>내용</th></tr></thead>
+        <div className="tblwrap fixhead" ref={fitRef}><table className="tbl compact"><thead><tr><th>시각(KST)</th><th>사용자</th><th>작업</th><th>내용</th></tr></thead>
           <tbody>{logs.map((l, i) => (<tr key={i}><td>{fmt(l.ts)}</td><td>{l.username ?? "-"}</td><td>{l.action}</td><td>{l.detail}</td></tr>))}</tbody></table></div>)}
-      {tab === "data" && (<><ImportPanel />
+      {tab === "data" && (<div className="fitscroll" ref={fitRef}><ImportPanel />
         <div className="card"><p>현재 환자명부와 스케줄은 <b>가상 데모 데이터</b>일 수 있습니다. 실제 운영 전에 삭제하고 시작하세요.</p>
           <div className="row"><button onClick={() => data("demo")}>데모 데이터로 교체</button><button onClick={purge}>명부에 없는 자동 생성 환자·스케줄 정리</button><button className="danger" onClick={() => data("clear")}>환자·스케줄 전체 삭제</button></div></div>
         <div className="card"><p><b>삭제 직전 자동 백업</b> (최근 10개) — 전체 삭제·데모 교체·정리·가져오기 시 삭제 직전 상태가 저장되며, 아래에서 복원할 수 있습니다.</p>
           {backups.length === 0 ? <p className="hint">저장된 백업이 없습니다.</p> : (
-            <table className="tbl"><thead><tr><th>저장 시각</th><th>사유</th><th>환자</th><th>스케줄</th><th>실행자</th><th /></tr></thead>
-              <tbody>{backups.map((b) => (<tr key={b.id}><td>{fmt(b.createdAt)}</td><td>{b.reason}</td><td>{b.patients}명</td><td>{b.appts}건</td><td>{b.by ?? "-"}</td><td><button onClick={() => restore(b)}>복원</button></td></tr>))}</tbody></table>)}</div></>)}
+            <div className="tblwrap" style={{ boxShadow: "none" }}><table className="tbl"><thead><tr><th>저장 시각</th><th>사유</th><th>환자</th><th>스케줄</th><th>실행자</th><th /></tr></thead>
+              <tbody>{backups.map((b) => (<tr key={b.id}><td>{fmt(b.createdAt)}</td><td>{b.reason}</td><td>{b.patients}명</td><td>{b.appts}건</td><td>{b.by ?? "-"}</td><td><button onClick={() => restore(b)}>복원</button></td></tr>))}</tbody></table></div>)}</div></div>)}
       {edit && (
         <div className="overlay" onClick={() => setEdit(null)}><div className="modal" onClick={(e) => e.stopPropagation()}>
           <h3>{edit.id ? "계정 수정" : "계정 발급"}</h3>
@@ -99,6 +101,6 @@ export default function Admin() {
           {err && <p className="err">{err}</p>}
           <div className="actions"><span style={{ flex: 1 }} /><button onClick={() => setEdit(null)}>취소</button><button className="primary" onClick={save}>저장</button></div>
         </div></div>)}
-    </>
+    </div>
   );
 }
