@@ -12,6 +12,7 @@ import DateField from "@/components/DateField";
 import { Icon } from "@/components/Icons";
 import TodayDate from "@/components/TodayDate";
 import { useToast } from "@/lib/toast";
+import { useFitRows } from "@/lib/ui";
 
 const blank: Omit<Patient, "id"> = { chartNo: "", name: "", ward: "1", bed: "", admitDate: "", dischargeDate: "", plan: "", notes: "", contractAmount: null };
 export default function Patients() {
@@ -32,6 +33,7 @@ export default function Patients() {
   }, []);
   const [edit, setEdit] = useState<(Omit<Patient, "id"> & { id?: string }) | null>(null);
   const [tempOnly, setTempOnly] = useState(false);
+  const tblRef = useFitRows([ready, view, q, showVacant, tempOnly, db.patients.length, db.sickrooms.length]); // 표를 화면 아래 끝까지 채운다
   if (!ready) return <PageSkeleton />;
   const registry = db.patients.filter((p) => p.source !== "auto");
   const isEnded = (p: Patient) => p.status === "discharged";
@@ -53,7 +55,7 @@ export default function Patients() {
   const set = (k: keyof Patient, v: string) => setEdit((e) => e && { ...e, [k]: v });
   return (
     <>
-      <div className="fillpage">
+      <div className="regpage">
       <div className="toolbar"><h2>환자명부</h2><TodayDate />
         <div className="tabgroup">
         <div className="seg" role="tablist">
@@ -67,7 +69,7 @@ export default function Patients() {
         <div className="toolbtns">{editable && <button className="primary" onClick={() => setEdit(blank)}>+ 환자 등록</button>}
         <button className={`histbtn ${view === "ended" ? "on" : ""}`} aria-pressed={view === "ended"} onClick={() => setView(view === "ended" ? "in" : "ended")}><Icon name="clock" size={17} />이전환자기록</button></div>
         {view === "in" && canViewSickrooms(me) && <label className="chk vacchk"><input type="checkbox" checked={showVacant} onChange={(e) => setShowVacant(e.target.checked)} />빈병실 표시({vacant.length})</label>}</div>
-      <div className="tblwrap fixhead">
+      <div className="tblwrap fixhead" ref={tblRef}>
         <table className="tbl compact"><thead><tr><th>병동</th><th>병실</th><th>환자명</th><th>차트번호</th><th>입원일</th><th>{view === "ended" ? "퇴원·종료일" : "퇴원예정"}</th>{editable && <th title="치료계약금액(본인부담, 만원)">계약금액</th>}<th>치료정보</th><th>참고사항</th><th /></tr></thead>
           <tbody>{rows.map((r, i) => r.vacant || !r.p ? (
             <tr key={`v${i}`} className="vacant"><td>{/^\d/.test(r.bed) ? r.bed[0] : ""}</td><td>{r.bed}</td><td>(빈병실)</td><td colSpan={editable ? 7 : 6} /></tr>

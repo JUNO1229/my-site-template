@@ -735,3 +735,12 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
   .acard.compact .icon-btn{width:15px;margin-left:-1px}
   .acard.compact .ac-n{gap:3px}.acard.compact .ac-opt{width:14px;min-width:14px;height:14px;padding:0;font-size:9.5px}
 }
+
+/* ===== 환자명부: 한 화면에 들어오는 레이아웃 ===== */
+.regpage .toolbar{margin:4px 0 10px;gap:8px 10px}.regpage .toolbar h2{font-size:18px}
+.regpage .todaychip{height:40px;padding:0 14px;font-size:13px}
+.regpage .tabgroup{gap:10px}.regpage .seg button{padding:6px 12px}.regpage .sumbox{min-height:40px;padding:2px 14px}.regpage .sumbox b{font-size:15px}
+.regpage .toolbar .qinput{height:40px;min-width:150px;width:180px}.regpage .toolbar .primary,.regpage .histbtn{height:40px;padding:0 14px}
+.regpage .tbl.compact td{padding-top:7px;padding-bottom:7px}
+@media(min-width:961px){main:has(.regpage){padding-bottom:14px}}
+@media(max-width:960px){.regpage .tblwrap.fixhead{max-height:calc(100dvh - 170px);min-height:320px}}
