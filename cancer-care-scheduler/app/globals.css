@@ -773,3 +773,4 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
   .survey .fitscroll .survtbl th:first-child,.survey .fitscroll .survtbl th:last-child{border-radius:0}
   .survey .fitscroll .svwrap{border-radius:0;box-shadow:none}
 }
+.regpage .tbl.compact td.plan{width:42%;min-width:240px}.regpage .tbl.compact td.notes{width:30%;min-width:180px}
