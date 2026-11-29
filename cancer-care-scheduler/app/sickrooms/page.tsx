@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useFitRows } from "@/lib/ui";
 import { useStore } from "@/lib/store";
 import { canEditSickrooms, canViewSickrooms } from "@/lib/perm";
 import { usage, type RoomState } from "@/lib/sickroom";
@@ -21,6 +22,7 @@ export default function Sickrooms() {
   const { toast } = useToast();
   const today = todayStr();
   const rows = useMemo(() => usage(db.sickrooms, db.patients, today), [db.sickrooms, db.patients, today]);
+  const fitRef = useFitRows([ready, db.sickrooms.length, only]); // 화면 아래 끝까지 채운다
   if (!ready) return <PageSkeleton />;
   if (!canViewSickrooms(me)) return <p className="err">병실관리는 치료실 담당자 계정에서는 사용할 수 없습니다.</p>;
   const active = rows.filter((x) => x.state === "운영중");
@@ -31,7 +33,7 @@ export default function Sickrooms() {
   const del = async () => { if (!edit || !confirm(`병실 ${edit.r.roomNo} 정보를 삭제합니다.`)) return; try { await deleteSickroom(edit.r.roomNo); toast("병실을 삭제했습니다"); setEdit(null); setErr(""); } catch (e) { setErr((e as Error).message); } };
   return (
     <>
-      <div className="fillpage">
+      <div className="fillpage" ref={fitRef}>
       <div className="toolbar"><h2>병실관리</h2>
         <div className="seg">{([["", "전체"], ["vacant", "빈 병상 있음"], ["empty", "환자 없는 병실"], ["ended", "시작전·종료"]] as const).map(([k, t]) =>
           <button key={k} className={only === k ? "on" : ""} onClick={() => setOnly(k)}>{t}</button>)}</div>

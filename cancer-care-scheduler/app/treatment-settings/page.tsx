@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useFitRows } from "@/lib/ui";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/api";
 import { useToast } from "@/lib/toast";
@@ -21,6 +22,7 @@ export default function TreatmentSettings() {
   const [cedit, setCedit] = useState<Partial<Cycle> & { pw?: string; pm?: string; eo?: string } | null>(null);
   const [err, setErr] = useState(""); const [cat, setCat] = useState(""); const [kw, setKw] = useState("");
   const can = canEditPatients(me);
+  const fitRef = useFitRows([items.length, cycles.length, tab]); // 화면 아래 끝까지 채운다
   const load = useCallback(() => api<{ items: TItem[]; cycles: Cycle[] }>("/api/treatments").then((r) => { setItems(r.items); setCycles(r.cycles); }).catch((e) => toast(e.message, "err")), [toast]);
   useEffect(() => { load(); }, [load]);
   const shown = useMemo(() => items.filter((t) => (!cat || t.category === cat) && (!kw || [t.name, t.short, ...t.aliases].some((x) => x.includes(kw)))), [items, cat, kw]);
@@ -50,7 +52,7 @@ export default function TreatmentSettings() {
   const preview = edit ? (() => { const wk = Number(edit.wk) || 0; return `${edit.short || edit.name || "항목"}${edit.variantText?.trim() ? edit.variantText.split(",")[0].trim().toUpperCase() + (edit.maxStage || "") : ""}${edit.kind === "qty" ? `90${edit.unit ?? ""}` : wk ? `주${wk}` : "주2"}`; })() : "";
 
   return (
-    <div className="tsettings fillpage">
+    <div className="tsettings fillpage" ref={fitRef}>
       <div className="toolbar"><h2>치료항목 설정</h2>
         <span className="hint">치료 명칭·약식 표기·치료주기를 관리합니다. 여기서 정한 약식 표기는 환자명부 치료정보 요약에, 인식 약어는 기존 표기 해석에 사용됩니다.</span></div>
       <div className="toolbar tsbar">

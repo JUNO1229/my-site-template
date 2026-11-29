@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useFitRows } from "@/lib/ui";
 import { Icon } from "@/components/Icons";
 import { PageSkeleton, Skeleton } from "@/components/Ui";
 import DateField from "@/components/DateField";
@@ -55,10 +56,11 @@ export default function PatientHistory() {
     a.href = url; a.download = `환자명부_${detail.date}.csv`; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
     toast(`${detail.date} 환자명부 ${pts.length}명을 CSV로 내보냈습니다`);
   };
+  const fitRef = useFitRows([ready, list?.length, sel, !!detail]); // 화면 아래 끝까지 채운다
   if (!ready || list === null) return <PageSkeleton />;
 
   return (
-    <div className="fillpage">
+    <div className="fillpage" ref={fitRef}>
       <div className="toolbar">
         <h2>이전환자명부</h2>
         <span className="hint" style={{ margin: 0 }}>매일 24:00(한국시간)에 그날의 환자명부가 자동 저장됩니다</span>
