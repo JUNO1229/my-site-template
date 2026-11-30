@@ -120,11 +120,16 @@ export default function Patients() {
           <h3>{edit.id ? "환자 수정" : "환자 등록"}</h3>
           <div className="row"><label>환자명<input value={edit.name} onChange={(e) => set("name", e.target.value)} /></label>
             <label>차트번호<input value={edit.chartNo} onChange={(e) => set("chartNo", e.target.value)} /></label></div>
-          <div className="row"><label>병동<select value={edit.ward} onChange={(e) => set("ward", e.target.value)}>
-            {WARDS_LIST.map((w) => <option key={w} value={w}>{w || "(없음)"}</option>)}</select></label>
-            <label>병실<input value={edit.bed} onChange={(e) => set("bed", e.target.value)} /></label></div>
-          <div className="row"><label>입원일<DateField value={edit.admitDate} allowClear onChange={(v) => set("admitDate", v)} /></label>
-            <label>퇴원(예정)일<DateField value={edit.dischargeDate} allowClear onChange={(v) => set("dischargeDate", v)} /></label></div>
+          <div className="fieldlabel">구분</div>
+          <div className="chips">
+            <button type="button" className={`chip ${edit.ward !== "외" ? "on" : ""}`} onClick={() => edit.ward === "외" && setEdit({ ...edit, ward: "1" })}>입원</button>
+            <button type="button" className={`chip ${edit.ward === "외" ? "on" : ""}`} onClick={() => setEdit({ ...edit, ward: "외", bed: "" })}>외래</button>
+          </div>
+          {edit.ward !== "외" && <div className="row"><label>병동<select value={edit.ward} onChange={(e) => set("ward", e.target.value)}>
+            {WARDS_LIST.filter((w) => w !== "외").map((w) => <option key={w} value={w}>{w || "(없음)"}</option>)}</select></label>
+            <label>병실<input value={edit.bed} onChange={(e) => set("bed", e.target.value)} /></label></div>}
+          <div className="row"><label>입원일/시작일<DateField value={edit.admitDate} allowClear onChange={(v) => set("admitDate", v)} /></label>
+            <label>퇴원/종료(예정)일<DateField value={edit.dischargeDate} allowClear onChange={(v) => set("dischargeDate", v)} /></label></div>
           <label>치료계약금액(본인부담, 만원 단위)<input type="number" min={0} value={edit.contractAmount ?? ""} onChange={(e) => setEdit((x) => x && { ...x, contractAmount: e.target.value === "" ? null : Number(e.target.value) })} /></label>
           <label>치료정보<input value={edit.plan} onChange={(e) => set("plan", e.target.value)} /></label>
           <label>참고사항<input value={edit.notes} onChange={(e) => set("notes", e.target.value)} /></label>
