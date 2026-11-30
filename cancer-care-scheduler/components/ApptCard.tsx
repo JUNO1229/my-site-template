@@ -27,7 +27,7 @@ interface Props {
 /** C09 일정 카드 — 진행 중은 그라데이션, 지난 일정은 50% 투명 */
 export default function ApptCard({ a, patient, item, room, conflict, today, nowMin, me, onOpen, onStatus, showRoom = true, delay = 0, compact = false, hideItem = false }: Props) {
   const s = toMin(a.time), e = s + (item?.duration ?? 50);
-  const current = a.date === today && !isOff(a.status) && nowMin >= s && nowMin < e;
+  const current = a.date === today && a.status === "예약" && nowMin >= s && nowMin < e; // 이미 완료 처리한 일정은 진행 중으로 강조하지 않는다(글자가 안 보이던 문제)
   const past = !current && (a.date < today || (a.date === today && nowMin >= e));
   const can = canEditRoom(me, item?.roomId); const { openMove } = useUi();
   const menu = [
