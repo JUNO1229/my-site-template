@@ -11,7 +11,7 @@ export const GET = route(async (req) => {
   need(isDate(from) && isDate(to), "기간이 올바르지 않습니다");
   if ((Date.parse(to!) - Date.parse(from!)) / 86400000 > 400) throw new HttpError(400, "조회 기간이 너무 깁니다(최대 400일)");
   const rows = pid
-    ? await q("SELECT * FROM appts WHERE appt_date BETWEEN $1 AND $2 AND patient_id=$3 ORDER BY appt_date,appt_time", [from, to, pid])
+    ? await q("SELECT * FROM appts WHERE appt_date BETWEEN $1 AND $2 AND patient_id = ANY($3::text[]) ORDER BY appt_date,appt_time", [from, to, pid.split(",").filter(Boolean).slice(0, 50)])
     : await q("SELECT * FROM appts WHERE appt_date BETWEEN $1 AND $2 ORDER BY appt_date,appt_time", [from, to]);
   return { appts: rows.map(mAppt) };
 });

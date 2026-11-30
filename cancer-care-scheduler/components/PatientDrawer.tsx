@@ -4,7 +4,7 @@ import { Avatar } from "./Ui";
 import { Icon } from "./Icons";
 import { useAppts, useStore } from "@/lib/store";
 import { useUi } from "@/lib/ui";
-import { addDays, dow, todayStr, toMin } from "@/lib/util";
+import { addDays, dow, todayStr, toMin, recLabel, samePerson } from "@/lib/util";
 import type { Patient } from "@/lib/types";
 import { api } from "@/lib/api";
 import { useToast } from "@/lib/toast";
@@ -27,7 +27,8 @@ export default function PatientDrawer({ p, canSeeAmount, canEdit, onClose, onEdi
   };
   const [closing, setClosing] = useState(false);
   const today = todayStr();
-  const appts = useAppts(addDays(today, -180), addDays(today, 90), p.id);
+  const recs = samePerson(db.patients, p); // 병동 이동·퇴원 전 기록의 일정도 함께 보여준다
+  const appts = useAppts(addDays(today, -180), addDays(today, 90), recs.map((r) => r.id).join(","));
   const close = () => { setClosing(true); setTimeout(onClose, 200); };
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".overlay:not(.drawer-wrap)")) close(); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }); // eslint-disable-line
   const itemOf = (id: string) => db.items.find((i) => i.id === id);
@@ -69,7 +70,7 @@ export default function PatientDrawer({ p, canSeeAmount, canEdit, onClose, onEdi
           </div>
           <div className="dsec"><h4>치료정보</h4><p className="dtext">{p.plan || "등록된 치료정보가 없습니다"}</p></div>
           <div className="dsec"><h4>참고사항</h4><p className="dtext">{p.notes || "등록된 참고사항이 없습니다"}</p></div>
-          <div className="dsec"><h4>치료 현황 <small>최근 6개월 ~ 향후 3개월</small></h4>
+          <div className="dsec"><h4>치료 현황 <small>최근 6개월 ~ 향후 3개월{recs.length > 1 ? ` · 이전 기록 포함(${recs.filter((r) => r.id !== p.id).map(recLabel).join(", ")})` : ""}</small></h4>
             <div className="kpis"><div className="kpi s-예약"><b>{cnt("예약")}</b>예약</div><div className="kpi s-완료"><b>{cnt("완료")}</b>완료</div><div className="kpi s-연기"><b>{cnt("연기")}</b>연기</div><div className="kpi s-취소"><b>{cnt("취소")}</b>취소</div></div></div>
           <div className="dsec"><h4>다음 치료 일정</h4>{upcoming.length ? <div className="hlist">{upcoming.map((a) => <Row key={a.id} a={a} />)}</div> : <p className="hint">예정된 치료가 없습니다</p>}</div>
           <div className="dsec"><h4>최근 치료 이력</h4>{recent.length ? <div className="hlist">{recent.map((a) => <Row key={a.id} a={a} />)}</div> : <p className="hint">최근 치료 이력이 없습니다</p>}</div>

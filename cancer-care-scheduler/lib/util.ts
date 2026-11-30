@@ -45,3 +45,13 @@ export function fmtMan(n: number): string {
   if (eok === 0) return `${man.toLocaleString("ko-KR")}만원`;
   return man === 0 ? `${eok.toLocaleString("ko-KR")}억원` : `${eok.toLocaleString("ko-KR")}억 ${man.toLocaleString("ko-KR")}만원`;
 }
+
+/** 같은 사람의 환자 기록 모두(병동 이동·퇴원 후 재입원·외래 전환·예전 자동 생성 기록 포함).
+ *  이름이 같고 차트번호가 같거나 한쪽이 비어 있으면 같은 사람으로 본다(차트번호가 서로 다르면 동명이인). */
+export function samePerson(patients: Patient[], p?: Patient): Patient[] {
+  if (!p) return [];
+  const charts = new Set(patients.filter((x) => x.name === p.name && x.chartNo).map((x) => x.chartNo));
+  return patients.filter((x) => x.id === p.id || (x.name === p.name && (x.chartNo === p.chartNo || ((!x.chartNo || !p.chartNo) && charts.size <= 1))));
+}
+/** 기록 구분 표시: "3병동(퇴원)", "외래" 등 */
+export const recLabel = (p: Patient) => `${p.ward === "외" ? "외래" : p.ward ? p.ward + "병동" : "병동 없음"}${p.status === "discharged" ? "(퇴원)" : ""}`;
