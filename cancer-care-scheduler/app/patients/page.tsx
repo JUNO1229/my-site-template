@@ -134,7 +134,7 @@ export default function Patients() {
           <label>치료정보<input value={edit.plan} onChange={(e) => set("plan", e.target.value)} /></label>
           <label>참고사항<input value={edit.notes} onChange={(e) => set("notes", e.target.value)} /></label>
           <div className="actions">
-            {edit.id && isAdmin(me) && <button className="danger" onClick={async () => { if (confirm("환자와 모든 스케줄이 삭제됩니다.")) { try { await deletePatient(edit.id!); toast("환자를 삭제했습니다"); setEdit(null); } catch (e) { setErr((e as Error).message); } } }}>삭제</button>}
+            {edit.id && isAdmin(me) && <button className="danger" onClick={async () => { if (confirm("이 환자 기록을 삭제합니다. (스케줄이 있는 환자는 삭제되지 않으며, 퇴원/종료 처리만 가능합니다)")) { try { await deletePatient(edit.id!); toast("환자를 삭제했습니다"); setEdit(null); } catch (e) { setErr((e as Error).message); } } }}>삭제</button>}
             <span style={{ flex: 1 }} /><button onClick={() => setEdit(null)}>취소</button>
             <button className="primary" onClick={async () => { if (!edit.name) return; try { await savePatient(edit); toast("환자 정보를 저장했습니다"); setEdit(null); setErr(""); } catch (e) { setErr((e as Error).message); } }}>저장</button></div>{err && <p className="err">{err}</p>}
         </div></div>)}
