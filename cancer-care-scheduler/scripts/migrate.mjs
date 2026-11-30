@@ -59,7 +59,9 @@ for (const st of [`CREATE TABLE IF NOT EXISTS patient_snapshots (
 `CREATE TABLE IF NOT EXISTS audit_log (
   id BIGSERIAL PRIMARY KEY, ts TIMESTAMPTZ NOT NULL DEFAULT now(), username TEXT, action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '')`]) await q(st);
 
-await q("CREATE UNIQUE INDEX IF NOT EXISTS patients_name_ward_uq ON patients(name, ward)");
+// 같은 이름·병동은 현재 환자(퇴원 제외) 중 한 명만 — 퇴원 기록은 남기고 재입원·외래 기록을 새로 만들 수 있게 한다
+await q("DROP INDEX IF EXISTS patients_name_ward_uq");
+await q("CREATE UNIQUE INDEX IF NOT EXISTS patients_name_ward_active_uq ON patients(name, ward) WHERE status<>'discharged'");
 await q("ALTER TABLE patients ADD COLUMN IF NOT EXISTS contract_amount INT");
 await q("ALTER TABLE users ADD COLUMN IF NOT EXISTS all_rooms BOOLEAN NOT NULL DEFAULT false");
 await q("ALTER TABLE appts DROP CONSTRAINT IF EXISTS appts_status_check");

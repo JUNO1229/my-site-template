@@ -24,7 +24,7 @@ export async function mergeTemp(tempId: string, realId: string) {
 }
 /** 환자명부에 같은 이름의 환자가 (정확히 1명) 등록되면 같은 이름의 임시 환자를 자동으로 합친다. */
 export async function adoptTemps() {
-  const pairs = await q(`SELECT t.id AS tid, (array_agg(r.id))[1] AS rid FROM patients t JOIN patients r ON r.name=t.name AND r.source='registry'
+  const pairs = await q(`SELECT t.id AS tid, (array_agg(r.id))[1] AS rid FROM patients t JOIN patients r ON r.name=t.name AND r.source='registry' AND r.status<>'discharged'
     WHERE t.source='temp' GROUP BY t.id HAVING count(r.id)=1`);
   let moved = 0, n = 0;
   for (const p of pairs) { const m = await mergeTemp(p.tid, p.rid); moved += m.moved; n++; }
@@ -34,7 +34,7 @@ export async function adoptTemps() {
 /** 같은 이름·병동 자리를 차지하고 있는 다른 환자 정리: 스케줄 기록에서 자동 생성된(숨겨진) 환자나 임시 환자면 스케줄을 옮기고 지운다.
  *  환자명부에 정식 등록된 환자면 어디에 있는지 알려주는 오류를 낸다. */
 export async function clearNameWard(id: string, name: string, ward: string) {
-  const rows = await q("SELECT id,source,status FROM patients WHERE name=$1 AND ward=$2 AND id<>$3", [name, ward, id]);
+  const rows = await q("SELECT id,source,status FROM patients WHERE name=$1 AND ward=$2 AND id<>$3 AND status<>'discharged'", [name, ward, id]);
   let moved = 0;
   for (const c of rows) {
     if (c.source === "auto" || c.source === "temp") {

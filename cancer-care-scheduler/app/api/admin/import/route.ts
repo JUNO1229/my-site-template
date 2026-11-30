@@ -16,8 +16,8 @@ export const POST = route(async (req) => {
       contract_amount: Number.isInteger(r.contract_amount) && (r.contract_amount as number) >= 0 ? r.contract_amount : null }));
     const keep = (c: string) => `${c}=CASE WHEN EXCLUDED.${c}<>'' THEN EXCLUDED.${c} ELSE patients.${c} END`;
     const conflict = b.kind === "patients"
-      ? `ON CONFLICT (name,ward) DO UPDATE SET ${["chart_no", "bed", "admit_date", "discharge_date", "plan", "notes"].map(keep).join(",")},contract_amount=COALESCE(EXCLUDED.contract_amount,patients.contract_amount),source='registry'`
-      : "ON CONFLICT (name,ward) DO NOTHING";
+      ? `ON CONFLICT (name,ward) WHERE status<>'discharged' DO UPDATE SET ${["chart_no", "bed", "admit_date", "discharge_date", "plan", "notes"].map(keep).join(",")},contract_amount=COALESCE(EXCLUDED.contract_amount,patients.contract_amount),source='registry'`
+      : "ON CONFLICT (name,ward) WHERE status<>'discharged' DO NOTHING";
     const r = await q(`WITH x AS (SELECT * FROM json_to_recordset($1::json) AS t(name text,ward text,chart_no text,bed text,admit_date text,discharge_date text,plan text,notes text,contract_amount int)),
       ins AS (INSERT INTO patients(id,chart_no,name,ward,bed,admit_date,discharge_date,plan,notes,contract_amount,source)
         SELECT gen_random_uuid()::text,chart_no,name,ward,bed,admit_date,discharge_date,plan,notes,contract_amount,'${b.kind === "stubs" ? "auto" : "registry"}' FROM x ${conflict} RETURNING (xmax=0) AS inserted)
@@ -31,7 +31,7 @@ export const POST = route(async (req) => {
       .map((r) => ({ name: str(r.name, 50), ward: str(r.ward, 5), appt_date: r.appt_date, appt_time: r.appt_time, item_id: str(r.item_id), opt: str(r.opt) === "J" ? "" : str(r.opt) === "무료" ? "기타" : str(r.opt), status: str(r.status), memo: str(r.memo, 300) }));
     const r = await q(`WITH x AS (SELECT * FROM json_to_recordset($1::json) AS t(name text,ward text,appt_date text,appt_time text,item_id text,opt text,status text,memo text)),
       ins AS (INSERT INTO appts(id,patient_id,appt_date,appt_time,item_id,opt,status,memo,created_by)
-        SELECT gen_random_uuid()::text,p.id,x.appt_date,x.appt_time,x.item_id,x.opt,x.status,x.memo,'import' FROM x JOIN patients p ON p.name=x.name AND p.ward=x.ward
+        SELECT gen_random_uuid()::text,p.id,x.appt_date,x.appt_time,x.item_id,x.opt,x.status,x.memo,'import' FROM x JOIN (SELECT DISTINCT ON (name,ward) id,name,ward FROM patients ORDER BY name,ward,(status='discharged'),created_at DESC) p ON p.name=x.name AND p.ward=x.ward
         WHERE NOT EXISTS (SELECT 1 FROM appts a WHERE a.patient_id=p.id AND a.appt_date=x.appt_date AND a.appt_time=x.appt_time AND a.item_id=x.item_id) RETURNING 1)
       SELECT count(*)::int AS inserted FROM ins`, [JSON.stringify(data)]);
     return { inserted: r[0].inserted, skipped: rows.length - r[0].inserted };

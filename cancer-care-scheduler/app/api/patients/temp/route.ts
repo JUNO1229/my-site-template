@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 export const POST = route(async (req, _c, me) => {
   const name = str((await body(req)).name, 30).normalize("NFC");
   if (name.length < 2) throw new HttpError(400, "환자 이름을 2자 이상 입력해 주세요");
-  const same = await q("SELECT id,source FROM patients WHERE name=$1 ORDER BY (source='temp') DESC", [name]);
+  const same = await q("SELECT id,source FROM patients WHERE name=$1 AND status<>'discharged' ORDER BY (source='temp') DESC", [name]);
   const t = same.find((r) => r.source === "temp");
   if (t) return { id: t.id as string, reused: true };
   if (same.length) throw new HttpError(409, `'${name}' 환자가 이미 있습니다. 환자 목록에서 선택해 주세요 (동명이인이면 이름 뒤에 구분 문구를 붙여 입력)`);

@@ -23,7 +23,7 @@ export default function Patients() {
   const [showVacant, setShowVacant] = useState(false);
   const [view, setView] = useState<"in" | "out" | "ended">("in"); // 재원 / 외래 / 이전환자기록(퇴원·종료)
   const [info, setInfo] = useState<string | null>(null);
-  const [end, setEnd] = useState<{ p: Patient; date: string; out?: boolean; start?: string } | null>(null);
+  const [end, setEnd] = useState<{ p: Patient; date: string; out?: boolean; start?: string; ward?: string; bed?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const { toast } = useToast();
   useEffect(() => {
@@ -79,27 +79,42 @@ export default function Patients() {
             <tr key={p.id} className={`clickable ${isEnded(p) ? "ended" : ""}`} tabIndex={0} onClick={() => setInfo(p.id)} onKeyDown={(e) => { if (e.key === "Enter") setInfo(p.id); }}><td>{p.ward}</td><td>{r.bed}</td><td>{p.name}{p.source === "temp" && <em className="tmpbadge" title="치료실에서 임시로 입력한 환자 — 상담실 등록 대기">임시</em>}</td><td>{p.chartNo}</td><td>{p.admitDate}</td><td>{p.dischargeDate}</td>
               {editable && <td style={{ textAlign: "right" }}>{p.contractAmount != null ? `${p.contractAmount.toLocaleString("ko-KR")}만원` : ""}</td>}
               <td className="plan">{p.plan}</td><td className="notes">{p.notes}</td>
-              <td className="rowact" onClick={(e) => e.stopPropagation()}>{editable && (isEnded(p) ? <>{p.ward !== "외" && <button className="btn-soft" onClick={() => setEnd({ p, date: todayStr(), out: true, start: outStart(p) })}>외래 시작</button>}<button className="btn-restore" onClick={() => setEnd({ p, date: todayStr() })}>복귀</button></> : <button className="btn-end" onClick={() => setEnd({ p, date: todayStr() })}>퇴원/종료</button>)}{editable && <button onClick={() => setEdit(p)}>수정</button>}</td></tr>); })())}</tbody></table>
+              <td className="rowact" onClick={(e) => e.stopPropagation()}>{editable && (isEnded(p) ? <>{p.ward !== "외" && <button className="btn-soft" onClick={() => setEnd({ p, date: todayStr(), out: true, start: outStart(p), ward: p.ward, bed: p.bed })}>외래 시작</button>}<button className="btn-restore" onClick={() => setEnd({ p, date: todayStr(), out: p.ward === "외", start: outStart(p), ward: p.ward, bed: p.bed })}>복귀</button></> : <button className="btn-end" onClick={() => setEnd({ p, date: todayStr() })}>퇴원/종료</button>)}{editable && <button onClick={() => setEdit(p)}>수정</button>}</td></tr>); })())}</tbody></table>
       </div>
       </div>
-      {infoP && <PatientDrawer p={infoP} canSeeAmount={editable} canEdit={editable} onClose={() => setInfo(null)} onEdit={(x) => setEdit(x)} onEnd={(x) => setEnd({ p: x, date: todayStr() })} />}
-      {end && (
+      {infoP && <PatientDrawer p={infoP} canSeeAmount={editable} canEdit={editable} onClose={() => setInfo(null)} onEdit={(x) => setEdit(x)} onEnd={(x) => setEnd({ p: x, date: todayStr(), out: isEnded(x) && x.ward === "외", start: outStart(x), ward: x.ward, bed: x.bed })} />}
+      {end && (() => {
+        const ended = isEnded(end.p), wasOut = end.p.ward === "외";
+        const title = ended ? (end.out ? "외래 시작" : "병동 복귀(재입원)") : end.out ? "퇴원 후 외래 전환" : "퇴원/종료 처리";
+        const ok = ended ? !!end.start && (end.out || !!end.ward) : !!end.date && (!end.out || !!end.start);
+        const run = async () => {
+          setBusy(true); setErr("");
+          try {
+            if (ended) await setPatientStatus(end.p.id, "restart", "", { start: end.start, ward: end.out ? "외" : end.ward, bed: end.out ? "" : end.bed });
+            else await setPatientStatus(end.p.id, end.out ? "outpatient" : "discharged", end.date, end.out ? { start: end.start } : undefined);
+            toast(ended ? (end.out ? "외래 기록을 새로 시작했습니다 — 퇴원 기록은 이전환자기록에 남아 있습니다" : "재입원 기록을 새로 만들었습니다 — 퇴원 기록은 이전환자기록에 남아 있습니다") : end.out ? "퇴원 처리하고 외래 기록을 만들었습니다" : "퇴원/종료 처리했습니다");
+            if (ended || end.out) setView(end.out ? "out" : "in"); setEnd(null); setInfo((i) => (i === end.p.id ? null : i));
+          } catch (e) { setErr((e as Error).message); } setBusy(false);
+        };
+        return (
         <div className="overlay" onClick={() => !busy && setEnd(null)}><div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-          <h3>{end.out ? (isEnded(end.p) ? "외래 시작" : "퇴원 후 외래 전환") : isEnded(end.p) ? "복귀 처리" : "퇴원/종료 처리"}</h3>
-          {end.out ? <p><b>{end.p.name}</b> 님{isEnded(end.p) ? "의 외래 기록을 새로 시작합니다. 퇴원 기록은 이전환자기록에 그대로 남습니다." : "을 퇴원 처리하고, 외래 기록을 새로 시작합니다."}</p> : <p>{isEnded(end.p) ? <><b>{end.p.name}</b> 님을 다시 재원·외래 목록으로 되돌립니다. 퇴원/종료일은 지워집니다.</> : <><b>{end.p.name}</b> 님을 퇴원/종료 처리합니다.{end.p.bed && ` 병실 ${end.p.bed}는 빈병실로 전환됩니다.`} 기존 치료 기록은 그대로 보관되며 "이전환자기록"에서 복귀할 수 있습니다.</>}</p>}
-          {end.p.ward !== "외" && <div className="scopebox">
-            <label className="chk"><input type="radio" name="endmode" checked={!end.out} onChange={() => setEnd({ ...end, out: false })} />{isEnded(end.p) ? "원래 병동으로 복귀" : "퇴원/종료 — 이전환자기록으로 이동"}</label>
-            <label className="chk"><input type="radio" name="endmode" checked={!!end.out} onChange={() => setEnd({ ...end, out: true, start: isEnded(end.p) ? outStart(end.p) : addDays(end.date || todayStr(), 1) })} />{isEnded(end.p) ? "외래로 시작 — 퇴원 기록은 그대로 두고 외래 기록을 새로 만듦" : "퇴원 후 외래로 전환 — 퇴원 기록을 남기고 다음 날부터 외래로 이어감"}</label>
-            {end.out && <small className="hint">입원 기록은 퇴원 처리되어 이전환자기록에 남고, 외래 기록(병동 ‘외’)이 새로 만들어집니다. 차트번호·치료정보·참고사항을 이어받고, 외래 시작일 이후의 스케줄은 외래 기록으로 옮겨집니다. 외래 계약금액은 새로 입력해 주세요.</small>}</div>}
-          {!isEnded(end.p) && <label>{end.out ? "퇴원일" : "퇴원/종료일"}<DateField value={end.date} onChange={(v) => setEnd({ ...end, date: v, ...(end.out && v ? { start: addDays(v, 1) } : {}) })} /></label>}
-          {end.out && <label>외래 시작일<DateField value={end.start ?? ""} onChange={(v) => setEnd({ ...end, start: v })} /></label>}
+          <h3>{title}</h3>
+          <p>{ended ? <><b>{end.p.name}</b> 님의 새 기록을 시작합니다. 퇴원 기록({end.p.dischargeDate || "날짜 없음"})은 이전환자기록에 그대로 남습니다.</>
+            : end.out ? <><b>{end.p.name}</b> 님을 퇴원 처리하고, 외래 기록을 새로 시작합니다.</>
+            : <><b>{end.p.name}</b> 님을 퇴원/종료 처리합니다.{end.p.bed && ` 병실 ${end.p.bed}는 빈병실로 전환됩니다.`} 기존 치료 기록은 그대로 보관되며 "이전환자기록"에서 확인할 수 있습니다.</>}</p>
+          {!wasOut && <div className="scopebox">
+            <label className="chk"><input type="radio" name="endmode" checked={!end.out} onChange={() => setEnd({ ...end, out: false })} />{ended ? "병동으로 복귀(재입원) — 퇴원 기록은 남기고 입원 기록을 새로 만듦" : "퇴원/종료 — 이전환자기록으로 이동"}</label>
+            <label className="chk"><input type="radio" name="endmode" checked={!!end.out} onChange={() => setEnd({ ...end, out: true, start: ended ? end.start || outStart(end.p) : addDays(end.date || todayStr(), 1) })} />{ended ? "외래로 시작 — 퇴원 기록은 남기고 외래 기록을 새로 만듦" : "퇴원 후 외래로 전환 — 퇴원 기록을 남기고 다음 날부터 외래로 이어감"}</label>
+            {(ended || end.out) && <small className="hint">새 기록은 차트번호·치료정보·참고사항을 이어받고, 시작일 이후의 스케줄이 새 기록으로 옮겨집니다. 계약금액은 새로 입력해 주세요.</small>}</div>}
+          {wasOut && ended && <small className="hint">외래 기록을 새로 시작합니다. 차트번호·치료정보·참고사항을 이어받고, 시작일 이후의 스케줄이 새 기록으로 옮겨집니다.</small>}
+          {!ended && <label>{end.out ? "퇴원일" : "퇴원/종료일"}<DateField value={end.date} onChange={(v) => setEnd({ ...end, date: v, ...(end.out && v ? { start: addDays(v, 1) } : {}) })} /></label>}
+          {ended && !end.out && <div className="row"><label>병동<select value={end.ward ?? ""} onChange={(e) => setEnd({ ...end, ward: e.target.value })}>{WARDS_LIST.filter((w) => w && w !== "외").map((w) => <option key={w} value={w}>{w}</option>)}</select></label>
+            <label>병실<input value={end.bed ?? ""} onChange={(e) => setEnd({ ...end, bed: e.target.value })} placeholder="예: 501" /></label></div>}
+          {(ended || end.out) && <label>{end.out ? "외래 시작일" : "입원일"}<DateField value={end.start ?? ""} onChange={(v) => setEnd({ ...end, start: v })} /></label>}
           {err && <p className="err">{err}</p>}
           <div className="actions"><span style={{ flex: 1 }} /><button onClick={() => setEnd(null)} disabled={busy}>취소</button>
-            <button className="primary" disabled={busy || (!isEnded(end.p) && !end.date) || (!!end.out && !end.start)} onClick={async () => {
-              setBusy(true); setErr("");
-              try { await setPatientStatus(end.p.id, end.out ? "outpatient" : isEnded(end.p) ? "active" : "discharged", end.date, end.out ? end.start : undefined); toast(end.out ? "외래 기록을 만들었습니다 — 퇴원 기록은 이전환자기록에 남아 있습니다" : isEnded(end.p) ? "복귀 처리했습니다" : "퇴원/종료 처리했습니다"); if (end.out) setView("out"); setEnd(null); setInfo((i) => (i === end.p.id ? null : i)); }
-              catch (e) { setErr((e as Error).message); } setBusy(false); }}>{end.out ? (isEnded(end.p) ? "외래 시작" : "퇴원 후 외래 전환") : isEnded(end.p) ? "복귀" : "퇴원/종료 처리"}</button></div>
-        </div></div>)}
+            <button className="primary" disabled={busy || !ok} onClick={run}>{ended ? (end.out ? "외래 시작" : "재입원 등록") : end.out ? "퇴원 후 외래 전환" : "퇴원/종료 처리"}</button></div>
+        </div></div>); })()}
       {edit && (
         <div className="overlay" onClick={() => setEdit(null)}><div className="modal" onClick={(e) => e.stopPropagation()}>
           <h3>{edit.id ? "환자 수정" : "환자 등록"}</h3>
