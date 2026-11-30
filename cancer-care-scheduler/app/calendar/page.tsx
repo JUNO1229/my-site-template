@@ -7,6 +7,7 @@ import { addDays, parse, pad, pname, recLabel, samePerson, todayStr, toMin, ymd 
 import { PageSkeleton } from "@/components/Ui";
 import { useFitRows } from "@/lib/ui";
 
+const shown1 = (p: Patient) => pname(p) + (p.status === "discharged" ? " · 퇴원" : "");
 /** 이름·차트번호로 검색해서 고르는 환자 선택칸 */
 function PatientPicker({ list, value, onPick }: { list: Patient[]; value?: Patient; onPick: (id: string) => void }) {
   const [open, setOpen] = useState(false); const [kw, setKw] = useState(""); const [hi, setHi] = useState(0);
@@ -22,14 +23,14 @@ function PatientPicker({ list, value, onPick }: { list: Patient[]; value?: Patie
   return (
     <div className="ppick" ref={ref}>
       <Icon name="search" size={16} />
-      <input ref={input} className="qinput" role="combobox" aria-expanded={open} aria-label="환자 검색" autoComplete="off" placeholder={value ? pname(value) : "환자 이름·차트번호 검색"}
-        value={open ? kw : value ? pname(value) : ""} onFocus={() => { setOpen(true); setKw(""); setHi(0); }} onChange={(e) => { setKw(e.target.value); setHi(0); setOpen(true); }}
+      <input ref={input} className="qinput" role="combobox" aria-expanded={open} aria-label="환자 검색" autoComplete="off" placeholder={value ? shown1(value) : "환자 이름·차트번호 검색"}
+        value={open ? kw : value ? shown1(value) : ""} onFocus={() => { setOpen(true); setKw(""); setHi(0); }} onChange={(e) => { setKw(e.target.value); setHi(0); setOpen(true); }}
         onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setHi((h) => Math.min(h + 1, shown.length - 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setHi((h) => Math.max(h - 1, 0)); }
           else if (e.key === "Enter") { e.preventDefault(); pick(shown[hi]); } else if (e.key === "Escape") { setOpen(false); input.current?.blur(); } e.stopPropagation(); }} />
       {open && <div className="ppick-pop" role="listbox">
         {shown.length === 0 && <p className="empty">검색 결과가 없습니다</p>}
         {shown.slice(0, 80).map((p, i) => <button key={p.id} type="button" role="option" aria-selected={p.id === value?.id} className={`${i === hi ? "hi" : ""} ${p.id === value?.id ? "on" : ""}`} onMouseEnter={() => setHi(i)} onMouseDown={(e) => { e.preventDefault(); pick(p); }}>
-          <b>{p.name}</b><span>{p.ward === "외" ? "외래" : p.ward ? `${p.ward}병동` : ""}{p.bed ? ` ${p.bed}` : ""}</span><small>{p.chartNo ? `차트 ${p.chartNo}` : ""}</small></button>)}
+          <b>{p.name}{p.status === "discharged" && <em className="tmpbadge" style={{ background: "var(--field)", color: "var(--text2)" }}>퇴원</em>}</b><span>{p.ward === "외" ? "외래" : p.ward ? `${p.ward}병동` : ""}{p.bed ? ` ${p.bed}` : ""}</span><small>{p.status === "discharged" && p.dischargeDate ? `${p.dischargeDate} 퇴원` : p.chartNo ? `차트 ${p.chartNo}` : ""}</small></button>)}
       </div>}
     </div>
   );
@@ -40,6 +41,15 @@ export default function CalendarPage() {
   const [pid, setPid] = useState("");
   const [ym, setYm] = useState(todayStr().slice(0, 7));
   const current = db.patients.filter((p) => p.source !== "auto" && p.status !== "discharged");
+  // 검색 목록: 현재 환자 + 퇴원한 환자. 한 사람의 기록이 여러 개면 하나만(현재 기록 우선, 없으면 가장 최근 퇴원 기록) 보여준다
+  const pickList = (() => {
+    const names = new Set(current.map((p) => p.name)); const best = new Map<string, Patient>();
+    for (const p of db.patients) {
+      if (p.source === "auto" || p.source === "temp" || p.status !== "discharged" || names.has(p.name)) continue;
+      const o = best.get(p.name); if (!o || (p.dischargeDate || "") > (o.dischargeDate || "")) best.set(p.name, p);
+    }
+    return [...current, ...[...best.values()].sort((a, b) => a.name.localeCompare(b.name, "ko"))];
+  })();
   const patient = db.patients.find((p) => p.id === pid) ?? current[0] ?? db.patients[0];
   const first = parse(`${ym}-01`);
   const gridStart = addDays(ymd(first), -((first.getDay() + 6) % 7));
@@ -53,7 +63,7 @@ export default function CalendarPage() {
   return (
     <div className="pcal">
       <div className="toolbar no-print"><h2>환자별 치료캘린더</h2>
-        <PatientPicker list={current} value={patient} onPick={setPid} />
+        <PatientPicker list={pickList} value={patient} onPick={setPid} />
         <div className="datebar"><button onClick={() => shift(-1)}>◀</button><b>{ym}</b><button onClick={() => shift(1)}>▶</button></div>
         <button onClick={() => window.print()}>인쇄</button>
         {recs.length > 1 && <span className="hint no-print">이전 기록 포함: {recs.filter((r) => r.id !== patient?.id).map(recLabel).join(", ")}</span>}</div>
