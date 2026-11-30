@@ -11,7 +11,7 @@ interface Ctx {
   db: DB; me: Me | null; ready: boolean; rev: number; refresh: () => Promise<void>;
   saveAppt: (a: ApptInput) => Promise<void>; deleteAppt: (id: string) => Promise<void>;
   savePatient: (p: PatientInput) => Promise<void>; deletePatient: (id: string) => Promise<void>;
-  setPatientStatus: (id: string, status: "active" | "discharged", date: string) => Promise<void>;
+  setPatientStatus: (id: string, status: "active" | "discharged" | "outpatient", date: string) => Promise<void>;
   saveSickroom: (r: Sickroom, isNew: boolean) => Promise<void>; deleteSickroom: (roomNo: string) => Promise<void>;
 }
 const C = createContext<Ctx | null>(null);

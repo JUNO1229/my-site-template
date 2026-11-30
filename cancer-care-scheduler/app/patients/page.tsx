@@ -23,7 +23,7 @@ export default function Patients() {
   const [showVacant, setShowVacant] = useState(false);
   const [view, setView] = useState<"in" | "out" | "ended">("in"); // 재원 / 외래 / 이전환자기록(퇴원·종료)
   const [info, setInfo] = useState<string | null>(null);
-  const [end, setEnd] = useState<{ p: Patient; date: string } | null>(null);
+  const [end, setEnd] = useState<{ p: Patient; date: string; out?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const { toast } = useToast();
   useEffect(() => {
@@ -85,13 +85,17 @@ export default function Patients() {
         <div className="overlay" onClick={() => !busy && setEnd(null)}><div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
           <h3>{isEnded(end.p) ? "복귀 처리" : "퇴원/종료 처리"}</h3>
           <p>{isEnded(end.p) ? <><b>{end.p.name}</b> 님을 다시 재원·외래 목록으로 되돌립니다. 퇴원/종료일은 지워집니다.</> : <><b>{end.p.name}</b> 님을 퇴원/종료 처리합니다.{end.p.bed && ` 병실 ${end.p.bed}는 빈병실로 전환됩니다.`} 기존 치료 기록은 그대로 보관되며 "이전환자기록"에서 복귀할 수 있습니다.</>}</p>
-          {!isEnded(end.p) && <label>퇴원/종료일<DateField value={end.date} onChange={(v) => setEnd({ ...end, date: v })} /></label>}
+          {end.p.ward !== "외" && <div className="scopebox">
+            <label className="chk"><input type="radio" name="endmode" checked={!end.out} onChange={() => setEnd({ ...end, out: false })} />{isEnded(end.p) ? "원래 병동으로 복귀" : "퇴원/종료 — 이전환자기록으로 이동"}</label>
+            <label className="chk"><input type="radio" name="endmode" checked={!!end.out} onChange={() => setEnd({ ...end, out: true, date: end.date || end.p.dischargeDate || todayStr() })} />{isEnded(end.p) ? "외래로 복귀 — 퇴원한 입원 환자를 외래로 전환" : "퇴원 후 외래로 전환 — 같은 환자 기록으로 통원 치료를 이어감"}</label>
+            {end.out && <small className="hint">병동이 ‘외’로 바뀌고 병실은 비워집니다. 스케줄·계약금액·치료정보는 그대로 유지되고, 참고사항에 입원 기간이 기록됩니다.</small>}</div>}
+          {(!isEnded(end.p) || end.out) && <label>{end.out ? "퇴원일" : "퇴원/종료일"}<DateField value={end.date} onChange={(v) => setEnd({ ...end, date: v })} /></label>}
           {err && <p className="err">{err}</p>}
           <div className="actions"><span style={{ flex: 1 }} /><button onClick={() => setEnd(null)} disabled={busy}>취소</button>
-            <button className="primary" disabled={busy || (!isEnded(end.p) && !end.date)} onClick={async () => {
+            <button className="primary" disabled={busy || ((!isEnded(end.p) || !!end.out) && !end.date)} onClick={async () => {
               setBusy(true); setErr("");
-              try { await setPatientStatus(end.p.id, isEnded(end.p) ? "active" : "discharged", end.date); toast(isEnded(end.p) ? "복귀 처리했습니다" : "퇴원/종료 처리했습니다"); setEnd(null); setInfo((i) => (i === end.p.id ? null : i)); }
-              catch (e) { setErr((e as Error).message); } setBusy(false); }}>{isEnded(end.p) ? "복귀" : "퇴원/종료 처리"}</button></div>
+              try { await setPatientStatus(end.p.id, end.out ? "outpatient" : isEnded(end.p) ? "active" : "discharged", end.out ? end.date : end.date); toast(end.out ? "외래로 전환했습니다 — 외래 탭에서 확인하세요" : isEnded(end.p) ? "복귀 처리했습니다" : "퇴원/종료 처리했습니다"); if (end.out) setView("out"); setEnd(null); setInfo((i) => (i === end.p.id ? null : i)); }
+              catch (e) { setErr((e as Error).message); } setBusy(false); }}>{end.out ? "외래로 전환" : isEnded(end.p) ? "복귀" : "퇴원/종료 처리"}</button></div>
         </div></div>)}
       {edit && (
         <div className="overlay" onClick={() => setEdit(null)}><div className="modal" onClick={(e) => e.stopPropagation()}>
