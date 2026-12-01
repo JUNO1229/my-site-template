@@ -108,7 +108,7 @@ function parseOne(code: string, text: string): PlanItem {
   else if (cat.kind === "q") { const q2 = /^\s*(\d+)/.exec(rest); if (q2) { it.qty = Number(q2[1]); it.unit = "포"; if (code !== "mes") it.q.push(`${cat.name} 수량 '${q2[1]}'의 단위를 '포'로 가정했습니다. 맞나요?`); } }
   // 옵션 (S 서비스 / K 연기) — 페인잼머는 후속치료 앞부분만 본다(후속치료의 옵션은 각각 따로 기록)
   const optText = code === "pj" ? rest.split(/(?:도수|림프|파동|역박동|도|림|파|역)/)[0] : rest;
-  if (/서비스|\(S\)|[)\d회\s,]S\b|[)\d회]s\b|S$/.test(optText)) it.option = "S";
+  if (/서비스|\(S\)|[)\d회\s,]S\b|[)\d회]s\b|S$|^s$/.test(optText.trim())) it.option = "S";
   if (/\d+K\b|\bk\b|\dk$/.test(optText) || /월\d+K/.test(optText)) it.option = "K";
   // 페인잼머 후속치료
   if (code === "pj") {
