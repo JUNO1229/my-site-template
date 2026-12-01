@@ -108,7 +108,7 @@ function parseOne(code: string, text: string): PlanItem {
   else if (cat.kind === "q") { const q2 = /^\s*(\d+)/.exec(rest); if (q2) { it.qty = Number(q2[1]); it.unit = "포"; if (code !== "mes") it.q.push(`${cat.name} 수량 '${q2[1]}'의 단위를 '포'로 가정했습니다. 맞나요?`); } }
   // 옵션 (S 서비스 / K 연기) — 페인잼머는 후속치료 앞부분만 본다(후속치료의 옵션은 각각 따로 기록)
   const optText = code === "pj" ? rest.split(/(?:도수|림프|파동|역박동|도|림|파|역)/)[0] : rest;
-  if (/서비스|\(S\)|[)\d회\s,]S\b|[)\d회]s\b|S$|^s$/.test(optText.trim())) it.option = "S";
+  if (/서비스|\(S\)|[)\d회\s,]S\b|[)\d회]s\b|씩\s*S|S$|^s$/.test(optText.trim())) it.option = "S";
   if (/\d+K\b|\bk\b|\dk$/.test(optText) || /월\d+K/.test(optText)) it.option = "K";
   // 페인잼머 후속치료
   if (code === "pj") {
@@ -151,14 +151,18 @@ export function parsePlan(input: string): PlanResult {
     if (st[0].i > 0) notes.push(part.slice(0, st[0].i).trim());
     // 쉼표로 나열된 단독 항목들이 마지막 표기를 공유 (예: 파동,역박동 (월2회씩S))
     const shared = st.length > 1 && st.every((s) => ["wav", "rev"].includes(s.code)) && /,\s*$/.test(part.slice(st[0].i + st[0].len, st[1].i).trim() + ",") && !/\d/.test(part.slice(st[0].i + st[0].len, st[1].i));
+    // 바로 앞 항목이 페인잼머이면 '파동,역박동 (월2회씩S)'는 페인잼머의 후속치료로 붙인다 (각각 같은 횟수·옵션)
+    const prev = items[items.length - 1]; const toPj = shared && prev?.code === "pj" ? prev : null;
     st.forEach((s, k) => {
       const end = k + 1 < st.length ? st[k + 1].i : part.length;
       let seg = part.slice(s.i, end).replace(/[,\s]+$/, "");
       if (shared && k < st.length - 1) seg += " " + part.slice(st[st.length - 1].i + st[st.length - 1].len);
-      items.push(parseOne(s.code, seg));
+      const one = parseOne(s.code, seg);
+      if (toPj) (toPj.follow ??= []).push({ item: s.code === "wav" ? "파동" : "역박동", n: one.perMonth ?? one.perWeek ?? one.total ?? null, basis: one.perMonth ? "month" : one.perWeek ? "week" : undefined, opt: one.option ?? "" });
+      else items.push(one);
     });
     const tail = part.slice(st[st.length - 1].i);
-    if (shared) questions.push(`'${tail}': 파동·역박동 각각 월 2회, 옵션 S로 보면 되나요?`);
+    if (shared && !toPj) questions.push(`'${tail}': 파동·역박동 각각 월 2회, 옵션 S로 보면 되나요?`);
   }
   for (const it of items) questions.push(...it.q);
   // 메모성 텍스트
