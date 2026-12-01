@@ -14,7 +14,7 @@ interface Cat { code: string; name: string; short: string; kind: "s" | "q"; rx: 
 export const CATALOG: Cat[] = [
   { code: "hbo", name: "고압산소", short: "고압산소", kind: "s", rx: "고압산소" },
   { code: "hf_bsd", name: "고주파BSD", short: "고BSD", kind: "s", rx: "고(?:주파)?\\(?BSD\\)?" },
-  { code: "hf_onco", name: "고주파(온코)", short: "고(온)", kind: "s", rx: "고(?:주파)?(?:\\(?(?:온코|온|25)\\)?)?(?=[\\d(주월\\s+*]|$)" },
+  { code: "hf_onco", name: "고주파(온코)", short: "고주파(온코)", kind: "s", rx: "고(?:주파)?(?:\\(?(?:온코|온|25)\\)?)?(?=[\\d(주월\\s+*]|$)" },
   { code: "psy", name: "싸이케어 주사", short: "싸이", kind: "s", rx: "싸이(?:케어)?" },
   { code: "imu", name: "이뮤알파 주사", short: "이뮤", kind: "s", rx: "이뮤(?:알파)?" },
   { code: "abn", name: "압노바", short: "압노", kind: "s", rx: "압(?:노바|노)?(?:[AMFQ])?" },
@@ -105,7 +105,7 @@ function parseOne(code: string, text: string): PlanItem {
   const tot = /총\s*(\d+)\s*회/.exec(rest); if (tot) it.total = Number(tot[1]);
   const q = /(\d+)\s*(포|정|V)/.exec(text);
   if (q && (cat.kind === "q" || code === "vc" || code === "gct")) { it.qty = Number(q[1]); it.unit = q[2]; }
-  else if (cat.kind === "q") { const q2 = /^\s*(\d+)/.exec(rest); if (q2) { it.qty = Number(q2[1]); it.unit = "포"; it.q.push(`${cat.name} 수량 '${q2[1]}'의 단위를 '포'로 가정했습니다. 맞나요?`); } }
+  else if (cat.kind === "q") { const q2 = /^\s*(\d+)/.exec(rest); if (q2) { it.qty = Number(q2[1]); it.unit = "포"; if (code !== "mes") it.q.push(`${cat.name} 수량 '${q2[1]}'의 단위를 '포'로 가정했습니다. 맞나요?`); } }
   // 옵션 (S 서비스 / K 연기) — 페인잼머는 후속치료 앞부분만 본다(후속치료의 옵션은 각각 따로 기록)
   const optText = code === "pj" ? rest.split(/(?:도수|림프|파동|역박동|도|림|파|역)/)[0] : rest;
   if (/서비스|\(S\)|[)\d회\s,]S\b|[)\d회]s\b|S$/.test(optText)) it.option = "S";
