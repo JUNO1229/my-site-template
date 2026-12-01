@@ -27,7 +27,7 @@ function parts(it: It, showMonth: boolean): [string, string] {
   let tail = "";
   if (it.qty) tail = `${it.qty}${it.unit ?? ""}`;
   else {
-    tail = it.everyOtherWeek ? `격주${it.everyOtherWeek}` : it.perWeek ? `주${it.perWeek}` : it.perMonth ? `월${it.perMonth}` : it.total ? `총${it.total}회` : "";
+    tail = it.everyOtherWeek ? `격주${it.everyOtherWeek > 1 ? it.everyOtherWeek : ""}` : it.perWeek ? `주${it.perWeek}` : it.perMonth ? `월${it.perMonth}` : it.total ? `총${it.total}회` : "";
     if ((it.perWeek || it.everyOtherWeek) && it.perMonth) tail += `/월${it.perMonth}`; // 월 횟수는 입력된 경우에만(자동 계산 없음)
   }
   if (it.option) tail += (tail ? "·" : "") + it.option;
@@ -38,7 +38,7 @@ function chipsOf(it: It, showMonth: boolean): { h: string; t: string; fol?: bool
   const [h, t] = parts(it, showMonth);
   const fl = (it.follow ?? []).filter((f) => f.n == null || f.n > 0);
   // 확인 필요 표시는 해당 칩에만: 본 치료 칩은 후속치료 외의 질문이 있을 때, 후속 칩은 횟수가 없거나 기준을 알 수 없을 때
-  return [{ h, t, q: it.q.some((x) => !x.startsWith("후속치료")) }, ...fl.map((f) => { const b = f.basis ?? it.followBasis; return { q: it.q.length > 0 && (f.n == null || (b !== "week" && b !== "month")), h: f.item, t: [f.n == null ? "" : `${b === "month" ? "월" : b === "week" ? "주" : ""}${f.n}${b === "month" || b === "week" ? "" : "회"}${b === "week" && f.perMonth ? `/월${f.perMonth}` : ""}`, f.opt ?? ""].filter(Boolean).join("·"), fol: true }; })];
+  return [{ h, t, q: it.q.some((x) => !x.startsWith("후속치료")) }, ...fl.map((f) => { const b = f.basis ?? it.followBasis; const known = b === "week" || b === "month" || b === "biweek"; return { q: it.q.some((x) => x.startsWith("후속치료")) && (f.n == null || !known), h: f.item, t: [f.n == null ? "" : b === "biweek" ? `격주${f.n > 1 ? f.n : ""}${f.perMonth ? `/월${f.perMonth}` : ""}` : `${b === "month" ? "월" : b === "week" ? "주" : ""}${f.n}${known ? "" : "회"}${b === "week" && f.perMonth ? `/월${f.perMonth}` : ""}`, f.opt ?? ""].filter(Boolean).join("·"), fol: true }; })];
 }
 const num = (v: string) => { const n = Number(v.replace(/\D/g, "")); return v.trim() === "" || !Number.isFinite(n) ? undefined : n; };
 
@@ -120,8 +120,9 @@ export default function PlanDev() {
   const tblRef = useFitRows([ready, ver, rows.length, filter, kw]);
   if (!ready || !ver) return <div className="card"><p>불러오는 중…</p></div>;
   if (!canEditPatients(me)) return <div className="card"><p>시스템관리자·스케줄관리자만 볼 수 있는 화면입니다.</p></div>;
-  const shown = rows.filter(({ p, parsed }) => (filter === "check" ? parsed.questions.length > 0 && !drafts[p.id] : filter === "draft" ? !!drafts[p.id] : true) && (!kw || p.name.includes(kw) || (p.plan || "").includes(kw)));
-  const nCheck = rows.filter((r) => r.parsed.questions.length > 0 && !drafts[r.p.id]).length, nDraft = rows.filter((r) => drafts[r.p.id]).length;
+  const qsOf = (r: { p: Patient; parsed: { questions: string[] } }) => { const d = drafts[r.p.id]; return d ? [...new Set(d.flatMap((x) => x.q ?? []))] : r.parsed.questions; };
+  const shown = rows.filter(({ p, parsed }) => (filter === "check" ? qsOf({ p, parsed }).length > 0 : filter === "draft" ? !!drafts[p.id] : true) && (!kw || p.name.includes(kw) || (p.plan || "").includes(kw)));
+  const nCheck = rows.filter((r) => qsOf(r).length > 0).length, nDraft = rows.filter((r) => drafts[r.p.id]).length;
   const ed = rows.find((r) => r.p.id === editId);
   const kindOf = (code: string) => { const c = cats.find((x) => x.code === code); return c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"; };
   const view = (items: It[]) => <span className="pdchips">{items.map((x, i) => <span key={i} className="pdgrp">{chipsOf(x, showMonth).map((ch, j) => <span key={j} className={`pdchip k-${kindOf(x.code)} ${ch.fol ? "fol" : ""} ${ch.q ? "q" : ""}`} title={(ch.fol ? `${x.name} 후속치료: ${ch.h}` : x.name) + (x.memo ? ` — ${x.memo}` : "")}><b>{ch.h}</b>{ch.t && <><i>·</i>{ch.t}</>}</span>)}</span>)}</span>;
@@ -140,10 +141,10 @@ export default function PlanDev() {
               <td>{p.ward}</td><td>{p.ward === "외" && !p.bed ? "외래" : p.bed}</td><td>{p.name}</td>
               <td className="pdold">{p.plan || <span className="hint">(없음)</span>}</td>
               <td>{items.length ? view(items) : <span className="hint">-</span>}{d && <em className="tmpbadge" style={{ background: "#dbeafe", color: "#1e40af" }} title={`${full[p.id].by} · ${when(full[p.id].at)}`}>직접 수정</em>}</td>
-              <td className="pdqs">{d ? <span className="hint">{full[p.id].by} 수정 · {when(full[p.id].at)}</span> : parsed.questions.length ? <ul>{parsed.questions.map((q, i) => <li key={i}>{q}</li>)}</ul> : <span className="ok">✓</span>}</td>
+              <td className="pdqs">{(() => { const qs = qsOf({ p, parsed }); return <>{d && <span className="hint">{full[p.id].by} 수정 · {when(full[p.id].at)}</span>}{qs.length ? <ul>{qs.map((q, i) => <li key={i}>{q}</li>)}</ul> : !d && <span className="ok">✓</span>}</>; })()}</td>
             </tr>); })}
           {!shown.length && <tr><td colSpan={6} className="empty">해당하는 환자가 없습니다.</td></tr>}</tbody></table></div>
-      {ed && <Editor key={ed.p.id} p={ed.p} cats={cats} init={drafts[ed.p.id] ?? ed.parsed.items} parsedQ={drafts[ed.p.id] ? [] : ed.parsed.questions} showMonth={showMonth}
+      {ed && <Editor key={ed.p.id} p={ed.p} cats={cats} init={drafts[ed.p.id] ?? ed.parsed.items} parsedQ={qsOf(ed)} showMonth={showMonth}
         saved={full[ed.p.id]}
         onSave={async (items) => { try { await api("/api/plan-drafts", "PUT", { patientId: ed.p.id, items }); await loadDrafts(); toast("저장했습니다 — 다른 검토자에게도 보입니다"); setEditId(null); } catch (e) { toast((e as Error).message, "err"); } }}
         onReset={async () => { try { await api(`/api/plan-drafts?patientId=${ed.p.id}`, "DELETE"); await loadDrafts(); toast("자동 해석으로 되돌렸습니다"); setEditId(null); } catch (e) { toast((e as Error).message, "err"); } }} onClose={() => setEditId(null)} />}
