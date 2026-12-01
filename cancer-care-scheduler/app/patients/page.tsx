@@ -72,7 +72,6 @@ export default function Patients() {
   // 출력 대상: 재원·외래 화면에서는 둘 중 고른 것(기본 둘 다), 이전환자기록·임시 보기에서는 화면 목록 그대로
   const scoped = !tempOnly && view !== "ended";
   const match = (p: Patient) => !q || p.name.includes(q) || p.chartNo.includes(q);
-  const cntIn = registry.filter((p) => !isEnded(p) && !isOut(p) && match(p)).length, cntOut = registry.filter((p) => !isEnded(p) && isOut(p) && match(p)).length;
   const printRows: Row[] = !scoped ? rows : ([
     ...registry.filter((p) => !isEnded(p) && match(p) && (isOut(p) ? pOut : pIn)).map((p) => ({ p, bed: bedOf(p) })),
     ...(pIn && showVacant && !q ? vacant.map((v) => ({ bed: v.label, vacant: true })) : []),
@@ -166,12 +165,12 @@ export default function Patients() {
           {scoped ? <>
             <div className="fieldlabel" style={{ margin: 0 }}>출력 대상</div>
             <div className="printcols two">
-              <label className="chk"><input type="checkbox" checked={pIn} onChange={(e) => setPIn(e.target.checked)} />입원(재원) {cntIn}명</label>
-              <label className="chk"><input type="checkbox" checked={pOut} onChange={(e) => setPOut(e.target.checked)} />외래 {cntOut}명</label>
+              <label className="chk"><input type="checkbox" checked={pIn} onChange={(e) => setPIn(e.target.checked)} />입원(재원)</label>
+              <label className="chk"><input type="checkbox" checked={pOut} onChange={(e) => setPOut(e.target.checked)} />외래</label>
             </div>
-            <small className="hint">둘 다 체크하면 전체가 출력됩니다.{q ? ` 검색 "${q}"에 해당하는 환자만 출력됩니다.` : ""}{pIn && showVacant && !q ? ` 빈병실 ${vacant.length}곳도 함께 출력됩니다.` : ""}</small>
+            {(q || (pIn && showVacant)) && <small className="hint">{q ? `검색 "${q}"에 해당하는 환자만 출력됩니다.` : `빈병실 ${vacant.length}곳도 함께 출력됩니다.`}</small>}
           </> : <p className="hint" style={{ margin: 0 }}>지금 화면에 보이는 목록({scopeName} {rows.filter((r) => r.p).length}명{q ? ` · 검색 "${q}"` : ""})을 출력합니다.</p>}
-          <div className="fieldlabel" style={{ margin: 0 }}>출력 항목 <small className="hint">뺄 항목의 체크를 해제하세요</small></div>
+          <div className="fieldlabel" style={{ margin: 0 }}>출력 항목</div>
           <div className="printcols">{printCols.map((c) => <label key={c.k} className="chk"><input type="checkbox" checked={!printOff.includes(c.k)} onChange={() => togglePrint(c.k)} />{c.label}</label>)}</div>
           <div className="actions"><button onClick={() => { setPrintOff([]); try { localStorage.removeItem("ccs-print-off"); } catch { /* ignore */ } }}>전체 선택</button><span style={{ flex: 1 }} />
             <button onClick={() => setPrintOpen(false)}>취소</button><button className="primary" disabled={printCols.every((c) => printOff.includes(c.k)) || !printRows.some((r) => r.p)} onClick={doPrint}><Icon name="printer" size={16} />출력</button></div>
