@@ -8,3 +8,4 @@ tests/*.png
 node_modules/
 .vercel
 원스탑서비스-발표자료.html
+presentation/*.before-*.html

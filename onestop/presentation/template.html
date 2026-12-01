@@ -295,6 +295,12 @@ body.tm #timer{display:block}
   font-size:20px;line-height:1.65;transform:translateY(105%);transition:transform .35s var(--ease)}
 body.nt #notes{transform:none}
 #notes h4{font-size:15px;font-weight:500;color:var(--soft);letter-spacing:.08em;margin-bottom:8px}
+#ntBody p{margin:0 0 7px;padding:6px 14px;border-left:4px solid transparent;border-radius:8px;opacity:.45;transition:opacity .25s,background .25s}
+#ntBody p.on{opacity:1;background:rgba(255,255,255,.1);border-left-color:#EE6E8F}
+#ntBody p.nx{opacity:.35;font-size:16px}
+#ntBody b{color:#F6B6C8;font-weight:600}
+.cue{display:inline-block;min-width:34px;text-align:center;background:#8E6BBF;color:#fff;border-radius:8px;padding:0 9px;margin-right:8px;font-weight:600;font-size:.9em}
+.sc{font-style:normal;font-size:.78em;color:#B9A2DA;margin-right:8px}
 #notes .nx{margin-top:12px;font-size:15px;color:var(--soft)}
 #ov{position:fixed;inset:0;z-index:40;background:rgba(21,19,31,.94);display:none;overflow:auto;padding:40px}
 body.ov #ov{display:block}
@@ -324,7 +330,7 @@ body.bk #blk{display:block}
   </div>
 
   <!-- 1. 표지 -->
-  <section class="slide cover" data-id="cover" data-title="표지" data-sec="" data-time="20">
+  <section class="slide cover" data-id="cover" data-title="표지" data-sec="" data-time="25">
     <div class="badge1" data-f="1">발표 2번 · 1번팀</div>
     <img class="logo" src="{{EMBLEM}}" alt="">
     <div class="ev">2026 AI 실무활용 경진대회 · 예선전</div>
@@ -335,8 +341,12 @@ body.bk #blk{display:block}
       <div><b>멘토</b>코어솔루션 전준호 팀장</div>
     </div>
     <div class="mission">어르신은 건강하게, 가족은 편안하게, 직원은 즐겁게</div>
-    <div class="notes">안녕하세요. 효사랑가족요양병원 사회사업실입니다. 발표 순서 2번, 1번팀입니다.<br>
-      저희는 사회사업실의 서비스를 한 번에 해결하는 <b>원스톱 ONESTOP 서비스</b>를 만들고 있고, 그 첫 번째가 <b>직원 자원봉사모집</b>입니다. 먼저 이 프로그램을 <b>AI와 어떻게 만들었는지</b>, 그다음 실제 화면을 보여드리겠습니다.</div>
+    <div class="notes">
+      <p>안녕하세요, 효사랑가족요양병원 사회사업실입니다.</p>
+      <p><span class="cue">→</span><i class="sc">부제 · 발표 순서</i>직원 자원봉사모집을 <b>신청부터 승인, 봉사실적 확인까지 한 번에</b> 해결하는 원스톱 서비스입니다. 발표 순서 2번, 1번팀입니다.</p>
+      <p><span class="cue">→</span><i class="sc">발표 · 멘토</i>먼저 <b>AI와 어떻게 만들었는지</b>, 그다음 실제 화면을 보여드리겠습니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>AI 활용 ① AI에게 이렇게 요청했습니다</p>
+    </div>
   </section>
 
   <!-- 2. AI 요청 -->
@@ -355,9 +365,15 @@ body.bk #blk{display:block}
           <div class="li" style="margin-bottom:0"><div class="m q">3</div><div><b>조건</b> — 정원 초과 시 우선순위, 병동 3명 제한, 담당자 최종 승인</div></div></div>
       </div>
     </div>
-    <div class="note" data-f="5" style="margin-top:14px">※ 화면을 누르면 크게 볼 수 있습니다 · 실제 AI 대화 화면입니다</div>
-    <div class="notes"><b>[AI 활용 ①]</b> 저는 프로그램을 만들어 본 적이 없습니다. 그래서 AI에게 <b>“내가 처음 만드는 것이니 만들어주고, 어떻게 진행해야 하는지도 알려달라”</b>고 했습니다.<br>
-      요청에는 DB로 쓸 엑셀 두 개, 직원이 쓰는 기능, 그리고 <b>정원 초과 시 우선순위, 병동 3명 제한, 담당자 최종 승인</b> 같은 업무 조건을 말로 적었습니다. (화면을 누르면 크게 보입니다)</div>
+    <div class="note" data-f="4" style="margin-top:14px">※ 화면을 누르면 크게 볼 수 있습니다 · 실제 AI 대화 화면입니다</div>
+    <div class="notes">
+      <p>저는 프로그램을 <b>만들어 본 적이 없습니다.</b> 그래서 AI에게 말로 요청했습니다.</p>
+      <p><span class="cue">→</span><i class="sc">처음 요청 화면</i>프로그램 이름과 <b>엑셀 DB</b>, 직원이 쓰는 기능을 설명했고,</p>
+      <p><span class="cue">→</span><i class="sc">업무 조건 화면</i><b>정원 초과 시 우선순위, 병동 3명 제한, 담당자 최종 승인</b> 같은 업무 조건을 적었습니다.</p>
+      <p><span class="cue">→</span><i class="sc">한마디 카드</i>그리고 이렇게 부탁했습니다. <b>“처음 만드니 만들어 주고, 진행 방법도 알려 달라.”</b></p>
+      <p><span class="cue">→</span><i class="sc">요청에 담은 것</i>DB, 기능, 조건 — 이 세 가지를 <b>말로 적은 것</b>이 시작이었습니다. (화면을 누르면 크게 보입니다)</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>AI 활용 ② 55번의 요청, 9단계</p>
+    </div>
   </section>
 
   <!-- 3. 55번 요청 9단계 -->
@@ -379,12 +395,19 @@ body.bk #blk{display:block}
       <figure class="shot" data-f="4" data-zoom style="flex:0 0 520px;align-self:flex-start"><img src="{{IMG:ai-steps}}" alt="AI가 정리한 요청 과정"><figcaption>AI에게 “내 요청 과정을 요약해줘”라고 물은 답</figcaption></figure>
     </div>
     <div class="note" data-f="5" style="margin-top:12px">이후 Claude Code로 이어서 개발: 이름+연락처 로그인 · 봉사 내역 사번 연결 · 중복 합치기 · 선호 분석 · 건별/월별 병동 제한 · 인터넷 배포</div>
-    <div class="notes"><b>[AI 활용 ②]</b> AI에게 “지금까지 내 요청 과정을 요약하고, 내가 무엇을 완성하려는지 분석해줘”라고 물었습니다. 55번의 요청이 <b>9단계</b>였습니다.<br>
-      처음엔 사양서와 DB로 시작해서, <b>직접 눌러 보며 빠진 기능</b>을 찾았고, <b>“이름만 치면 남의 실적이 보인다”</b>는 문제를 스스로 발견해 로그인과 비밀번호를 넣었습니다. 마지막에는 서버를 <b>원내 PC 기준으로 결정</b>하고 작업 규칙을 문서로 남겼습니다. 이후에는 Claude Code로 이어서 개발과 배포를 했습니다.</div>
+    <div class="notes">
+      <p>AI에게 지금까지의 제 요청을 요약해 달라고 물었습니다. <b>55번의 요청이 아홉 단계</b>였습니다.</p>
+      <p><span class="cue">→</span><i class="sc">1~3단계</i>처음엔 사양서와 DB로 테스트하며 <b>직접 눌러 보고 빠진 기능</b>을 찾았고, 디자인을 골랐습니다.</p>
+      <p><span class="cue">→</span><i class="sc">4~6단계</i>그다음 <b>“이름만 치면 남의 실적이 보인다”</b>는 문제를 스스로 발견했고, 담당자 도구를 완성했습니다.</p>
+      <p><span class="cue">→</span><i class="sc">7~9단계</i>마지막엔 서버를 <b>원내 PC 기준으로 정하고</b>, 작업 규칙을 문서로 남겼습니다.</p>
+      <p><span class="cue">→</span><i class="sc">AI 답변 캡처</i>이것이 AI가 정리해 준 답입니다. (눌러서 크게 볼 수 있습니다)</p>
+      <p><span class="cue">→</span><i class="sc">아래 문구</i>이후엔 <b>Claude Code</b>로 이어서 개발과 배포까지 했습니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>AI 활용 ③ 무엇을 완성하려는가 · 역할 분담</p>
+    </div>
   </section>
 
   <!-- 4. AI가 본 목표와 역할 -->
-  <section class="slide" data-id="ai3" data-title="AI 활용 ③ 무엇을 완성하려는가 · 역할 분담" data-sec="01 · AI 활용" data-time="40">
+  <section class="slide" data-id="ai3" data-title="AI 활용 ③ 무엇을 완성하려는가 · 역할 분담" data-sec="01 · AI 활용" data-time="45">
     <div class="kicker">01 · AI 활용 — AI의 분석과 역할 분담</div>
     <div class="h1">AI는 제가 <em>완성하려는 것</em>을 이렇게 정리했습니다</div>
     <div class="row" style="margin-top:26px;flex:1;min-height:0;gap:30px">
@@ -406,9 +429,18 @@ body.bk #blk{display:block}
         <div class="callout" data-f="7" style="font-size:28px;padding:24px 34px"><div class="ck">✓</div><div>AI는 정해진 조건으로 <b>정리</b>하고,<br>승인 책임은 <b>담당자</b>가 유지합니다</div></div>
       </div>
     </div>
-    <div class="note" data-f="8" style="margin-top:10px">사용한 AI: <b>Claude</b> (대화로 설계) → <b>Claude Code</b> (개발 · 검사 · 배포)</div>
-    <div class="notes"><b>[AI 활용 ③]</b> AI가 분석한 결과, 제가 완성하려는 것은 세 가지였습니다. <b>담당자의 머릿속 판정을 기계로 옮기는 것, 매달 반복되는 손일을 없애는 것, 판단의 근거를 남기는 것</b>입니다. 그리고 개인정보 문제를 발견했을 때 기능보다 <b>책임을 앞에 둔 결정</b>을 했습니다.<br>
-      AI는 규칙 판정 코드, 엑셀 처리, 화면, 검사, 배포를 했고, <b>규칙과 문구, 검증, 최종 판단은 제가</b> 했습니다. AI는 정리하고, 승인 책임은 담당자에게 있습니다.</div>
+    <div class="note" data-f="7" style="margin-top:10px">사용한 AI: <b>Claude</b> (대화로 설계) → <b>Claude Code</b> (개발 · 검사 · 배포)</div>
+    <div class="notes">
+      <p>AI는 제가 <b>완성하려는 것</b>을 이렇게 정리해 줬습니다.</p>
+      <p><span class="cue">→</span><i class="sc">카드 1</i>첫째, 담당자 머릿속의 <b>판정을 기계로 옮기는 것.</b></p>
+      <p><span class="cue">→</span><i class="sc">카드 2</i>둘째, 매달 반복되는 <b>손일을 없애는 것.</b></p>
+      <p><span class="cue">→</span><i class="sc">카드 3</i>셋째, <b>판단의 근거를 남기는 것</b>입니다.</p>
+      <p><span class="cue">→</span><i class="sc">카드 4</i>그리고 이름만으로 실적이 보이는 문제를 발견했을 때는, 기능보다 <b>책임을 앞에 두고</b> 로그인과 암호화를 넣었습니다.</p>
+      <p><span class="cue">→</span><i class="sc">AI가 한 일</i>AI는 규칙 판정 코드, 엑셀 처리, 화면, 검사, 배포를 맡았고,</p>
+      <p><span class="cue">→</span><i class="sc">담당자가 한 일</i>저는 <b>규칙과 조건값을 정하고</b>, 문구를 결정하고, 실제 자료로 검증했습니다.</p>
+      <p><span class="cue">→</span><i class="sc">강조 박스 · 사용 AI</i>AI는 정리하고, <b>승인 책임은 담당자</b>가 집니다. 사용한 도구는 Claude와 Claude Code입니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>왜 필요한가 — 접수 방식의 한계</p>
+    </div>
   </section>
 
   <!-- 5. 왜 필요한가 -->
@@ -430,33 +462,47 @@ body.bk #blk{display:block}
         <div class="callout" data-f="5" style="font-size:30px"><div class="ck">✓</div><div>접수 · 선별 · 알림 · 개인 조회를<br>한 번에</div></div>
       </div>
     </div>
-    <div class="notes"><b>[왜 필요한가]</b> 사회사업실은 매달 전직원을 대상으로 자원봉사와 행사 지원 인원을 모집합니다. 카카오톡은 이름을 하나씩 확인해야 하고, 구글시트는 정원 제한이 한정적이고 복잡하며 <b>QR을 인식하지 못하는 폰</b>도 있습니다. 네이버폼은 <b>중복·다중 신청을 막지 못합니다.</b><br>
-      공통 문제는 모집, 정원, 개인 실적 조회가 따로 논다는 것입니다. 시간을 줄이면서도 <b>공정한 규칙</b>을 지키는 것이 핵심 과제이고, 그래서 <b>접수·선별·알림·개인 조회를 한 번에</b> 묶었습니다.</div>
+    <div class="notes">
+      <p>먼저 왜 필요했는지입니다. 사회사업실은 <b>매달 전직원</b>을 대상으로 자원봉사 인원을 모집합니다.</p>
+      <p><span class="cue">→</span><i class="sc">카카오톡</i>카카오톡은 이름을 하나씩 확인해 <b>수작업으로 취합</b>해야 하고,</p>
+      <p><span class="cue">→</span><i class="sc">구글시트 · QR</i>구글시트는 정원 제한이 복잡하고 <b>QR을 못 읽는 폰</b>이 있으며,</p>
+      <p><span class="cue">→</span><i class="sc">네이버폼</i>네이버폼은 <b>중복 신청을 막지 못합니다.</b></p>
+      <p><span class="cue">→</span><i class="sc">공통 문제</i>결국 <b>모집, 정원, 개인 실적이 따로 논다</b>는 것이 공통 문제이고,</p>
+      <p><span class="cue">→</span><i class="sc">강조 박스</i>그래서 접수부터 개인 조회까지 <b>한 번에</b> 묶었습니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>현황과 목표 — 반복 모집의 업무 부담</p>
+    </div>
   </section>
 
   <!-- 6. 현황과 목표 -->
-  <section class="slide" data-id="burden" data-title="현황과 목표 — 반복 모집의 업무 부담" data-sec="02 · 왜 필요한가" data-time="25">
+  <section class="slide" data-id="burden" data-title="현황과 목표 — 반복 모집의 업무 부담" data-sec="02 · 왜 필요한가" data-time="30">
     <div class="kicker">02 · 현황과 목표</div>
     <div class="h1">반복 모집의 업무 부담을 <em>하루 이내</em>로 줄이는 것이 목표입니다</div>
     <div class="nums" style="margin-top:44px">
       <div class="card num" data-f="1"><div class="v"><span class="cnt" data-to="300">0</span><small>명+</small></div><div class="l">월 모집 대상 직원</div></div>
-      <div class="card num" data-f="2"><div class="v"><span class="cnt" data-from="3" data-to="8">0</span><small>회</small></div><div class="l">월 모집 빈도 (3~8회)</div></div>
-      <div class="card num" data-f="3"><div class="v"><span class="cnt" data-from="1" data-to="7">0</span><small>일</small></div><div class="l">현재 모집 · 취합 소요</div></div>
-      <div class="card num" data-f="4"><div class="v"><span class="cnt" data-to="1">0</span><small>일 이내</small></div><div class="l">목표 취합 소요</div></div>
+      <div class="card num" data-f="1"><div class="v"><span class="cnt" data-from="3" data-to="8">0</span><small>회</small></div><div class="l">월 모집 빈도 (3~8회)</div></div>
+      <div class="card num" data-f="2"><div class="v"><span class="cnt" data-from="1" data-to="7">0</span><small>일</small></div><div class="l">현재 모집 · 취합 소요</div></div>
+      <div class="card num" data-f="2"><div class="v"><span class="cnt" data-to="1">0</span><small>일 이내</small></div><div class="l">목표 취합 소요</div></div>
     </div>
-    <div class="card" style="margin-top:34px;padding:38px 46px" data-f="5">
+    <div class="card" style="margin-top:34px;padding:38px 46px" data-f="3">
       <div class="cmp">
         <div class="line"><span>지금 (취합 소요)</span><div class="tr"><i class="a">1~7일</i></div></div>
         <div class="line"><span>목표 (취합 소요)</span><div class="tr"><i class="b"></i></div><b style="font-size:30px;color:var(--p2);white-space:nowrap">약 1일 이내</b></div>
       </div>
       <div class="row" style="margin-top:26px;gap:40px;font-size:26px;color:var(--t2)"><div><b style="color:var(--t1)">담당 업무</b> — 신청자 모집과 개인별 문의 응대</div><div><b style="color:var(--t1)">목표</b> — 모집 · 자동 분류 · 알림까지 한 번에 <span class="tag w" style="font-size:20px;padding:4px 12px;margin-left:8px">알림은 다음 단계</span></div></div>
     </div>
-    <div class="note" data-f="6">※ 원문 기재 수치 · 도입 후 시간은 <b>목표치</b>입니다. 반복 확인을 줄여 상담 · 현장 지원 시간을 확보하고, 실제 효과는 시범 운영으로 검증합니다.</div>
-    <div class="notes"><b>[현황과 목표]</b> 월 300명 이상을 대상으로 한 달에 3~8번 모집하고, 담당 업무는 신청자 모집과 개인별 문의 응대입니다. 현재 취합에 <b>1~7일</b>이 걸리는데, 목표는 <b>약 하루 이내</b>입니다. 모집, 자동 분류, 알림까지 한 번에 하는 것이 목표이고, <b>알림은 다음 단계</b>입니다. 이 수치는 목표이며 시범 운영으로 검증합니다.</div>
+    <div class="note" data-f="4">※ 원문 기재 수치 · 도입 후 시간은 <b>목표치</b>입니다. 반복 확인을 줄여 상담 · 현장 지원 시간을 확보하고, 실제 효과는 시범 운영으로 검증합니다.</div>
+    <div class="notes">
+      <p>현황과 목표입니다.</p>
+      <p><span class="cue">→</span><i class="sc">300명+ · 3~8회</i>월 <b>300명 이상</b>을 대상으로, 한 달에 <b>3~8번</b> 모집합니다.</p>
+      <p><span class="cue">→</span><i class="sc">1~7일 · 1일 이내</i>지금은 모집과 취합에 <b>1~7일</b>이 걸리고, 목표는 <b>하루 이내</b>입니다.</p>
+      <p><span class="cue">→</span><i class="sc">비교 막대</i>담당 업무는 신청자 모집과 개인별 문의 응대이고, <b>모집·자동 분류·알림까지 한 번에</b> 하는 것이 목표입니다. 알림은 다음 단계입니다.</p>
+      <p><span class="cue">→</span><i class="sc">아래 주석</i>이 수치는 <b>목표</b>이며, 시범 운영으로 검증하겠습니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>프로그램 소개 — 신청부터 확정까지 한 흐름</p>
+    </div>
   </section>
 
   <!-- 7. 한 흐름 -->
-  <section class="slide" data-id="flow" data-title="프로그램 소개 — 신청부터 확정까지 한 흐름" data-sec="03 · 프로그램 소개" data-time="30">
+  <section class="slide" data-id="flow" data-title="프로그램 소개 — 신청부터 확정까지 한 흐름" data-sec="03 · 프로그램 소개" data-time="35">
     <div class="kicker">03 · 프로그램 소개</div>
     <div class="h1">신청 · 접수부터 <em>확정 · 조회</em>까지 한 흐름으로 이용합니다</div>
     <div class="stages">
@@ -471,29 +517,41 @@ body.bk #blk{display:block}
       <div class="card"><div class="ic">📱</div><div><h3>직원 — 모바일 화면</h3><p>설치 없이 브라우저로 접속<br>큰 글씨 · 큰 단추 (50~60대 직원 고려)</p></div></div>
       <div class="card"><div class="ic">🖥</div><div><h3>담당자 — PC 화면</h3><p>공고 · 신청 승인 · 직원 관리<br>자료 관리 · 통계</p></div></div>
     </div>
-    <div class="notes"><b>[프로그램 소개]</b> 흐름은 세 단계입니다. 직원이 QR이나 주소로 들어와 공고를 골라 신청하고(<b>신청·접수</b>), 설정한 기준이 자동으로 적용되어 후보가 정리되고(<b>후보 정리</b>), 담당자가 검토해 최종 승인하면 직원이 상태와 점수, 포인트를 조회합니다(<b>확정·조회</b>).<br>
-      직원은 <b>스마트폰</b>, 담당자는 <b>PC</b>에서 씁니다. 직원분들 연령대를 생각해 글씨를 크게 했습니다.</div>
+    <div class="notes">
+      <p>프로그램은 <b>세 단계</b>로 이용합니다.</p>
+      <p><span class="cue">→</span><i class="sc">1 · 신청 · 접수</i>첫째 신청·접수. 직원이 QR이나 주소로 들어와 공고를 보고 <b>봉사 한 건</b>을 골라 신청합니다.</p>
+      <p><span class="cue">→</span><i class="sc">2 · 후보 정리</i>둘째 후보 정리. 한 달 한 건, 정원과 예비, 병동 제한 같은 <b>기준을 서버가 자동으로</b> 적용합니다.</p>
+      <p><span class="cue">→</span><i class="sc">3 · 확정 · 조회</i>셋째 확정·조회. 담당자가 검토해 <b>최종 승인</b>하고, 직원은 상태와 점수, 포인트를 조회합니다.</p>
+      <p><span class="cue">→</span><i class="sc">직원 · 담당자 카드</i>직원은 <b>스마트폰</b>, 담당자는 <b>PC</b>에서 쓰고, 직원 연령을 생각해 글씨를 크게 했습니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>운영 · 공정성 — 조건값 설정 기반 모집</p>
+    </div>
   </section>
 
   <!-- 8. 운영·공정성 -->
-  <section class="slide" data-id="rules" data-title="운영 · 공정성 — 조건값 설정 기반 모집" data-sec="03 · 프로그램 소개" data-time="40">
+  <section class="slide" data-id="rules" data-title="운영 · 공정성 — 조건값 설정 기반 모집" data-sec="03 · 프로그램 소개" data-time="45">
     <div class="kicker">03 · 운영 · 공정성</div>
     <div class="h1"><em>조건값 설정</em> 기반 모집 — AI는 정리, 승인은 담당자</div>
     <div class="rules">
       <div class="card rule" data-f="1"><div class="n">1</div><h3>1인 1건</h3><p>한 사람은 <b>봉사하는 그 달에 한 건만</b> 신청</p></div>
-      <div class="card rule" data-f="2"><div class="n">2</div><h3>점수</h3><p>외부 4시간 = <b>1점</b>, 내부 2시간 = <b>0.5점</b>. 연간 의무 <b>1점</b></p></div>
-      <div class="card rule" data-f="3"><div class="n">3</div><h3>포인트</h3><p>휴무 · 근무시간 외 봉사 <b>1건당 10,000P</b></p></div>
-      <div class="card rule" data-f="4"><div class="n">4</div><h3>정원 · 우선순위</h3><p>정원이 차면 <b>예비 2명</b>. 승인 때 <b>필수시간 미충족자 우선</b></p></div>
-      <div class="card rule" data-f="5"><div class="n">5</div><h3>부서(병동)별 제한</h3><p>모집별로 <b>건별</b> 또는 <b>월별</b>(또는 둘 다) 인원 설정</p></div>
-      <div class="card rule" data-f="6"><div class="n">6</div><h3>담당자 최종 승인</h3><p>신청은 <b>승인 대기</b>, 담당자가 눌러야 확정</p></div>
+      <div class="card rule" data-f="1"><div class="n">2</div><h3>점수</h3><p>외부 4시간 = <b>1점</b>, 내부 2시간 = <b>0.5점</b>. 연간 의무 <b>1점</b></p></div>
+      <div class="card rule" data-f="2"><div class="n">3</div><h3>포인트</h3><p>휴무 · 근무시간 외 봉사 <b>1건당 10,000P</b></p></div>
+      <div class="card rule" data-f="2"><div class="n">4</div><h3>정원 · 우선순위</h3><p>정원이 차면 <b>예비 2명</b>. 승인 때 <b>필수시간 미충족자 우선</b></p></div>
+      <div class="card rule" data-f="3"><div class="n">5</div><h3>부서(병동)별 제한</h3><p>모집별로 <b>건별</b> 또는 <b>월별</b>(또는 둘 다) 인원 설정</p></div>
+      <div class="card rule" data-f="3"><div class="n">6</div><h3>담당자 최종 승인</h3><p>신청은 <b>승인 대기</b>, 담당자가 눌러야 확정</p></div>
     </div>
-    <div class="callout" style="margin-top:22px;font-size:29px;padding:24px 38px" data-f="7"><div class="ck">✓</div><div>기준은 <b>사전 공개</b>하고, 규칙은 <b>서버에서 판정</b>하며, 승인 책임은 <b>담당자</b>가 유지합니다</div></div>
-    <div class="notes"><b>[운영·공정성]</b> 모집마다 조건값을 설정합니다. 한 달에 한 건, 점수와 포인트, 정원과 예비, 그리고 <b>병동별 제한은 건별·월별로 고를 수 있습니다.</b> 필수시간을 못 채운 분이 우선입니다.<br>
-      AI는 이 조건에 맞춰 후보를 정리하고, <b>최종 승인은 담당자</b>가 합니다. 기준은 미리 공개하고, 규칙 판정은 서버에서 하므로 화면을 우회할 수 없습니다. 이제 실제로 보여드리겠습니다.</div>
+    <div class="callout" style="margin-top:22px;font-size:29px;padding:24px 38px" data-f="4"><div class="ck">✓</div><div>기준은 <b>사전 공개</b>하고, 규칙은 <b>서버에서 판정</b>하며, 승인 책임은 <b>담당자</b>가 유지합니다</div></div>
+    <div class="notes">
+      <p>이제 규칙입니다. 담당자가 정한 <b>여섯 가지 조건</b>을 서버가 판정합니다.</p>
+      <p><span class="cue">→</span><i class="sc">1 · 2번 규칙</i>한 사람은 봉사하는 달에 <b>한 건만</b> 신청하고, 외부 봉사 4시간은 1점, 내부 2시간은 0.5점이며 <b>연간 의무는 1점</b>입니다.</p>
+      <p><span class="cue">→</span><i class="sc">3 · 4번 규칙</i>휴무일 봉사는 건당 만 포인트이고, 정원이 차면 <b>예비 2명</b>까지, 승인 때는 <b>의무를 못 채운 직원이 우선</b>입니다.</p>
+      <p><span class="cue">→</span><i class="sc">5 · 6번 규칙</i>병동별 제한은 <b>건별이나 월별, 또는 둘 다</b> 고를 수 있고, 신청은 담당자가 눌러야 확정됩니다.</p>
+      <p><span class="cue">→</span><i class="sc">강조 박스</i>기준은 미리 공개하고, 판정은 <b>서버가</b>, 승인 책임은 <b>담당자가</b> 집니다. 이제 <b>실제로 보여드리겠습니다.</b></p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>시연 ① 직원 — 로그인과 신청</p>
+    </div>
   </section>
 
   <!-- 6. 시연 1: 직원 신청 -->
-  <section class="slide demo" data-title="시연 ① 직원 — 로그인과 신청" data-sec="03 · 시연" data-id="demo1" data-time="55" data-demo="phone">
+  <section class="slide demo" data-title="시연 ① 직원 — 로그인과 신청" data-sec="03 · 시연" data-id="demo1" data-time="30" data-demo="phone">
     <div class="stagebox"><div class="device phone"><div class="screen"><div class="load">체험 화면을 불러오는 중…</div><iframe data-demo="s6" title="직원 화면 시연"></iframe></div></div></div>
     <div class="side">
       <div class="kicker">03 · 시연 ① 직원</div>
@@ -507,12 +565,17 @@ body.bk #blk{display:block}
       <div class="demohint"><kbd>→</kbd> 누르면 다음 단계가 <b>자동으로 진행</b>됩니다 · 단계를 직접 눌러도 됩니다</div>
       <button class="rbtn" data-reset>↺ 체험 자료 처음으로</button>
     </div>
-    <div class="notes"><b>[시연 ①]</b> 직원 화면입니다. 이름과 연락처 뒷 네 자리로 로그인합니다. (실사용 전에는 사원번호·생년월일·핸드폰 뒷자리로 보안을 강화할 계획입니다.) (→ 로그인) 모집 중인 공고에 정원, 예비, 우리 부서 현황이 보입니다. (→ 공고) 한 건을 골라 신청하면 <b>승인 대기</b>로 접수됩니다. (→ 신청)<br>
-      ※ 화면의 이름은 모두 <b>가명</b>입니다.</div>
+    <div class="notes">
+      <p>직원 화면입니다. 스마트폰에서 접속한 모습이고, 화면의 이름은 모두 <b>가명</b>입니다.</p>
+      <p><span class="cue">→</span><i class="sc">로그인 · 자동 약 2초</i>이름과 연락처 뒷 네 자리로 로그인합니다. 실사용 전에는 <b>사원번호, 생년월일, 핸드폰 뒷자리</b>로 보안을 강화할 계획입니다.</p>
+      <p><span class="cue">→</span><i class="sc">공고 확인 · 자동 약 2초</i>모집 중인 공고에 <b>정원, 예비, 우리 부서 현황</b>이 한눈에 보입니다.</p>
+      <p><span class="cue">→</span><i class="sc">신청 · 자동 약 3초</i>한 건을 골라 신청하면 <b>승인 대기</b>로 접수되고, 담당자가 승인해야 확정입니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>시연 ② 규칙이 지켜지는 장면</p>
+    </div>
   </section>
 
   <!-- 7. 시연 2: 규칙 -->
-  <section class="slide demo" data-title="시연 ② 규칙이 지켜지는 장면" data-sec="03 · 시연" data-id="demo2" data-time="50" data-demo="phone">
+  <section class="slide demo" data-title="시연 ② 규칙이 지켜지는 장면" data-sec="03 · 시연" data-id="demo2" data-time="35" data-demo="phone">
     <div class="stagebox"><div class="device phone"><div class="screen"><div class="load">체험 화면을 불러오는 중…</div><iframe data-demo="s7" title="규칙 시연"></iframe></div></div></div>
     <div class="side">
       <div class="kicker">03 · 시연 ② 규칙</div>
@@ -526,8 +589,13 @@ body.bk #blk{display:block}
       <div class="demohint"><kbd>→</kbd> 화면에서 직원이 바뀌며 자동으로 신청합니다</div>
       <button class="rbtn" data-reset>↺ 체험 자료 처음으로</button>
     </div>
-    <div class="notes"><b>[시연 ②]</b> 이제 규칙이 지켜지는 장면입니다. 10병동 직원 세 명이 같은 공고에 신청합니다. (→) 병동 제한이 3명이라 네 번째 직원은 <b>접수되지 않고 안내 문구</b>가 나옵니다. 이 문구는 담당자가 정해 준 그대로입니다. (→)<br>
-      또 한 달에 한 건 규칙 때문에, 이미 신청한 직원이 같은 달 다른 공고를 열면 신청 단추가 막힙니다. (→) 이 판정은 모두 서버에서 합니다.</div>
+    <div class="notes">
+      <p>이제 <b>규칙이 지켜지는 장면</b>입니다. 10병동 직원 네 명이 같은 공고에 차례로 신청합니다.</p>
+      <p><span class="cue">→</span><i class="sc">직원 3명 신청 · 자동 약 13초</i>병동 제한이 3명이라 <b>세 명까지는 접수</b>됩니다. 직원이 바뀌며 로그인과 신청이 자동으로 진행되는 동안 설명드립니다.</p>
+      <p><span class="cue">→</span><i class="sc">4번째 직원 · 자동 약 8초</i>네 번째 직원은 <b>접수되지 않고</b>, 담당자가 정해 준 안내 문구가 나옵니다.</p>
+      <p><span class="cue">→</span><i class="sc">같은 달 두 번째 신청 · 자동 약 5초</i>또 한 달에 한 건 규칙 때문에, 이미 신청한 직원이 같은 달 다른 공고를 열면 <b>신청 단추가 막힙니다.</b> 이 판정은 모두 서버에서 합니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>시연 ③ 내 실적 확인</p>
+    </div>
   </section>
 
   <!-- 8. 시연 3: 내 실적 -->
@@ -544,11 +612,17 @@ body.bk #blk{display:block}
       <div class="key"><div class="e">💡</div><div>담당자에게 묻지 않아도 <b>누락 여부를 직원이 직접 점검</b>합니다 — 문의가 줄어듭니다.</div></div>
       <button class="rbtn" data-reset>↺ 체험 자료 처음으로</button>
     </div>
-    <div class="notes"><b>[시연 ③]</b> 봉사를 한 직원으로 들어가 보겠습니다. 올해 점수, 누적 건수, 포인트, 신청 상태를 직접 봅니다. 아래로 내리면 봉사 내역이 날짜별로 나옵니다. 직원이 담당자에게 묻지 않고 <b>스스로 누락을 점검</b>할 수 있습니다.</div>
+    <div class="notes">
+      <p>이번에는 봉사 이력이 있는 직원입니다.</p>
+      <p><span class="cue">→</span><i class="sc">로그인 · 자동 약 2초</i>다른 직원으로 로그인합니다.</p>
+      <p><span class="cue">→</span><i class="sc">내 실적 · 자동 약 1초</i>올해 <b>점수, 누적 건수, 포인트, 신청 상태</b>를 직접 봅니다.</p>
+      <p><span class="cue">→</span><i class="sc">봉사 내역 · 자동 약 2초</i>아래로 내리면 봉사 내역이 날짜별로 나옵니다. 담당자에게 묻지 않고 <b>직원이 스스로 누락을 점검</b>할 수 있습니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>시연 ④ 담당자 — 승인</p>
+    </div>
   </section>
 
   <!-- 9. 시연 4: 담당자 승인 -->
-  <section class="slide demo" data-title="시연 ④ 담당자 — 승인" data-sec="03 · 시연" data-id="demo4" data-time="45" data-demo="desk">
+  <section class="slide demo" data-title="시연 ④ 담당자 — 승인" data-sec="03 · 시연" data-id="demo4" data-time="30" data-demo="desk">
     <div class="stagebox"><div class="device desk"><div class="screen"><div class="load">체험 화면을 불러오는 중…</div><iframe data-demo="s9" title="담당자 승인 시연"></iframe></div></div></div>
     <div class="side">
       <div class="kicker">03 · 시연 ④ 담당자</div>
@@ -562,11 +636,18 @@ body.bk #blk{display:block}
       <div class="key"><div class="e">💡</div><div>AI는 정해진 조건으로 <b>정리</b>만 하고, <b>최종 승인은 담당자</b>가 합니다.</div></div>
       <button class="rbtn" data-reset>↺ 체험 자료 처음으로</button>
     </div>
-    <div class="notes"><b>[시연 ④]</b> 이번에는 담당자 화면입니다. 앞에서 직원들이 한 신청이 그대로 들어와 있습니다. 정렬은 기본이 <b>의무를 못 채운 직원 우선</b>이라 형평성을 지킵니다. 승인을 누르면 확정이 되고, 병동 제한으로 누락된 분은 담당자 판단으로 <b>추가 승인</b>할 수 있습니다. AI가 아니라 <b>담당자가 결정</b>합니다.</div>
+    <div class="notes">
+      <p>이번에는 <b>담당자 화면</b>입니다.</p>
+      <p><span class="cue">→</span><i class="sc">로그인 · 자동 약 3초</i>담당자로 로그인하면 공고, 신청, 직원, 통계가 한곳에 있습니다.</p>
+      <p><span class="cue">→</span><i class="sc">신청 현황 · 자동 약 2초</i>앞에서 직원들이 한 신청이 그대로 들어와 있고, <b>의무를 못 채운 직원이 위</b>에 옵니다.</p>
+      <p><span class="cue">→</span><i class="sc">승인 · 자동 약 2초</i>승인을 누르면 <b>승인 완료</b>가 됩니다.</p>
+      <p><span class="cue">→</span><i class="sc">추가 승인 · 자동 약 3초</i>병동 제한으로 누락된 직원은 담당자 판단으로 <b>추가 승인</b>할 수 있습니다. AI가 아니라 <b>담당자가 결정</b>합니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>시연 ⑤ 통계 — 선호 봉사 분석</p>
+    </div>
   </section>
 
   <!-- 10. 시연 5: 통계 -->
-  <section class="slide demo" data-title="시연 ⑤ 통계 — 선호 봉사 분석" data-sec="03 · 시연" data-id="demo5" data-time="30" data-demo="desk">
+  <section class="slide demo" data-title="시연 ⑤ 통계 — 선호 봉사 분석" data-sec="03 · 시연" data-id="demo5" data-time="25" data-demo="desk">
     <div class="stagebox"><div class="device desk"><div class="screen"><div class="load">체험 화면을 불러오는 중…</div><iframe data-demo="s10" title="통계 시연"></iframe></div></div></div>
     <div class="side">
       <div class="kicker">03 · 시연 ⑤ 담당자</div>
@@ -579,11 +660,17 @@ body.bk #blk{display:block}
       <div class="key"><div class="e">💡</div><div>봉사 내용(글)을 분야로 자동 분류합니다. <b>설문 · 만족도 항목은 아직 자료가 없어 예시(가상 데이터)</b>로 표시했습니다.</div></div>
       <button class="rbtn" data-reset>↺ 체험 자료 처음으로</button>
     </div>
-    <div class="notes"><b>[시연 ⑤]</b> 쌓인 봉사 내역으로 통계를 봅니다. 월별 건수, 의무 달성, 부서별 참여를 보고, <b>선호 봉사 분석</b>에서는 봉사 내용을 분야로 자동 분류해서 어떤 봉사를 많이 하는지 봅니다. 설문이나 만족도는 아직 자료를 받는 기능이 없어서, 화면에 <b>가상 데이터</b>라고 표시해 두었습니다. 다음 단계에서 실제 설문으로 바꿀 예정입니다.</div>
+    <div class="notes">
+      <p>쌓인 봉사 내역으로 <b>통계</b>를 봅니다.</p>
+      <p><span class="cue">→</span><i class="sc">통계 · 자동 약 5초</i>월별 건수, 의무 달성, 부서별 참여를 확인하고,</p>
+      <p><span class="cue">→</span><i class="sc">선호 봉사 분석 · 자동 약 2초</i>선호 분석에서는 봉사 내용을 <b>분야로 자동 분류</b>해, 어떤 봉사를 많이 하는지 봅니다.</p>
+      <p><span class="cue">→</span><i class="sc">희망 vs 실제 · 자동 약 2초</i>설문과 만족도는 아직 자료를 받는 기능이 없어 <b>가상 데이터</b>라고 표시했고, 다음 단계에서 실제 설문으로 바꿉니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>핵심방향 설정</p>
+    </div>
   </section>
 
   <!-- 14. 핵심방향 -->
-  <section class="slide" data-id="direction" data-title="핵심방향 설정" data-sec="04 · 핵심방향" data-time="40">
+  <section class="slide" data-id="direction" data-title="핵심방향 설정" data-sec="04 · 핵심방향" data-time="45">
     <div class="kicker">04 · 핵심방향 설정</div>
     <div class="h1">보안 · 원스탑 · 개인관리 · <em>AI 통계분석</em>으로 확장합니다</div>
     <div class="row" style="margin-top:28px;flex:1;min-height:0;gap:34px">
@@ -601,28 +688,41 @@ body.bk #blk{display:block}
         <div class="card dr" data-f="5"><div class="t">업무 공유</div><div class="d">허용된 직원 누구든 <b>관리자 모드</b>로 확인 가능</div><span class="tag">계획</span></div>
       </div>
     </div>
-    <div class="notes"><b>[핵심방향]</b> 앞으로의 핵심방향은 다섯 가지입니다. <b>보안</b>은 실사용 전에 사원번호, 생년월일, 핸드폰 뒷자리로 로그인해 개인 보안과 동명이인 구분을 강화합니다. <b>다양한 기능</b>은 바자회 물품 기부는 이미 되어 있고 복지 혜택으로 넓힙니다. <b>시간 단축</b>과 개인 점수 관리는 구현했습니다.<br>
-      <b>AI 통계분석</b>은 선호도 분석까지 했고 연령별 현황과 만족도 조사는 다음 단계입니다. <b>업무 공유</b>로 허용된 직원 누구나 관리자 모드로 확인하게 할 계획입니다. (현재 만족도 등은 예시 데이터라고 화면에 표시했습니다.)</div>
+    <div class="notes">
+      <p>앞으로의 <b>핵심방향은 다섯 가지</b>입니다.</p>
+      <p><span class="cue">→</span><i class="sc">보안</i>첫째 보안. 실사용 전에 <b>사원번호, 생년월일, 핸드폰 뒷자리</b>로 로그인해 동명이인을 구분하고 개인 보안을 강화합니다.</p>
+      <p><span class="cue">→</span><i class="sc">기능 확장</i>둘째 기능 확장. <b>바자회 물품 기부</b>는 이미 되어 있고, 복지 혜택으로 넓힙니다.</p>
+      <p><span class="cue">→</span><i class="sc">시간 단축</i>셋째 시간 단축. 소모적인 질문과 확인을 줄이고, <b>직원 개인 점수 관리</b>는 구현했습니다.</p>
+      <p><span class="cue">→</span><i class="sc">AI 통계분석</i>넷째 AI 통계분석. <b>선호도 분석</b>까지 했고, 연령별 현황과 만족도 조사는 다음 단계입니다.</p>
+      <p><span class="cue">→</span><i class="sc">업무 공유</i>다섯째 업무 공유. 허용된 직원 누구나 <b>관리자 모드</b>로 확인하게 할 계획입니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>기대 효과</p>
+    </div>
   </section>
 
   <!-- 15. 기대 효과 -->
-  <section class="slide" data-id="effect" data-title="기대 효과" data-sec="05 · 기대 효과" data-time="25">
+  <section class="slide" data-id="effect" data-title="기대 효과" data-sec="05 · 기대 효과" data-time="30">
     <div class="kicker">05 · 기대 효과</div>
     <div class="h1">절약되는 시간은 <em>직원 편의와 운영 정확도</em>로 이어집니다</div>
     <div class="fx">
       <div class="card" data-f="1"><div class="t">담당자 시간</div><div class="from">취합 1~7일</div><div class="arrow">↓</div><div class="to">약 1일 내외<br>(목표)</div></div>
-      <div class="card" data-f="2"><div class="t">직원 문의</div><div class="from">개별 확인 문의</div><div class="arrow">↓</div><div class="to">개인 화면에서<br>직접 조회</div></div>
-      <div class="card" data-f="3"><div class="t">실적 정확성</div><div class="from">수작업 취합 · 대조</div><div class="arrow">↓</div><div class="to">개인별 시간 · 건수 확인<br>누락 조기 발견</div></div>
-      <div class="card" data-f="4"><div class="t">모집 형평성</div><div class="from">중복 접수 우려</div><div class="arrow">↓</div><div class="to">1인 1건<br>부서별 상한</div></div>
-      <div class="card" data-f="5"><div class="t">업무 집중</div><div class="from">문의 · 명단 정리 반복</div><div class="arrow">↓</div><div class="to">상담 · 현장업무에<br>재배분</div></div>
+      <div class="card" data-f="1"><div class="t">직원 문의</div><div class="from">개별 확인 문의</div><div class="arrow">↓</div><div class="to">개인 화면에서<br>직접 조회</div></div>
+      <div class="card" data-f="2"><div class="t">실적 정확성</div><div class="from">수작업 취합 · 대조</div><div class="arrow">↓</div><div class="to">개인별 시간 · 건수 확인<br>누락 조기 발견</div></div>
+      <div class="card" data-f="2"><div class="t">모집 형평성</div><div class="from">중복 접수 우려</div><div class="arrow">↓</div><div class="to">1인 1건<br>부서별 상한</div></div>
+      <div class="card" data-f="3"><div class="t">업무 집중</div><div class="from">문의 · 명단 정리 반복</div><div class="arrow">↓</div><div class="to">상담 · 현장업무에<br>재배분</div></div>
     </div>
-    <div class="callout" style="margin-top:36px" data-f="6"><div class="ck">✓</div><div>절감된 시간을 상담과 현장 지원에 다시 배분합니다</div></div>
-    <div class="note" data-f="7">※ 기대 효과는 원문 기재 내용입니다 · 도입 전후는 <b>시범 운영으로 수치 검증</b>합니다 (시간 · 문의 건수 · 누락 변화 비교).</div>
-    <div class="notes"><b>[기대 효과]</b> 담당자의 취합 시간은 1~7일에서 <b>약 하루 내외</b>로, 직원 문의는 개인 화면 조회로, 실적 누락은 개인이 확인해 조기에 발견하게 됩니다. 중복 접수는 1인 1건과 부서별 상한으로 막고, 절감된 시간은 <b>상담과 현장 지원</b>에 다시 씁니다. 다만 <b>시범 운영으로 전후를 비교해 검증</b>하겠습니다.</div>
+    <div class="callout" style="margin-top:36px" data-f="3"><div class="ck">✓</div><div>절감된 시간을 상담과 현장 지원에 다시 배분합니다</div></div>
+    <div class="note" data-f="3">※ 기대 효과는 원문 기재 내용입니다 · 도입 전후는 <b>시범 운영으로 수치 검증</b>합니다 (시간 · 문의 건수 · 누락 변화 비교).</div>
+    <div class="notes">
+      <p>기대 효과입니다.</p>
+      <p><span class="cue">→</span><i class="sc">담당자 시간 · 직원 문의</i>담당자의 취합 시간은 1~7일에서 <b>약 하루 내외</b>로, 직원 문의는 <b>개인 화면 조회</b>로 줄어듭니다.</p>
+      <p><span class="cue">→</span><i class="sc">실적 정확성 · 형평성</i>실적 누락은 개인이 확인해 <b>조기에 발견</b>하고, 중복 접수는 <b>1인 1건과 부서별 상한</b>으로 막습니다.</p>
+      <p><span class="cue">→</span><i class="sc">업무 집중 · 강조 박스</i>절감된 시간은 <b>상담과 현장 지원</b>에 다시 씁니다. 다만 시범 운영으로 <b>전후를 비교해 검증</b>하겠습니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>현재 상태와 다음 단계</p>
+    </div>
   </section>
 
   <!-- 16. 다음 단계 -->
-  <section class="slide" data-id="next" data-title="현재 상태와 다음 단계" data-sec="06 · 다음 단계" data-time="20">
+  <section class="slide" data-id="next" data-title="현재 상태와 다음 단계" data-sec="06 · 다음 단계" data-time="30">
     <div class="kicker">06 · 현재 상태와 다음 단계</div>
     <div class="h1">지금은 <em>시범 운영 직전</em> 단계입니다 — DB 연동과 시범 검증을 제안합니다</div>
     <div class="stat">
@@ -640,12 +740,17 @@ body.bk #blk{display:block}
         <div class="li"><div class="m q">5</div><div>모집 소요시간 · 문의 건수 · 실적 누락 <b>전후 비교</b></div></div></div>
     </div>
     <div class="callout" style="margin-top:28px" data-f="3"><div class="ck">→</div><div>다음 모집부터 <b>일부 건에 시범 적용</b>하고, 효과를 수치로 확인하겠습니다</div></div>
-    <div class="notes"><b>[다음 단계]</b> 핵심 기능은 구현했고 실제 명단과 봉사 내역 316명, 1,368건으로 시험 반영까지 했습니다. 아직 <b>알림은 없습니다.</b><br>
-      시범 운영 전에 총무부 직원정보 연동 범위, <b>로그인 보안 강화</b>, 동점과 정원 초과 기준, 알림 방식, 효과 측정 방법을 정하겠습니다. 다음 모집부터 <b>일부 건에 시범 적용</b>하는 것을 제안드립니다.</div>
+    <div class="notes">
+      <p>마지막으로 현재 상태입니다.</p>
+      <p><span class="cue">→</span><i class="sc">구현 현황</i>핵심 기능은 구현했고, 실제 명단과 봉사 내역 <b>316명, 1,368건</b>으로 시험 반영까지 했습니다. 아직 <b>알림은 없습니다.</b></p>
+      <p><span class="cue">→</span><i class="sc">확인할 것</i>시범 운영 전에 총무부 직원정보 연동 범위, 로그인 보안 강화, 동점·정원 초과 기준, 알림 방식, 효과 측정 방법을 정하겠습니다.</p>
+      <p><span class="cue">→</span><i class="sc">강조 박스</i>다음 모집부터 <b>일부 건에 시범 적용</b>하는 것을 제안드립니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>마무리 · Q&A</p>
+    </div>
   </section>
 
   <!-- 17. 마무리 -->
-  <section class="slide end" data-id="end" data-title="마무리 · Q&A" data-sec="" data-time="15">
+  <section class="slide end" data-id="end" data-title="마무리 · Q&A" data-sec="" data-time="25">
     <div class="endrow">
       <div class="endl">
         <div class="big">직원은 <span>편하게</span>,<br>담당자는 <span>정확하게</span></div>
@@ -654,8 +759,13 @@ body.bk #blk{display:block}
       </div>
       <div class="qrbox" data-f="3"><img src="{{QR}}" alt="체험판 QR"><div class="u">onestop-ivory.vercel.app/demo.html</div><div class="c">스마트폰으로 직접 써 보세요<br>(가명 자료 체험판)</div></div>
     </div>
-    <div class="notes">정리하면, <b>직원은 편하게 신청하고, 담당자는 정확하게 승인</b>하는 서비스입니다. 규칙은 담당자가 정하고, AI는 그것을 빠르게 구현했습니다. 시범 운영으로 효과를 확인하겠습니다.<br>
-      오른쪽 <b>QR</b>을 찍으면 가명 자료로 직접 체험해 볼 수 있습니다. 감사합니다. 질문 받겠습니다. <b>※ 질문 대비 자료는 다음 장(부록)에 있습니다.</b></div>
+    <div class="notes">
+      <p>정리하면,</p>
+      <p><span class="cue">→</span><i class="sc">부제</i><b>직원은 편하게 신청하고, 담당자는 정확하게 승인</b>하는 서비스입니다. 규칙은 담당자가 정하고, AI는 그것을 빠르게 구현했습니다.</p>
+      <p><span class="cue">→</span><i class="sc">감사 인사</i>감사합니다.</p>
+      <p><span class="cue">→</span><i class="sc">QR</i>오른쪽 <b>QR</b>을 찍으면 가명 자료로 직접 체험해 보실 수 있습니다. 질문 받겠습니다. (질문 대비는 다음 장, 부록입니다)</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>부록 A · 예상 질문과 답변</p>
+    </div>
   </section>
 
   <!-- 부록 A. 예상 질문 -->
@@ -670,7 +780,10 @@ body.bk #blk{display:block}
       <div class="card qa1" data-qa><h3>Q. 총무부 직원 DB와 연동되나요?</h3><p data-a style="display:none">아직 연동하지 않았습니다. 대신 <b>엑셀 명단 업로드</b>로 시작하고, 사번은 봉사 내역에서 가져와 연결합니다(부록 C). 연동 범위는 시범 운영 전에 협의합니다.</p></div>
       <div class="card qa1" data-qa><h3>Q. 알림은 되나요? 다른 부서도 쓸 수 있나요?</h3><p data-a style="display:none">알림(접수·승인·집합 안내)은 <b>다음 단계</b>입니다. 모집·정원·부서 제한 구조는 공통이라 <b>공고별 조건값만 바꿔</b> 다른 모집에도 쓸 수 있습니다.</p></div>
     </div>
-    <div class="notes">질문 대비 장입니다. 카드를 클릭하면 답이 나옵니다. <b>개인정보</b> 질문에는 시험 단계라는 점을 솔직하게 말씀하세요.</div>
+    <div class="notes">
+      <p>질문 대비 장입니다. <b>카드를 누르면 답이 나옵니다.</b> 개인정보 질문에는 시험 단계라는 점을 솔직하게 답하세요.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>부록 B · 구조와 기술</p>
+    </div>
   </section>
 
     <!-- 부록 B. 구조 -->
@@ -692,7 +805,14 @@ body.bk #blk{display:block}
         <li>실제 명단 · 봉사 내역(316명 · 1,368건)으로 시험</li>
         <li>화면 디자인 기준서 · 작업 규칙 문서화</li></ul></div>
     </div>
-    <div class="notes">기술적인 질문이 나오면 이 장을 보여주세요. 핵심은 <b>단순함</b>입니다. 브라우저에서 접속하고, 서버가 규칙을 판정하고, 자료를 저장합니다. 바깥 프로그램 없이 Node.js만 있으면 병원 PC에서도 동작하고, 자동 검사 52건을 돌립니다.</div>
+    <div class="notes">
+      <p>기술 질문이 나오면 이 장을 보여주세요. 핵심은 <b>단순함</b>입니다.</p>
+      <p><span class="cue">→</span><i class="sc">직원 · 담당자</i>직원과 담당자는 설치 없이 브라우저로 접속하고,</p>
+      <p><span class="cue">→</span><i class="sc">서버</i>서버가 <b>규칙을 판정</b>하고,</p>
+      <p><span class="cue">→</span><i class="sc">자료 저장</i>자료를 저장하며 하루 한 번 백업합니다.</p>
+      <p><span class="cue">→</span><i class="sc">특징 · 검증</i>바깥 프로그램 없이 <b>Node.js만</b> 있으면 병원 PC에서도 돌아가고, 자동 검사 52건을 돌립니다.</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>부록 C · 명단 관리 — 사번 가져오기 · 중복 합치기</p>
+    </div>
   </section>
 
 
@@ -723,8 +843,15 @@ body.bk #blk{display:block}
       <div class="card person one"><b>채○○ 1명</b> · 사번 215399<div class="s">✓ 담당자가 "같은 사람"으로 <b>확인</b> → 봉사 내역 · 계정까지 한 사람으로</div></div>
     </div>
     <div class="note" data-f="5">총무부에서 사번 명단을 받기 어려운 현실을 고려해, 이미 있는 봉사 내역에서 사번을 가져옵니다. <b>애매한 경우(같은 이름 등)는 자동으로 합치지 않고 담당자가 확인</b>합니다.</div>
-    <div class="notes">[질문 대비] 현실적인 문제가 하나 있었습니다. 직원 명단에는 <b>사번이 없고</b>, 봉사 내역 파일에는 사번이 있었습니다. 그래서 이름과 전화번호로 두 파일을 연결해 <b>사번을 자동으로 채웁니다</b>.<br>
-      명단을 여러 번 올리면 같은 사람이 두 줄로 생길 수 있는데, 이것도 찾아서 <b>담당자가 확인하고 한 명으로 합칩니다</b>. 애매한 경우는 자동으로 합치지 않습니다. (화면의 이름은 모두 가명입니다.)</div>
+    <div class="notes">
+      <p>[질문 대비] 현실적인 문제가 하나 있었습니다.</p>
+      <p><span class="cue">→</span><i class="sc">직원 명단</i>직원 명단에는 <b>사번이 없고</b>,</p>
+      <p><span class="cue">→</span><i class="sc">봉사 내역 엑셀</i>봉사 내역 엑셀에는 사번이 있어서,</p>
+      <p><span class="cue">→</span><i class="sc">자동 연결</i><b>이름과 전화번호로 연결</b>해 사번을 자동으로 채웁니다.</p>
+      <p><span class="cue">→</span><i class="sc">중복 합치기</i>명단을 여러 번 올려 같은 사람이 두 줄이 되면, <b>담당자가 확인하고</b> 한 명으로 합칩니다.</p>
+      <p><span class="cue">→</span><i class="sc">아래 설명</i>애매한 경우는 자동으로 합치지 않습니다. (화면의 이름은 모두 가명입니다)</p>
+      <p class="nx"><span class="cue">→</span><i class="sc">다음 슬라이드</i>부록 D · AI 대화 화면 모아 보기</p>
+    </div>
   </section>
 
   <!-- 부록 D. AI 대화 화면 -->
@@ -738,7 +865,9 @@ body.bk #blk{display:block}
       <figure class="shot" data-zoom><img src="{{IMG:ai-steps}}" alt=""><figcaption>④ 9단계 정리</figcaption></figure>
       <figure class="shot" data-zoom><img src="{{IMG:ai-summary}}" alt=""><figcaption>⑤ 무엇을 완성하려는가</figcaption></figure>
     </div>
-    <div class="notes">AI 활용 방식을 더 물어보면 이 장에서 실제 대화 화면을 크게 보여주세요(화면을 누르면 확대).</div>
+    <div class="notes">
+      <p>AI 활용 방식을 더 물어보면, 실제 대화 화면을 <b>눌러서 크게</b> 보여주세요.</p>
+    </div>
   </section>
 
   <div class="pn" id="pn"></div>
@@ -1004,6 +1133,7 @@ async function next() {
   const s = slides[cur];
   if (frag < maxF(s)) {
     frag++;
+    markNote();
     const stepEl = $(`[data-f="${frag}"][data-run]`, s);
     reveal(s, frag);
     if (s.dataset.id === "roster" && frag === 3) mergeIds();
@@ -1017,7 +1147,7 @@ function prev() {
   const s = slides[cur];
   if (frag > 0 && !hasSteps(s)) {
     fragsOf(s).forEach((e) => { if (+e.dataset.f === frag) e.classList.remove("shown"); });
-    frag--;
+    frag--; markNote();
     return;
   }
   go(cur - 1, -1);
@@ -1086,10 +1216,18 @@ function toggleOv() {
     $$("#ovGrid button").forEach((b) => b.addEventListener("click", () => { toggleOv(); go(+b.dataset.i, +b.dataset.i >= cur ? 1 : -1); }));
   }
 }
+/* 대본의 문단 하나 = → 한 번. 지금 화면에 맞는 문단을 강조하고 따라 내려간다 */
+function markNote() {
+  const ps = $$("#ntBody p");
+  ps.forEach((p, i) => p.classList.toggle("on", i === frag));
+  if (ps[frag]) ps[frag].scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
 function updateNotes() {
   const s = slides[cur];
-  $("#ntTitle").textContent = `${cur + 1}. ${s.dataset.title} (목표 ${s.dataset.time}초)`;
+  const presses = maxF(s) + (cur < total - 1 ? 1 : 0);
+  $("#ntTitle").textContent = `${cur + 1}. ${s.dataset.title} (목표 ${s.dataset.time}초 · → ${presses}번)`;
   $("#ntBody").innerHTML = $(".notes", s) ? $(".notes", s).innerHTML : "";
+  markNote();
   const n = slides[cur + 1];
   $("#ntNext").textContent = n ? `다음 → ${n.dataset.title}` : "마지막 슬라이드";
 }
