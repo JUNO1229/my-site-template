@@ -13,28 +13,29 @@ import type { Patient } from "@/lib/types";
  *  여기서 고친 내용은 서버에 검토용으로 저장되어 관리자·스케줄관리자가 함께 볼 수 있고, 실제 환자명부의 치료정보는 바뀌지 않는다. */
 interface Cat extends CatEntry { category: string; unit: string; variants: string[]; maxStage: number; followable: boolean; followTargets: string[]; defaultPerWeek: number | null; defaultPerMonth: number | null }
 type It = PlanItem & { memo?: string };
-type Style = "line" | "rows" | "chips";
 const FOLLOW = ["도수", "림프", "파동", "역박동"];
 const OPTS: [string, string][] = [["", "J"], ["K", "K"], ["C", "C"], ["S", "S"], ["기타", "기타"]];
 const KEY = "ccs-plan-drafts"; // 예전(브라우저 임시 저장) 내용을 서버로 한 번 옮길 때만 쓴다
 interface Draft { items: It[]; by: string; at: string }
 const when = (s: string) => new Date(s).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
-/** 새 표기 한 항목: 약식 + 종류·단계 + 횟수(또는 수량) + (후속) + 옵션 */
-function fmtItem(it: It, showMonth: boolean): string {
-  let s = shortOf(it.code);
-  if (it.code === "abn" || it.code === "isk") s += (it.variant ?? "") + (it.stage ?? "");
-  if (it.code === "mes" && it.variant === "F") s = "메시마F";
-  if (it.qty) s += `${it.qty}${it.unit ?? ""}`;
+/** 새 표기 한 항목(칩): [치료(약식+종류·단계)] · [횟수 또는 수량 (후속) 옵션] — 치료와 횟수 사이는 가운뎃점으로 구분 */
+function parts(it: It, showMonth: boolean): [string, string] {
+  let head = shortOf(it.code);
+  if (it.code === "abn" || it.code === "isk") head += (it.variant ?? "") + (it.stage ?? "");
+  if (it.code === "mes" && it.variant === "F") head = "메시마F";
+  let tail = "";
+  if (it.qty) tail = `${it.qty}${it.unit ?? ""}`;
   else {
-    s += it.everyOtherWeek ? `격주${it.everyOtherWeek}` : it.perWeek ? `주${it.perWeek}` : it.perMonth ? `월${it.perMonth}` : it.total ? `총${it.total}회` : "";
-    if (showMonth && it.perWeek && it.perMonth && it.perMonth !== it.perWeek * 4) s += `(월${it.perMonth})`;
+    tail = it.everyOtherWeek ? `격주${it.everyOtherWeek}` : it.perWeek ? `주${it.perWeek}` : it.perMonth ? `월${it.perMonth}` : it.total ? `총${it.total}회` : "";
+    if (showMonth && it.perWeek && it.perMonth && it.perMonth !== it.perWeek * 4) tail += `(월${it.perMonth})`;
   }
   const fl = (it.follow ?? []).filter((f) => f.n == null || f.n > 0);
-  if (fl.length) s += `(${fl.map((f) => f.item.slice(0, 1) + (f.n ?? "") + (f.opt ?? "")).join("·")}${it.followBasis === "month" ? "/월" : ""})`;
-  if (it.option) s += it.option;
-  return s;
+  if (fl.length) tail += `(${fl.map((f) => f.item.slice(0, 1) + (f.n ?? "") + (f.opt ?? "")).join(",")}${it.followBasis === "month" ? "/월" : ""})`;
+  if (it.option) tail += it.option;
+  return [head, tail];
 }
+const fmtItem = (it: It, showMonth: boolean) => parts(it, showMonth).filter(Boolean).join("·");
 const num = (v: string) => { const n = Number(v.replace(/\D/g, "")); return v.trim() === "" || !Number.isFinite(n) ? undefined : n; };
 
 function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onClose }: { p: Patient; cats: Cat[]; init: It[]; parsedQ: string[]; showMonth: boolean; saved?: Draft; onSave: (items: It[]) => Promise<void>; onReset: () => Promise<void>; onClose: () => void }) {
@@ -51,7 +52,7 @@ function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onC
       <div className="pdhead"><h3>치료정보 입력 (시안)</h3><span className="hint">{p.name} · {p.ward === "외" ? "외래" : `${p.ward}병동 ${p.bed}`}</span><span style={{ flex: 1 }} /><button className="icon-btn" aria-label="닫기" onClick={onClose}><Icon name="x" /></button></div>
       <div className="pdcompare">
         <div><small>현재 치료정보 (원문)</small><p>{p.plan || "-"}</p></div>
-        <div><small>새 표기 미리보기</small><p className="new">{items.map((x) => fmtItem(x, showMonth)).join(" · ") || "-"}</p></div>
+        <div><small>새 표기 미리보기</small><p className="new">{items.length ? <span className="pdchips">{items.map((x, i) => { const [h, t] = parts(x, showMonth); const c = cats.find((y) => y.code === x.code); return <span key={i} className={`pdchip k-${c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"}`}><b>{h}</b>{t && <><i>·</i>{t}</>}</span>; })}</span> : "-"}</p></div>
       </div>
       {parsedQ.length > 0 && <ol className="pdq">{parsedQ.map((q, i) => <li key={i}>{q}</li>)}</ol>}
       <div className="pdadd"><small>항목 추가</small>{cats.filter((c) => c.active !== false && !c.followOnly).map((c) => <button key={c.code} type="button" className="chip" title={c.name} onClick={() => add(c)}>+ {c.short}</button>)}</div>
@@ -90,7 +91,7 @@ function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onC
 export default function PlanDev() {
   const { db, me, ready } = useStore(); const { toast } = useToast();
   const [cats, setCats] = useState<Cat[]>([]); const [ver, setVer] = useState(0);
-  const [style, setStyle] = useState<Style>("line"); const [showMonth, setShowMonth] = useState(true);
+  const [showMonth, setShowMonth] = useState(true);
   const [filter, setFilter] = useState<"all" | "check" | "draft">("all"); const [kw, setKw] = useState("");
   const [full, setFull] = useState<Record<string, Draft>>({}); const [editId, setEditId] = useState<string | null>(null);
   const drafts = useMemo(() => Object.fromEntries(Object.entries(full).map(([k, v]) => [k, v.items])) as Record<string, It[]>, [full]);
@@ -112,20 +113,18 @@ export default function PlanDev() {
   const rows = useMemo(() => db.patients.filter((p) => p.source === "registry" && p.status !== "discharged")
     .sort((a, b) => Number(a.ward === "외") - Number(b.ward === "외") || a.bed.localeCompare(b.bed, "ko", { numeric: true }) || a.name.localeCompare(b.name, "ko"))
     .map((p) => { const r = parsePlan(p.plan || ""); return { p, parsed: r }; }), [db.patients, ver]); // eslint-disable-line
-  const tblRef = useFitRows([ready, ver, rows.length, filter, kw, style]);
+  const tblRef = useFitRows([ready, ver, rows.length, filter, kw]);
   if (!ready || !ver) return <div className="card"><p>불러오는 중…</p></div>;
   if (!canEditPatients(me)) return <div className="card"><p>시스템관리자·스케줄관리자만 볼 수 있는 화면입니다.</p></div>;
   const shown = rows.filter(({ p, parsed }) => (filter === "check" ? parsed.questions.length > 0 && !drafts[p.id] : filter === "draft" ? !!drafts[p.id] : true) && (!kw || p.name.includes(kw) || (p.plan || "").includes(kw)));
   const nCheck = rows.filter((r) => r.parsed.questions.length > 0 && !drafts[r.p.id]).length, nDraft = rows.filter((r) => drafts[r.p.id]).length;
   const ed = rows.find((r) => r.p.id === editId);
-  const view = (items: It[]) => style === "line" ? <span className="pdnew">{items.map((x) => fmtItem(x, showMonth)).join(" · ")}</span>
-    : style === "rows" ? <span className="pdnew rows">{items.map((x, i) => <span key={i}>{fmtItem(x, showMonth)}{x.memo ? <em> {x.memo}</em> : null}</span>)}</span>
-    : <span className="pdchips">{items.map((x, i) => <span key={i} className={`pdchip k-${cats.find((c) => c.code === x.code)?.category === "주사" ? "inj" : cats.find((c) => c.code === x.code)?.kind === "qty" ? "med" : "room"} ${x.q.length ? "q" : ""}`} title={x.name}>{fmtItem(x, showMonth)}</span>)}</span>;
+  const kindOf = (code: string) => { const c = cats.find((x) => x.code === code); return c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"; };
+  const view = (items: It[]) => <span className="pdchips">{items.map((x, i) => { const [h, t] = parts(x, showMonth); return <span key={i} className={`pdchip k-${kindOf(x.code)} ${x.q.length ? "q" : ""}`} title={x.name + (x.memo ? ` — ${x.memo}` : "")}><b>{h}</b>{t && <><i>·</i>{t}</>}</span>; })}</span>;
   return (
     <div className="plandev">
       <div className="toolbar"><h2>치료정보 표기 확인 <small className="devtag">개발용</small></h2>
         <div className="seg">{([["all", `전체 ${rows.length}`], ["check", `확인 필요 ${nCheck}`], ["draft", `직접 수정 ${nDraft}`]] as const).map(([k, t]) => <button key={k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>{t}</button>)}</div>
-        <div className="seg" title="새 표기 모양">{([["line", "A 한 줄"], ["rows", "B 줄바꿈"], ["chips", "C 칩"]] as const).map(([k, t]) => <button key={k} className={style === k ? "on" : ""} onClick={() => setStyle(k)}>{t}</button>)}</div>
         <label className="chk"><input type="checkbox" checked={showMonth} onChange={(e) => setShowMonth(e.target.checked)} />월 횟수 표시(주×4와 다를 때)</label>
         <span className="qwrap"><Icon name="search" size={16} /><input className="qinput" placeholder="이름·치료 검색" value={kw} onChange={(e) => setKw(e.target.value)} /></span>
         <span className="hint">행을 누르면 치료정보 입력 화면(시안)이 열립니다. 수정 내용은 서버에 저장되어 함께 검토할 수 있고, 실제 환자명부는 바뀌지 않습니다.</span>

@@ -815,3 +815,7 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 .pdfollow small{color:var(--text2);font-size:12px;font-weight:600}.pdsum{font-size:12px;font-weight:700}.pdsum.ok{color:var(--success)}.pdsum.warn{color:#b45309}
 .pdmemo{width:100%}.pdflag{color:#92400e}
 .tbl.compact.pdtbl td:nth-child(n+4){white-space:normal;overflow-wrap:anywhere;word-break:break-all;text-align:left}.tbl.compact.pdtbl td.pdqs{word-break:keep-all}
+
+/* 새 표기 칩: 치료 · 횟수 */
+.pdchip{display:inline-flex;align-items:baseline;font-weight:500;padding:3px 10px;font-size:12.5px}.pdchip b{font-weight:700}.pdchip i{font-style:normal;margin:0 3px;opacity:.6;font-weight:700}
+.pdcompare p.new .pdchips{margin-top:3px}
