@@ -28,7 +28,8 @@ function parts(it: It, showMonth: boolean): [string, string] {
   if (it.qty) tail = `${it.qty}${it.unit ?? ""}`;
   else {
     tail = it.everyOtherWeek ? `격주${it.everyOtherWeek}` : it.perWeek ? `주${it.perWeek}` : it.perMonth ? `월${it.perMonth}` : it.total ? `총${it.total}회` : "";
-    if ((it.perWeek || it.everyOtherWeek) && it.perMonth) tail += `/월${it.perMonth}`;
+    const pm = it.perMonth ?? (it.perWeek ? it.perWeek * 4 : it.everyOtherWeek ? it.everyOtherWeek * 2 : undefined); // 월 횟수가 없으면 주×4(격주×2)
+    if ((it.perWeek || it.everyOtherWeek) && pm) tail += `/월${pm}`;
   }
   if (it.option) tail += it.option;
   return [head, tail];
