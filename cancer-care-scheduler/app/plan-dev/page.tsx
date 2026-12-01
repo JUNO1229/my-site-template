@@ -28,17 +28,16 @@ function parts(it: It, showMonth: boolean): [string, string] {
   if (it.qty) tail = `${it.qty}${it.unit ?? ""}`;
   else {
     tail = it.everyOtherWeek ? `격주${it.everyOtherWeek}` : it.perWeek ? `주${it.perWeek}` : it.perMonth ? `월${it.perMonth}` : it.total ? `총${it.total}회` : "";
-    const pm = it.perMonth ?? (it.perWeek ? it.perWeek * 4 : it.everyOtherWeek ? it.everyOtherWeek * 2 : undefined); // 월 횟수가 없으면 주×4(격주×2)
-    if ((it.perWeek || it.everyOtherWeek) && pm) tail += `/월${pm}`;
+    if ((it.perWeek || it.everyOtherWeek) && it.perMonth) tail += `/월${it.perMonth}`; // 월 횟수는 입력된 경우에만(자동 계산 없음)
   }
-  if (it.option) tail += it.option;
+  if (it.option) tail += (tail ? "·" : "") + it.option;
   return [head, tail];
 }
 /** 한 항목 → 칩 목록. 후속치료(도수·림프·파동·역박동)는 본 치료 뒤에 각각의 칩으로 풀어 적는다 */
 function chipsOf(it: It, showMonth: boolean): { h: string; t: string; fol?: boolean }[] {
   const [h, t] = parts(it, showMonth);
   const fl = (it.follow ?? []).filter((f) => f.n == null || f.n > 0);
-  return [{ h, t }, ...fl.map((f) => { const b = f.basis ?? it.followBasis; return { h: f.item, t: f.n == null ? (f.opt ?? "") : `${b === "month" ? "월" : b === "week" ? "주" : ""}${f.n}${b === "month" || b === "week" ? "" : "회"}${f.opt ?? ""}`, fol: true }; })];
+  return [{ h, t }, ...fl.map((f) => { const b = f.basis ?? it.followBasis; return { h: f.item, t: [f.n == null ? "" : `${b === "month" ? "월" : b === "week" ? "주" : ""}${f.n}${b === "month" || b === "week" ? "" : "회"}`, f.opt ?? ""].filter(Boolean).join("·"), fol: true }; })];
 }
 const num = (v: string) => { const n = Number(v.replace(/\D/g, "")); return v.trim() === "" || !Number.isFinite(n) ? undefined : n; };
 
@@ -47,7 +46,7 @@ function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onC
   const [items, setItems] = useState<It[]>(() => init.map((x) => ({ ...x, follow: x.follow?.map((f) => ({ ...f })) })));
   const cat = (code: string) => cats.find((c) => c.code === code);
   const up = (i: number, patch: Partial<It>) => setItems((a) => a.map((x, k) => (k === i ? { ...x, ...patch } : x)));
-  const add = (c: Cat) => setItems((a) => [...a, { code: c.code, name: c.name, raw: "", q: [], ...(c.kind === "qty" ? { unit: c.unit || "포" } : { perWeek: c.defaultPerWeek ?? undefined, perMonth: c.defaultPerMonth ?? (c.defaultPerWeek ? c.defaultPerWeek * 4 : undefined) }), ...(c.variants.length === 1 ? { variant: c.variants[0] } : {}) }]);
+  const add = (c: Cat) => setItems((a) => [...a, { code: c.code, name: c.name, raw: "", q: [], ...(c.kind === "qty" ? { unit: c.unit || "포" } : { perWeek: c.defaultPerWeek ?? undefined, perMonth: c.defaultPerMonth ?? undefined }), ...(c.variants.length === 1 ? { variant: c.variants[0] } : {}) }]);
   const move = (i: number, d: number) => setItems((a) => { const b = [...a]; const j = i + d; if (j < 0 || j >= b.length) return a; [b[i], b[j]] = [b[j], b[i]]; return b; });
   const setFollow = (i: number, name: string, v: string) => { const it = items[i]; const n = num(v); const rest = (it.follow ?? []).filter((f) => f.item !== name); up(i, { follow: n ? [...rest, { item: name, n }].sort((x, y) => FOLLOW.indexOf(x.item) - FOLLOW.indexOf(y.item)) : rest, followBasis: it.followBasis && it.followBasis !== "unknown" ? it.followBasis : "week" }); };
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [onClose]);
@@ -71,9 +70,9 @@ function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onC
                 {c && c.variants.length > 0 && <label>종류<select value={it.variant ?? ""} onChange={(e) => up(i, { variant: e.target.value || undefined })}><option value="">-</option>{c.variants.map((v) => <option key={v}>{v}</option>)}</select></label>}
                 {c && c.maxStage > 0 && <label>단계<select value={it.stage ?? ""} onChange={(e) => up(i, { stage: e.target.value ? Number(e.target.value) : undefined })}><option value="">-</option>{Array.from({ length: c.maxStage }, (_, k) => k + 1).map((v) => <option key={v}>{v}</option>)}</select></label>}
                 {qty ? <label>수량<span className="pdunit"><input inputMode="numeric" value={it.qty ?? ""} onChange={(e) => up(i, { qty: num(e.target.value) })} />{it.unit || c?.unit || "포"}</span></label> : <>
-                  <label>주기<select value={it.everyOtherWeek ? "eo" : it.perWeek ? "wk" : it.perMonth ? "mo" : it.total ? "tot" : "wk"} onChange={(e) => { const n = it.perWeek ?? it.everyOtherWeek ?? it.perMonth ?? it.total; const v = e.target.value; up(i, { perWeek: v === "wk" ? n : undefined, everyOtherWeek: v === "eo" ? n ?? 1 : undefined, perMonth: v === "mo" ? n : v === "wk" && n ? n * 4 : v === "eo" ? (n ?? 1) * 2 : undefined, total: v === "tot" ? n : undefined }); }}>
+                  <label>주기<select value={it.everyOtherWeek ? "eo" : it.perWeek ? "wk" : it.perMonth ? "mo" : it.total ? "tot" : "wk"} onChange={(e) => { const n = it.perWeek ?? it.everyOtherWeek ?? it.perMonth ?? it.total; const v = e.target.value; up(i, { perWeek: v === "wk" ? n : undefined, everyOtherWeek: v === "eo" ? n ?? 1 : undefined, perMonth: v === "mo" ? n : v === "wk" || v === "eo" ? (it.perWeek || it.everyOtherWeek ? it.perMonth : undefined) : undefined, total: v === "tot" ? n : undefined }); }}>
                     <option value="wk">주</option><option value="eo">격주</option><option value="mo">월</option><option value="tot">총</option></select></label>
-                  <label>횟수<input inputMode="numeric" value={it.everyOtherWeek ?? it.perWeek ?? (it.total ? it.total : it.perWeek ? "" : it.perMonth ?? "")} onChange={(e) => { const n = num(e.target.value); if (it.everyOtherWeek !== undefined) up(i, { everyOtherWeek: n, perMonth: n ? n * 2 : undefined }); else if (it.total !== undefined && !it.perWeek) up(i, { total: n }); else if (it.perWeek !== undefined || (!it.perMonth && !it.total)) up(i, { perWeek: n, perMonth: n ? n * 4 : undefined }); else up(i, { perMonth: n }); }} /></label>
+                  <label>횟수<input inputMode="numeric" value={it.everyOtherWeek ?? it.perWeek ?? (it.total ? it.total : it.perWeek ? "" : it.perMonth ?? "")} onChange={(e) => { const n = num(e.target.value); if (it.everyOtherWeek !== undefined) up(i, { everyOtherWeek: n }); else if (it.total !== undefined && !it.perWeek) up(i, { total: n }); else if (it.perWeek !== undefined || (!it.perMonth && !it.total)) up(i, { perWeek: n }); else up(i, { perMonth: n }); }} /></label>
                   {(it.perWeek !== undefined || it.everyOtherWeek !== undefined) && <label>월 합계<input inputMode="numeric" value={it.perMonth ?? ""} onChange={(e) => up(i, { perMonth: num(e.target.value) })} /></label>}
                 </>}
                 <div className="pdopt" role="group" aria-label="옵션">{OPTS.map(([v, l]) => <button key={l} type="button" className={`chip ${(it.option ?? "") === v ? "on" : ""}`} onClick={() => up(i, { option: v as It["option"] })}>{l}</button>)}</div>

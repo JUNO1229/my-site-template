@@ -129,10 +129,9 @@ function parseOne(code: string, text: string): PlanItem {
       if (follow.some((x) => x.n == null) && follow.length > 1) it.q.push("후속치료별 횟수가 적혀 있지 않은 항목이 있습니다.");
     }
   }
-  if (it.perWeek && !it.perMonth && cat.kind === "s") it.perMonth = it.perWeek * 4;
   if (cat.kind === "s" && it.perWeek == null && it.perMonth == null && it.everyOtherWeek == null && it.total == null && code !== "pj") {
     const bare = /^\s*\(?(\d+)\)?/.exec(rest);
-    if (bare && !/^\s*\(?\d+\)?\s*(단계|V|포|정|만)/.test(rest)) { it.perWeek = Number(bare[1]); it.perMonth = it.perWeek * 4; it.q.push(`'${it.raw}'의 숫자 ${bare[1]}을(를) 주 ${bare[1]}회로 해석했습니다. 맞나요?`); }
+    if (bare && !/^\s*\(?\d+\)?\s*(단계|V|포|정|만)/.test(rest)) { it.perWeek = Number(bare[1]); it.q.push(`'${it.raw}'의 숫자 ${bare[1]}을(를) 주 ${bare[1]}회로 해석했습니다. 맞나요?`); }
     else if (code !== "wav" && code !== "rev") it.q.push(`${cat.name}의 횟수 표기가 없습니다 ('${it.raw}').`);
   }
   if (code === "mer" && /\d+\s*만/.test(text)) it.q.push(`'${it.raw}'의 '만'은 무슨 뜻인가요(예: 만원)?`);
