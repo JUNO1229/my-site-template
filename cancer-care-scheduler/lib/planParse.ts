@@ -19,7 +19,7 @@ export const CATALOG: Cat[] = [
   { code: "imu", name: "이뮤알파 주사", short: "이뮤", kind: "s", rx: "이뮤(?:알파)?" },
   { code: "abn", name: "압노바", short: "압노", kind: "s", rx: "압(?:노바|노)?(?:[AMFQ])?" },
   { code: "isk", name: "이스카도", short: "이스카", kind: "s", rx: "이스(?:카(?:도)?)?(?:Q)?" },
-  { code: "mer", name: "메리트씨 주사", short: "메리트씨", kind: "s", rx: "메리트(?:씨)?" },
+  { code: "mer", name: "메리트씨 주사", short: "메리트", kind: "s", rx: "메리트(?:씨)?" },
   { code: "mes", name: "메시마", short: "메시마", kind: "q", rx: "메(?:시마)?(?:F)?(?=[\\d(F포\\s+*]|$)" },
   { code: "gun", name: "건칠단", short: "건칠단", kind: "q", rx: "건칠단?" },
   { code: "pj", name: "페인잼머", short: "PJ", kind: "s", rx: "(?:pj|PJ|페인잼머)" },
@@ -123,7 +123,7 @@ function parseOne(code: string, text: string): PlanItem {
     if (follow.length) {
       it.follow = follow; const sum = follow.reduce((s, x) => s + (x.n ?? 0), 0);
       if (follow.some((x) => x.basis === "month")) it.followBasis = "month";
-      else if (it.perWeek && sum === it.perWeek) it.followBasis = "week";
+      else if (it.perWeek && sum > 0 && sum <= it.perWeek) it.followBasis = "week"; // 후속 숫자는 주 기준이 기본. 합이 주 횟수보다 적어도(매번 붙지 않는 경우) 주 기준으로 본다
       else if (it.perMonth && sum === it.perMonth) it.followBasis = "month";
       else if (sum && (it.perWeek || it.perMonth)) { it.followBasis = "unknown"; it.q.push(`후속치료 합계(${sum})가 페인잼머 주${it.perWeek ?? "?"}회·월${it.perMonth ?? "?"}회와 맞지 않습니다. 어떻게 보면 되나요? ('${it.raw}')`); }
       if (follow.some((x) => x.n == null) && follow.length > 1) it.q.push("후속치료별 횟수가 적혀 있지 않은 항목이 있습니다.");
