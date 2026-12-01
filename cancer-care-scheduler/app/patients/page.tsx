@@ -33,6 +33,8 @@ export default function Patients() {
   }, []);
   const [edit, setEdit] = useState<(Omit<Patient, "id"> & { id?: string }) | null>(null);
   const [tempOnly, setTempOnly] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false); const [printOff, setPrintOff] = useState<string[]>([]); // 출력에서 뺄 항목
+  useEffect(() => { try { setPrintOff(JSON.parse(localStorage.getItem("ccs-print-off") || "[]")); } catch { /* ignore */ } }, []);
   const tblRef = useFitRows([ready, view, q, showVacant, tempOnly, db.patients.length, db.sickrooms.length]); // 표를 화면 아래 끝까지 채운다
   if (!ready) return <PageSkeleton />;
   const registry = db.patients.filter((p) => p.source !== "auto");
@@ -54,6 +56,37 @@ export default function Patients() {
     .sort((x, y) => cmpBed(x.bed, y.bed) || Number(!!x.vacant) - Number(!!y.vacant) || (x.p?.name ?? "").localeCompare(y.p?.name ?? "", "ko"));
   /** 퇴원한 환자의 외래 시작일 기본값: 오늘과 퇴원 다음 날 중 늦은 날 */
   const outStart = (p: Patient) => { const n = p.dischargeDate ? addDays(p.dischargeDate, 1) : todayStr(); return n > todayStr() ? n : todayStr(); };
+  // ----- 출력: 고른 항목만 표로 만들어 인쇄한다 -----
+  const printCols: { k: string; label: string; get: (r: Row) => string; cls?: string }[] = [
+    { k: "ward", label: "병동", get: (r) => r.p?.ward ?? (/^\d/.test(r.bed) ? r.bed[0] : "") },
+    { k: "bed", label: "병실", get: (r) => r.bed },
+    { k: "name", label: "환자명", get: (r) => (r.vacant ? "(빈병실)" : (r.p?.name ?? "") + (r.p?.source === "temp" ? " [임시]" : "")) },
+    { k: "chart", label: "차트번호", get: (r) => r.p?.chartNo ?? "" },
+    { k: "admit", label: "입원일", get: (r) => r.p?.admitDate ?? "" },
+    { k: "dis", label: view === "ended" ? "퇴원·종료일" : "퇴원예정", get: (r) => r.p?.dischargeDate ?? "" },
+    ...(editable ? [{ k: "amt", label: "계약금액", get: (r: Row) => (r.p?.contractAmount != null ? `${r.p.contractAmount.toLocaleString("ko-KR")}만원` : ""), cls: "r" }] : []),
+    { k: "plan", label: "치료정보", get: (r) => r.p?.plan ?? "", cls: "w" },
+    { k: "notes", label: "참고사항", get: (r) => r.p?.notes ?? "", cls: "w" },
+  ];
+  const togglePrint = (k: string) => setPrintOff((o) => { const n = o.includes(k) ? o.filter((x) => x !== k) : [...o, k]; try { localStorage.setItem("ccs-print-off", JSON.stringify(n)); } catch { /* ignore */ } return n; });
+  const doPrint = () => {
+    const cols = printCols.filter((c) => !printOff.includes(c.k)); if (!cols.length) return;
+    const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]!));
+    const title = `환자명부 — ${tempOnly ? "임시 환자" : view === "ended" ? "이전환자기록(퇴원·종료)" : view === "out" ? "외래" : "재원"}`;
+    const n = rows.filter((r) => r.p).length;
+    const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+      @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#111;margin:0;font-size:10.5px}
+      h1{font-size:16px;margin:0 0 2px}.sub{display:flex;justify-content:space-between;color:#444;font-size:10.5px;margin-bottom:6px}
+      table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:3px 5px;text-align:center;vertical-align:middle;white-space:nowrap}
+      th{background:#eee;font-weight:700}td.w{white-space:normal;text-align:left;word-break:keep-all;overflow-wrap:anywhere}td.r{text-align:right}
+      thead{display:table-header-group}tr{break-inside:avoid}tr.v td{color:#777}
+    </style></head><body><h1>무등산생태요양병원 ${esc(title)}</h1><div class="sub"><span>${todayStr()} 기준 · ${n}명${q ? ` · 검색: ${esc(q)}` : ""}</span><span>ResHub-C</span></div>
+    <table><thead><tr><th>No</th>${cols.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr${r.vacant ? ' class="v"' : ""}><td>${i + 1}</td>${cols.map((c) => `<td${c.cls ? ` class="${c.cls}"` : ""}>${esc(c.get(r))}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+    document.getElementById("ccs-print-frame")?.remove();
+    const f = document.createElement("iframe"); f.id = "ccs-print-frame"; f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+    f.srcdoc = html; f.onload = () => { try { f.contentWindow?.focus(); f.contentWindow?.print(); } catch { toast("출력 창을 열지 못했습니다", "err"); } };
+    document.body.appendChild(f); setPrintOpen(false);
+  };
   const set = (k: keyof Patient, v: string) => setEdit((e) => e && { ...e, [k]: v });
   return (
     <>
@@ -70,6 +103,7 @@ export default function Patients() {
         <span className="qwrap"><Icon name="search" size={16} /><input className="qinput" placeholder="이름·차트번호 검색" value={q} onChange={(e) => setQ(e.target.value)} /></span>
         <div className="toolbtns">{editable && <button className="primary" onClick={() => setEdit(blank)}>+ 환자 등록</button>}
         <button className={`histbtn ${view === "ended" ? "on" : ""}`} aria-pressed={view === "ended"} onClick={() => setView(view === "ended" ? "in" : "ended")}><Icon name="clock" size={17} />이전환자기록</button>
+        <button className="histbtn" onClick={() => setPrintOpen(true)}><Icon name="printer" size={17} />출력</button>
         {view === "in" && canViewSickrooms(me) && <button className={`histbtn ${showVacant ? "on" : ""}`} aria-pressed={showVacant} onClick={() => setShowVacant((v) => !v)}><Icon name="bed" size={17} />빈병실 표시({vacant.length})</button>}</div></div>
       <div className="tblwrap fixhead" ref={tblRef}>
         <table className="tbl compact"><thead><tr><th>병동</th><th>병실</th><th>환자명</th><th>차트번호</th><th>입원일</th><th>{view === "ended" ? "퇴원·종료일" : "퇴원예정"}</th>{editable && <th title="치료계약금액(본인부담, 만원)">계약금액</th>}<th>치료정보</th><th>참고사항</th><th /></tr></thead>
@@ -115,6 +149,14 @@ export default function Patients() {
           <div className="actions"><span style={{ flex: 1 }} /><button onClick={() => setEnd(null)} disabled={busy}>취소</button>
             <button className="primary" disabled={busy || !ok} onClick={run}>{ended ? (end.out ? "외래 시작" : "재입원 등록") : end.out ? "퇴원 후 외래 전환" : "퇴원/종료 처리"}</button></div>
         </div></div>); })()}
+      {printOpen && (
+        <div className="overlay" onClick={() => setPrintOpen(false)}><div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+          <h3>환자명부 출력</h3>
+          <p className="hint" style={{ margin: 0 }}>지금 화면에 보이는 목록({tempOnly ? "임시 환자" : view === "ended" ? "이전환자기록" : view === "out" ? "외래" : "재원"} {rows.filter((r) => r.p).length}명{rows.some((r) => r.vacant) ? ` + 빈병실 ${rows.filter((r) => r.vacant).length}` : ""}{q ? ` · 검색 "${q}"` : ""})을 출력합니다. 출력에서 뺄 항목의 체크를 해제하세요.</p>
+          <div className="printcols">{printCols.map((c) => <label key={c.k} className="chk"><input type="checkbox" checked={!printOff.includes(c.k)} onChange={() => togglePrint(c.k)} />{c.label}</label>)}</div>
+          <div className="actions"><button onClick={() => { setPrintOff([]); try { localStorage.removeItem("ccs-print-off"); } catch { /* ignore */ } }}>전체 선택</button><span style={{ flex: 1 }} />
+            <button onClick={() => setPrintOpen(false)}>취소</button><button className="primary" disabled={printCols.every((c) => printOff.includes(c.k))} onClick={doPrint}><Icon name="printer" size={16} />출력</button></div>
+        </div></div>)}
       {edit && (
         <div className="overlay" onClick={() => setEdit(null)}><div className="modal" onClick={(e) => e.stopPropagation()}>
           <h3>{edit.id ? "환자 수정" : "환자 등록"}</h3>
