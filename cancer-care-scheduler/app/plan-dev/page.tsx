@@ -34,10 +34,11 @@ function parts(it: It, showMonth: boolean): [string, string] {
   return [head, tail];
 }
 /** 한 항목 → 칩 목록. 후속치료(도수·림프·파동·역박동)는 본 치료 뒤에 각각의 칩으로 풀어 적는다 */
-function chipsOf(it: It, showMonth: boolean): { h: string; t: string; fol?: boolean }[] {
+function chipsOf(it: It, showMonth: boolean): { h: string; t: string; fol?: boolean; q?: boolean }[] {
   const [h, t] = parts(it, showMonth);
   const fl = (it.follow ?? []).filter((f) => f.n == null || f.n > 0);
-  return [{ h, t }, ...fl.map((f) => { const b = f.basis ?? it.followBasis; return { h: f.item, t: [f.n == null ? "" : `${b === "month" ? "월" : b === "week" ? "주" : ""}${f.n}${b === "month" || b === "week" ? "" : "회"}`, f.opt ?? ""].filter(Boolean).join("·"), fol: true }; })];
+  // 확인 필요 표시는 해당 칩에만: 본 치료 칩은 후속치료 외의 질문이 있을 때, 후속 칩은 횟수가 없거나 기준을 알 수 없을 때
+  return [{ h, t, q: it.q.some((x) => !x.startsWith("후속치료")) }, ...fl.map((f) => { const b = f.basis ?? it.followBasis; return { q: it.q.length > 0 && (f.n == null || (b !== "week" && b !== "month")), h: f.item, t: [f.n == null ? "" : `${b === "month" ? "월" : b === "week" ? "주" : ""}${f.n}${b === "month" || b === "week" ? "" : "회"}`, f.opt ?? ""].filter(Boolean).join("·"), fol: true }; })];
 }
 const num = (v: string) => { const n = Number(v.replace(/\D/g, "")); return v.trim() === "" || !Number.isFinite(n) ? undefined : n; };
 
@@ -123,7 +124,7 @@ export default function PlanDev() {
   const nCheck = rows.filter((r) => r.parsed.questions.length > 0 && !drafts[r.p.id]).length, nDraft = rows.filter((r) => drafts[r.p.id]).length;
   const ed = rows.find((r) => r.p.id === editId);
   const kindOf = (code: string) => { const c = cats.find((x) => x.code === code); return c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"; };
-  const view = (items: It[]) => <span className="pdchips">{items.map((x, i) => <span key={i} className="pdgrp">{chipsOf(x, showMonth).map((ch, j) => <span key={j} className={`pdchip k-${kindOf(x.code)} ${ch.fol ? "fol" : ""} ${x.q.length ? "q" : ""}`} title={(ch.fol ? `${x.name} 후속치료: ${ch.h}` : x.name) + (x.memo ? ` — ${x.memo}` : "")}><b>{ch.h}</b>{ch.t && <><i>·</i>{ch.t}</>}</span>)}</span>)}</span>;
+  const view = (items: It[]) => <span className="pdchips">{items.map((x, i) => <span key={i} className="pdgrp">{chipsOf(x, showMonth).map((ch, j) => <span key={j} className={`pdchip k-${kindOf(x.code)} ${ch.fol ? "fol" : ""} ${ch.q ? "q" : ""}`} title={(ch.fol ? `${x.name} 후속치료: ${ch.h}` : x.name) + (x.memo ? ` — ${x.memo}` : "")}><b>{ch.h}</b>{ch.t && <><i>·</i>{ch.t}</>}</span>)}</span>)}</span>;
   return (
     <div className="plandev">
       <div className="toolbar"><h2>치료정보 표기 확인 <small className="devtag">개발용</small></h2>
