@@ -2,7 +2,8 @@ import seed from "./catalogSeed.json";
 
 /** 치료정보 자유 텍스트 → 구조 해석(제안용). 100% 자동 해석을 목표로 하지 않고, 확인이 필요한 부분을 질문으로 돌려준다. */
 export type Opt = "S" | "K" | "C" | "";
-export interface Follow { item: string; n: number | null; basis?: "week" | "month"; opt?: Opt }
+/** perMonth: 주 기준 후속치료에 월 횟수도 함께 적을 때(예: 림프 주2/월8) */
+export interface Follow { item: string; n: number | null; basis?: "week" | "month"; opt?: Opt; perMonth?: number }
 export interface PlanItem {
   code: string; name: string; raw: string; variant?: string; stage?: number;
   perWeek?: number; perMonth?: number; everyOtherWeek?: number; total?: number; qty?: number; unit?: string; option?: Opt;

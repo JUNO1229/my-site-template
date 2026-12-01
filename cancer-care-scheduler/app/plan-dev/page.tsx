@@ -38,7 +38,7 @@ function chipsOf(it: It, showMonth: boolean): { h: string; t: string; fol?: bool
   const [h, t] = parts(it, showMonth);
   const fl = (it.follow ?? []).filter((f) => f.n == null || f.n > 0);
   // 확인 필요 표시는 해당 칩에만: 본 치료 칩은 후속치료 외의 질문이 있을 때, 후속 칩은 횟수가 없거나 기준을 알 수 없을 때
-  return [{ h, t, q: it.q.some((x) => !x.startsWith("후속치료")) }, ...fl.map((f) => { const b = f.basis ?? it.followBasis; return { q: it.q.length > 0 && (f.n == null || (b !== "week" && b !== "month")), h: f.item, t: [f.n == null ? "" : `${b === "month" ? "월" : b === "week" ? "주" : ""}${f.n}${b === "month" || b === "week" ? "" : "회"}`, f.opt ?? ""].filter(Boolean).join("·"), fol: true }; })];
+  return [{ h, t, q: it.q.some((x) => !x.startsWith("후속치료")) }, ...fl.map((f) => { const b = f.basis ?? it.followBasis; return { q: it.q.length > 0 && (f.n == null || (b !== "week" && b !== "month")), h: f.item, t: [f.n == null ? "" : `${b === "month" ? "월" : b === "week" ? "주" : ""}${f.n}${b === "month" || b === "week" ? "" : "회"}${b === "week" && f.perMonth ? `/월${f.perMonth}` : ""}`, f.opt ?? ""].filter(Boolean).join("·"), fol: true }; })];
 }
 const num = (v: string) => { const n = Number(v.replace(/\D/g, "")); return v.trim() === "" || !Number.isFinite(n) ? undefined : n; };
 
@@ -49,7 +49,7 @@ function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onC
   const up = (i: number, patch: Partial<It>) => setItems((a) => a.map((x, k) => (k === i ? { ...x, ...patch } : x)));
   const add = (c: Cat) => setItems((a) => [...a, { code: c.code, name: c.name, raw: "", q: [], ...(c.kind === "qty" ? { unit: c.unit || "포" } : { perWeek: c.defaultPerWeek ?? undefined, perMonth: c.defaultPerMonth ?? undefined }), ...(c.variants.length === 1 ? { variant: c.variants[0] } : {}) }]);
   const move = (i: number, d: number) => setItems((a) => { const b = [...a]; const j = i + d; if (j < 0 || j >= b.length) return a; [b[i], b[j]] = [b[j], b[i]]; return b; });
-  const setFollow = (i: number, name: string, v: string) => { const it = items[i]; const n = num(v); const rest = (it.follow ?? []).filter((f) => f.item !== name); up(i, { follow: n ? [...rest, { item: name, n }].sort((x, y) => FOLLOW.indexOf(x.item) - FOLLOW.indexOf(y.item)) : rest, followBasis: it.followBasis && it.followBasis !== "unknown" ? it.followBasis : "week" }); };
+  const setFollow = (i: number, name: string, v: string) => { const it = items[i]; const n = num(v); const rest = (it.follow ?? []).filter((f) => f.item !== name); const old = (it.follow ?? []).find((f) => f.item === name); up(i, { follow: n ? [...rest, { ...old, item: name, n }].sort((x, y) => FOLLOW.indexOf(x.item) - FOLLOW.indexOf(y.item)) : rest, followBasis: it.followBasis && it.followBasis !== "unknown" ? it.followBasis : "week" }); };
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [onClose]);
   return (
     <div className="overlay" onClick={onClose}><div className="modal pdmodal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
