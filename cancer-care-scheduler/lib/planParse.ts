@@ -90,7 +90,7 @@ function parseOne(code: string, text: string): PlanItem {
   if (code === "hf_onco") {
     const b = /^고(?:주파)?\(?(온코|온|25)?\)?/.exec(text)?.[1];
     if (b === "25") it.q.push("'고(25)'의 25는 무슨 뜻인가요?");
-    else if (!b) it.q.push("고주파 종류(BSD/온코) 표기가 없어 온코로 가정했습니다. 맞나요?");
+    // 종류 표기가 없는 '고'는 고주파(온코)로 확정 — 확인 항목에서 제외
   }
   if (code === "isk") { // 이스카도: 종류(Q) 바로 뒤 숫자 = 단계 (압노바와 같은 규칙)
     const im = /^이스(?:카(?:도)?)?(Q)?(\d)?(?!\d)/.exec(text); if (im?.[1]) it.variant = im[1];
