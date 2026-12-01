@@ -84,14 +84,17 @@ export default function Patients() {
     const title = `환자명부 — ${scopeName}`;
     const rows = printRows; const n = rows.filter((r) => r.p).length;
     const sub = scoped && pIn && pOut ? ` (재원 ${rows.filter((r) => r.p && !isOut(r.p)).length} · 외래 ${rows.filter((r) => r.p && isOut(r.p)).length})` : "";
+    // 계약금액 열을 출력할 때는 출력되는 환자들의 계약금액 합계액을 함께 넣는다
+    const hasAmt = cols.some((c) => c.k === "amt"); const sum = rows.reduce((t, r) => t + (r.p?.contractAmount ?? 0), 0); const noAmtN = rows.filter((r) => r.p && r.p.contractAmount == null).length;
+    const sumText = hasAmt ? `계약금액 합계액 ${fmtMan(sum)}${noAmtN ? ` (미입력 ${noAmtN}명 제외)` : ""}` : "";
     const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
       @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#111;margin:0;font-size:10.5px}
       h1{font-size:16px;margin:0 0 2px}.sub{display:flex;justify-content:space-between;color:#444;font-size:10.5px;margin-bottom:6px}
       table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:3px 5px;text-align:center;vertical-align:middle;white-space:nowrap}
       th{background:#eee;font-weight:700}td.w{white-space:normal;text-align:left;word-break:keep-all;overflow-wrap:anywhere}td.r{text-align:right}
-      thead{display:table-header-group}tr{break-inside:avoid}tr.v td{color:#777}
-    </style></head><body><h1>무등산생태요양병원 ${esc(title)}</h1><div class="sub"><span>${todayStr()} 기준 · ${n}명${sub}${q ? ` · 검색: ${esc(q)}` : ""}</span><span>ResHub-C</span></div>
-    <table><thead><tr><th>No</th>${cols.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr${r.vacant ? ' class="v"' : ""}><td>${i + 1}</td>${cols.map((c) => `<td${c.cls ? ` class="${c.cls}"` : ""}>${esc(c.get(r))}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+      thead{display:table-header-group}tfoot{display:table-row-group}td.sum{text-align:right;font-weight:700;font-size:11.5px;background:#f3f3f3;padding:5px 8px}.sub b{color:#111}tr{break-inside:avoid}tr.v td{color:#777}
+    </style></head><body><h1>무등산생태요양병원 ${esc(title)}</h1><div class="sub"><span>${todayStr()} 기준 · ${n}명${sub}${q ? ` · 검색: ${esc(q)}` : ""}</span><span>${hasAmt ? `<b>${esc(sumText)}</b>` : "ResHub-C"}</span></div>
+    <table><thead><tr><th>No</th>${cols.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr${r.vacant ? ' class="v"' : ""}><td>${i + 1}</td>${cols.map((c) => `<td${c.cls ? ` class="${c.cls}"` : ""}>${esc(c.get(r))}</td>`).join("")}</tr>`).join("")}</tbody>${hasAmt ? `<tfoot><tr><td class="sum" colspan="${cols.length + 1}">${esc(sumText)} · ${n}명</td></tr></tfoot>` : ""}</table></body></html>`;
     document.getElementById("ccs-print-frame")?.remove();
     const f = document.createElement("iframe"); f.id = "ccs-print-frame"; f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
     f.srcdoc = html; f.onload = () => { try { f.contentWindow?.focus(); f.contentWindow?.print(); } catch { toast("출력 창을 열지 못했습니다", "err"); } };
