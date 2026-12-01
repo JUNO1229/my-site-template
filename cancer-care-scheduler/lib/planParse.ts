@@ -19,7 +19,7 @@ export const CATALOG: Cat[] = [
   { code: "imu", name: "이뮤알파 주사", short: "이뮤알파", kind: "s", rx: "이뮤(?:알파)?" },
   { code: "abn", name: "압노바", short: "압노바", kind: "s", rx: "압(?:노바|노)?(?:[AMFQ])?" },
   { code: "isk", name: "이스카도", short: "이스카도", kind: "s", rx: "이스(?:카(?:도)?)?(?:Q)?" },
-  { code: "mer", name: "메리트씨 주사", short: "메리트", kind: "s", rx: "메리트(?:씨)?" },
+  { code: "mer", name: "메리트씨 주사", short: "메리트씨", kind: "s", rx: "메리트(?:씨)?" },
   { code: "mes", name: "메시마", short: "메시마", kind: "q", rx: "메(?:시마)?(?:F)?(?=[\\d(F포\\s+*]|$)" },
   { code: "gun", name: "건칠단", short: "건칠단", kind: "q", rx: "건칠단?" },
   { code: "pj", name: "페인잼머", short: "PJ", kind: "s", rx: "(?:pj|PJ|페인잼머)" },
