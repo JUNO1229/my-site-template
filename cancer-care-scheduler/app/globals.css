@@ -787,3 +787,31 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 @media print{.ppick{display:none}}
 .printcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;padding:12px 14px;border-radius:var(--r-m);background:var(--field)}
 .printcols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* ===== 치료정보 표기 확인(개발용 환자명부) + 입력 시안 ===== */
+.plandev>.toolbar{margin:4px 0 10px;gap:8px 10px}.plandev>.toolbar h2{font-size:18px}.devtag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;vertical-align:2px}
+.plandev .toolbar .qinput{height:40px;width:170px;min-width:140px}.plandev .seg button{padding:6px 12px}
+@media(min-width:961px){main:has(.plandev){padding-bottom:14px}}
+.pdtbl{table-layout:fixed;width:100%}.pdtbl th:nth-child(1){width:50px}.pdtbl th:nth-child(2){width:62px}.pdtbl th:nth-child(3){width:84px}.pdtbl th:nth-child(4){width:31%}.pdtbl th:nth-child(5){width:33%}
+.pdtbl td{white-space:normal;vertical-align:middle;line-height:1.5;overflow-wrap:anywhere;word-break:keep-all}.pdtbl td:nth-child(-n+3){text-align:center;white-space:nowrap}
+.pdold{color:var(--text2);font-size:12.5px}.pdnew{font-weight:600;color:var(--p2)}:root[data-theme=dark] .pdnew{color:var(--psoft)}.pdnew.rows{display:flex;flex-direction:column}.pdnew.rows em{font-style:normal;font-weight:400;color:var(--text2);font-size:12px}
+.pdchips{display:flex;flex-wrap:wrap;gap:4px}.pdchip{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pdchip.k-room{background:var(--tint);color:var(--p2)}.pdchip.k-inj{background:#dbeafe;color:#1e40af}.pdchip.k-med{background:#dcfce7;color:#166534}.pdchip.q{box-shadow:inset 0 0 0 1.5px #d97706}
+.pdqs{font-size:12px;color:#92400e}.pdqs ul{margin:0;padding-left:16px}.pdqs .ok{color:var(--success);font-weight:700}
+@media(max-width:960px){.pdtbl{min-width:900px}}
+.pdmodal{width:min(1040px,100%);max-height:94vh;padding:18px 20px!important;gap:10px!important}
+.pdhead{display:flex;align-items:center;gap:10px}.pdhead .icon-btn{box-shadow:none;background:var(--field);width:34px;height:34px}
+.pdcompare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pdcompare>div{background:var(--field);border-radius:var(--r-m);padding:9px 12px}.pdcompare small{color:var(--text2);font-size:11.5px}.pdcompare p{margin:2px 0 0;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}.pdcompare p.new{font-weight:700;color:var(--p2)}
+.pdq{margin:0;padding:8px 12px 8px 30px;border-radius:var(--r-m);background:#fffbeb;color:#78350f;font-size:12.5px;line-height:1.5}:root[data-theme=dark] .pdq{background:rgba(217,119,6,.14);color:#fcd34d}
+.pdadd{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.pdadd small{color:var(--text2);margin-right:4px}.pdadd .chip{height:28px;padding:0 10px;font-size:12.5px}
+.pdrows{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:120px;padding-right:2px}
+.pdrow{border-radius:var(--r-m);background:var(--field);padding:8px 10px;display:grid;gap:6px}.pdrow.flag{box-shadow:inset 0 0 0 1.5px #d97706}
+.pdline,.pdfollow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pdmodal label{flex:none;flex-direction:row;align-items:center;gap:5px;font-size:12px;color:var(--text2)}
+.pdmodal select,.pdmodal input{height:32px;padding:0 8px;font-size:13px;background:var(--surface);border-radius:8px}.pdmodal .pd-item{min-width:150px;font-weight:600}
+.pdline input,.pdfollow input{width:48px;text-align:center}.pdunit{display:inline-flex;align-items:center;gap:4px;color:var(--text)}.pdunit input{width:60px}
+.pdopt{display:inline-flex;gap:3px;margin-left:auto}.pdopt .chip{height:28px;padding:0 9px;font-size:12px;background:var(--surface)}.pdopt .chip.on{background:var(--grad-p);color:#fff}
+.pdact{display:inline-flex;gap:3px}.pdact button{border:0;width:26px;height:26px;border-radius:7px;background:var(--surface);color:var(--text2);font-size:11px}.pdact .del{color:var(--aline)}
+.pdfollow small{color:var(--text2);font-size:12px;font-weight:600}.pdsum{font-size:12px;font-weight:700}.pdsum.ok{color:var(--success)}.pdsum.warn{color:#b45309}
+.pdmemo{width:100%}.pdflag{color:#92400e}
+.tbl.compact.pdtbl td:nth-child(n+4){white-space:normal;overflow-wrap:anywhere;word-break:break-all;text-align:left}.tbl.compact.pdtbl td.pdqs{word-break:keep-all}
