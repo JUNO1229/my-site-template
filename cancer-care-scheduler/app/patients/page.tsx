@@ -92,12 +92,16 @@ export default function Patients() {
       h1{font-size:16px;margin:0 0 2px}.sub{display:flex;justify-content:space-between;color:#444;font-size:10.5px;margin-bottom:6px}
       table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:3px 5px;text-align:center;vertical-align:middle;white-space:nowrap}
       th{background:#eee;font-weight:700}td.w{white-space:normal;text-align:left;word-break:keep-all;overflow-wrap:anywhere}td.r{text-align:right}
-      thead{display:table-header-group}tr.sumrow td{border:0;text-align:right;font-weight:700;font-size:11.5px;padding:0 5px 3px;white-space:nowrap}tr{break-inside:avoid}tr.v td{color:#777}
+      thead{display:table-header-group}.sumline{text-align:right;font-weight:700;font-size:11.5px;padding:0 5px 3px;white-space:nowrap;box-sizing:border-box}tr{break-inside:avoid}tr.v td{color:#777}
     </style></head><body><h1>무등산생태요양병원 ${esc(title)}</h1><div class="sub"><span>${todayStr()} 기준 · ${n}명${sub}${q ? ` · 검색: ${esc(q)}` : ""}</span><span>ResHub-C</span></div>
-    <table><thead>${hasAmt ? `<tr class="sumrow"><td colspan="${amtIdx + 2}">${esc(sumText)}</td>${cols.length - amtIdx - 1 > 0 ? `<td colspan="${cols.length - amtIdx - 1}"></td>` : ""}</tr>` : ""}<tr><th>No</th>${cols.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr${r.vacant ? ' class="v"' : ""}><td>${i + 1}</td>${cols.map((c) => `<td${c.cls ? ` class="${c.cls}"` : ""}>${esc(c.get(r))}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+    ${hasAmt ? `<div class="sumline" id="sumline">${esc(sumText)}</div>` : ""}<table><thead><tr><th>No</th>${cols.map((c, i) => `<th${i === amtIdx ? ' id="amtcol"' : ""}>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr${r.vacant ? ' class="v"' : ""}><td>${i + 1}</td>${cols.map((c) => `<td${c.cls ? ` class="${c.cls}"` : ""}>${esc(c.get(r))}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
     document.getElementById("ccs-print-frame")?.remove();
-    const f = document.createElement("iframe"); f.id = "ccs-print-frame"; f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
-    f.srcdoc = html; f.onload = () => { try { f.contentWindow?.focus(); f.contentWindow?.print(); } catch { toast("출력 창을 열지 못했습니다", "err"); } };
+    const f = document.createElement("iframe"); f.id = "ccs-print-frame"; f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;left:-9999px;top:0;width:277mm;height:100px;border:0;visibility:hidden" /* 인쇄 영역(A4 가로, 여백 10mm)과 같은 폭으로 배치해 열 위치를 잰다 */;
+    f.srcdoc = html; f.onload = () => { try {
+      // 합계 줄은 표 위(첫 쪽에만)에 두고, 오른쪽 끝을 계약금액 열에 맞춘다
+      const d = f.contentDocument; const th = d?.getElementById("amtcol"); const sl = d?.getElementById("sumline");
+      if (th && sl) { sl.style.display = "inline-block"; const need = sl.offsetWidth; sl.style.display = "block"; sl.style.width = `${Math.max(th.offsetLeft + th.offsetWidth, need)}px`; }
+      f.contentWindow?.focus(); f.contentWindow?.print(); } catch { toast("출력 창을 열지 못했습니다", "err"); } };
     document.body.appendChild(f); setPrintOpen(false);
   };
   const set = (k: keyof Patient, v: string) => setEdit((e) => e && { ...e, [k]: v });
