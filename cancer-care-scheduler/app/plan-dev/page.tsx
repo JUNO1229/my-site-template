@@ -30,12 +30,15 @@ function parts(it: It, showMonth: boolean): [string, string] {
     tail = it.everyOtherWeek ? `격주${it.everyOtherWeek}` : it.perWeek ? `주${it.perWeek}` : it.perMonth ? `월${it.perMonth}` : it.total ? `총${it.total}회` : "";
     if ((it.perWeek || it.everyOtherWeek) && it.perMonth) tail += `/월${it.perMonth}`;
   }
-  const fl = (it.follow ?? []).filter((f) => f.n == null || f.n > 0);
-  if (fl.length) tail += `(${fl.map((f) => f.item.slice(0, 1) + (f.n ?? "") + (f.opt ?? "")).join(",")}${it.followBasis === "month" ? "/월" : ""})`;
   if (it.option) tail += it.option;
   return [head, tail];
 }
-const fmtItem = (it: It, showMonth: boolean) => parts(it, showMonth).filter(Boolean).join("·");
+/** 한 항목 → 칩 목록. 후속치료(도수·림프·파동·역박동)는 본 치료 뒤에 각각의 칩으로 풀어 적는다 */
+function chipsOf(it: It, showMonth: boolean): { h: string; t: string; fol?: boolean }[] {
+  const [h, t] = parts(it, showMonth);
+  const fl = (it.follow ?? []).filter((f) => f.n == null || f.n > 0);
+  return [{ h, t }, ...fl.map((f) => { const b = f.basis ?? it.followBasis; return { h: f.item, t: f.n == null ? (f.opt ?? "") : `${b === "month" ? "월" : b === "week" ? "주" : ""}${f.n}${b === "month" || b === "week" ? "" : "회"}${f.opt ?? ""}`, fol: true }; })];
+}
 const num = (v: string) => { const n = Number(v.replace(/\D/g, "")); return v.trim() === "" || !Number.isFinite(n) ? undefined : n; };
 
 function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onClose }: { p: Patient; cats: Cat[]; init: It[]; parsedQ: string[]; showMonth: boolean; saved?: Draft; onSave: (items: It[]) => Promise<void>; onReset: () => Promise<void>; onClose: () => void }) {
@@ -52,7 +55,7 @@ function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onC
       <div className="pdhead"><h3>치료정보 입력 (시안)</h3><span className="hint">{p.name} · {p.ward === "외" ? "외래" : `${p.ward}병동 ${p.bed}`}</span><span style={{ flex: 1 }} /><button className="icon-btn" aria-label="닫기" onClick={onClose}><Icon name="x" /></button></div>
       <div className="pdcompare">
         <div><small>현재 치료정보 (원문)</small><p>{p.plan || "-"}</p></div>
-        <div><small>새 표기 미리보기</small><p className="new">{items.length ? <span className="pdchips">{items.map((x, i) => { const [h, t] = parts(x, showMonth); const c = cats.find((y) => y.code === x.code); return <span key={i} className={`pdchip k-${c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"}`}><b>{h}</b>{t && <><i>·</i>{t}</>}</span>; })}</span> : "-"}</p></div>
+        <div><small>새 표기 미리보기</small><p className="new">{items.length ? <span className="pdchips">{items.flatMap((x, i) => { const c = cats.find((y) => y.code === x.code); return chipsOf(x, showMonth).map((ch, j) => <span key={`${i}-${j}`} className={`pdchip k-${c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"} ${ch.fol ? "fol" : ""}`}><b>{ch.h}</b>{ch.t && <><i>·</i>{ch.t}</>}</span>); })}</span> : "-"}</p></div>
       </div>
       {parsedQ.length > 0 && <ol className="pdq">{parsedQ.map((q, i) => <li key={i}>{q}</li>)}</ol>}
       <div className="pdadd"><small>항목 추가</small>{cats.filter((c) => c.active !== false && !c.followOnly).map((c) => <button key={c.code} type="button" className="chip" title={c.name} onClick={() => add(c)}>+ {c.short}</button>)}</div>
@@ -120,7 +123,7 @@ export default function PlanDev() {
   const nCheck = rows.filter((r) => r.parsed.questions.length > 0 && !drafts[r.p.id]).length, nDraft = rows.filter((r) => drafts[r.p.id]).length;
   const ed = rows.find((r) => r.p.id === editId);
   const kindOf = (code: string) => { const c = cats.find((x) => x.code === code); return c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"; };
-  const view = (items: It[]) => <span className="pdchips">{items.map((x, i) => { const [h, t] = parts(x, showMonth); return <span key={i} className={`pdchip k-${kindOf(x.code)} ${x.q.length ? "q" : ""}`} title={x.name + (x.memo ? ` — ${x.memo}` : "")}><b>{h}</b>{t && <><i>·</i>{t}</>}</span>; })}</span>;
+  const view = (items: It[]) => <span className="pdchips">{items.flatMap((x, i) => chipsOf(x, showMonth).map((ch, j) => <span key={`${i}-${j}`} className={`pdchip k-${kindOf(x.code)} ${ch.fol ? "fol" : ""} ${x.q.length ? "q" : ""}`} title={(ch.fol ? `${x.name} 후속치료: ${ch.h}` : x.name) + (x.memo ? ` — ${x.memo}` : "")}><b>{ch.h}</b>{ch.t && <><i>·</i>{ch.t}</>}</span>))}</span>;
   return (
     <div className="plandev">
       <div className="toolbar"><h2>치료정보 표기 확인 <small className="devtag">개발용</small></h2>
