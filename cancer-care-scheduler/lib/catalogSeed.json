@@ -1,6 +1,6 @@
 {
  "items": [
-  {"code":"hf_bsd","name":"고주파 BSD","short":"고BSD","aliases":["고BSD","고주파BSD","고주파(BSD)"],"category":"치료실 시술","kind":"session","unit":"","variants":[],"maxStage":0,"followable":false,"followTargets":[],"followOnly":false,"roomItemIds":["hf-bsd"],"builtin":true},
+  {"code":"hf_bsd","name":"고주파 BSD","short":"고주파(BSD)","aliases":["고BSD","고주파BSD","고주파(BSD)"],"category":"치료실 시술","kind":"session","unit":"","variants":[],"maxStage":0,"followable":false,"followTargets":[],"followOnly":false,"roomItemIds":["hf-bsd"],"builtin":true},
   {"code":"hf_onco","name":"고주파(온코)","short":"고주파(온코)","aliases":["고(온)","고(온코)","고온","고주파(온코)","고"],"category":"치료실 시술","kind":"session","unit":"","variants":[],"maxStage":0,"followable":false,"followTargets":[],"followOnly":false,"roomItemIds":[],"builtin":true},
   {"code":"psy","name":"싸이케어 주사","short":"싸이케어","aliases":["싸이","싸이케어"],"category":"주사","kind":"session","unit":"","variants":[],"maxStage":0,"followable":false,"followTargets":[],"followOnly":false,"roomItemIds":[],"builtin":true},
   {"code":"imu","name":"이뮤알파 주사","short":"이뮤알파","aliases":["이뮤","이뮤알파"],"category":"주사","kind":"session","unit":"","variants":[],"maxStage":0,"followable":false,"followTargets":[],"followOnly":false,"roomItemIds":[],"builtin":true},

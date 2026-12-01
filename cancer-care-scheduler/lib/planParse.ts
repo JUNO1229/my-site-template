@@ -13,7 +13,7 @@ export interface PlanResult { items: PlanItem[]; notes: string[]; questions: str
 interface Cat { code: string; name: string; short: string; kind: "s" | "q"; rx: string }
 export const CATALOG: Cat[] = [
   { code: "hbo", name: "고압산소", short: "고압산소", kind: "s", rx: "고압산소" },
-  { code: "hf_bsd", name: "고주파BSD", short: "고BSD", kind: "s", rx: "고(?:주파)?\\(?BSD\\)?" },
+  { code: "hf_bsd", name: "고주파BSD", short: "고주파(BSD)", kind: "s", rx: "고(?:주파)?\\(?BSD\\)?" },
   { code: "hf_onco", name: "고주파(온코)", short: "고주파(온코)", kind: "s", rx: "고(?:주파)?(?:\\(?(?:온코|온|25)\\)?)?(?=[\\d(주월\\s+*]|$)" },
   { code: "psy", name: "싸이케어 주사", short: "싸이케어", kind: "s", rx: "싸이(?:케어)?" },
   { code: "imu", name: "이뮤알파 주사", short: "이뮤알파", kind: "s", rx: "이뮤(?:알파)?" },

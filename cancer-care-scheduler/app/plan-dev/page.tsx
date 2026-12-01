@@ -55,7 +55,7 @@ function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onC
       <div className="pdhead"><h3>치료정보 입력 (시안)</h3><span className="hint">{p.name} · {p.ward === "외" ? "외래" : `${p.ward}병동 ${p.bed}`}</span><span style={{ flex: 1 }} /><button className="icon-btn" aria-label="닫기" onClick={onClose}><Icon name="x" /></button></div>
       <div className="pdcompare">
         <div><small>현재 치료정보 (원문)</small><p>{p.plan || "-"}</p></div>
-        <div><small>새 표기 미리보기</small><p className="new">{items.length ? <span className="pdchips">{items.flatMap((x, i) => { const c = cats.find((y) => y.code === x.code); return chipsOf(x, showMonth).map((ch, j) => <span key={`${i}-${j}`} className={`pdchip k-${c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"} ${ch.fol ? "fol" : ""}`}><b>{ch.h}</b>{ch.t && <><i>·</i>{ch.t}</>}</span>); })}</span> : "-"}</p></div>
+        <div><small>새 표기 미리보기</small><p className="new">{items.length ? <span className="pdchips">{items.map((x, i) => { const c = cats.find((y) => y.code === x.code); return <span key={i} className="pdgrp">{chipsOf(x, showMonth).map((ch, j) => <span key={j} className={`pdchip k-${c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"} ${ch.fol ? "fol" : ""}`}><b>{ch.h}</b>{ch.t && <><i>·</i>{ch.t}</>}</span>)}</span>; })}</span> : "-"}</p></div>
       </div>
       {parsedQ.length > 0 && <ol className="pdq">{parsedQ.map((q, i) => <li key={i}>{q}</li>)}</ol>}
       <div className="pdadd"><small>항목 추가</small>{cats.filter((c) => c.active !== false && !c.followOnly).map((c) => <button key={c.code} type="button" className="chip" title={c.name} onClick={() => add(c)}>+ {c.short}</button>)}</div>
@@ -123,7 +123,7 @@ export default function PlanDev() {
   const nCheck = rows.filter((r) => r.parsed.questions.length > 0 && !drafts[r.p.id]).length, nDraft = rows.filter((r) => drafts[r.p.id]).length;
   const ed = rows.find((r) => r.p.id === editId);
   const kindOf = (code: string) => { const c = cats.find((x) => x.code === code); return c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"; };
-  const view = (items: It[]) => <span className="pdchips">{items.flatMap((x, i) => chipsOf(x, showMonth).map((ch, j) => <span key={`${i}-${j}`} className={`pdchip k-${kindOf(x.code)} ${ch.fol ? "fol" : ""} ${x.q.length ? "q" : ""}`} title={(ch.fol ? `${x.name} 후속치료: ${ch.h}` : x.name) + (x.memo ? ` — ${x.memo}` : "")}><b>{ch.h}</b>{ch.t && <><i>·</i>{ch.t}</>}</span>))}</span>;
+  const view = (items: It[]) => <span className="pdchips">{items.map((x, i) => <span key={i} className="pdgrp">{chipsOf(x, showMonth).map((ch, j) => <span key={j} className={`pdchip k-${kindOf(x.code)} ${ch.fol ? "fol" : ""} ${x.q.length ? "q" : ""}`} title={(ch.fol ? `${x.name} 후속치료: ${ch.h}` : x.name) + (x.memo ? ` — ${x.memo}` : "")}><b>{ch.h}</b>{ch.t && <><i>·</i>{ch.t}</>}</span>)}</span>)}</span>;
   return (
     <div className="plandev">
       <div className="toolbar"><h2>치료정보 표기 확인 <small className="devtag">개발용</small></h2>
