@@ -92,6 +92,11 @@ function parseOne(code: string, text: string): PlanItem {
     if (b === "25") it.q.push("'고(25)'의 25는 무슨 뜻인가요?");
     else if (!b) it.q.push("고주파 종류(BSD/온코) 표기가 없어 온코로 가정했습니다. 맞나요?");
   }
+  if (code === "isk") { // 이스카도: 종류(Q) 바로 뒤 숫자 = 단계 (압노바와 같은 규칙)
+    const im = /^이스(?:카(?:도)?)?(Q)?(\d)?(?!\d)/.exec(text); if (im?.[1]) it.variant = im[1];
+    if (im?.[1] && im[2] && +im[2] >= 1 && +im[2] <= 4) { it.stage = +im[2]; rest = text.slice(im[0].length); if (+im[2] > 3) it.q.push(`이스카도는 1~3단계로 알고 있는데 '${it.raw}'의 ${im[2]}은(는) 단계가 맞나요?`); }
+    const st = /(\d)\s*단계/.exec(text); if (st) it.stage = Number(st[1]);
+  }
   if (code === "mes") { if (/^메시마?F|^메F/.test(text)) it.variant = "F"; }
   const wk = /격주\s*(\d+)|주\s*(\d+)|\(\s*주\s*(\d+)\s*\)/.exec(rest);
   if (wk) { if (wk[1]) it.everyOtherWeek = Number(wk[1]); else it.perWeek = Number(wk[2] ?? wk[3]); }
@@ -158,7 +163,7 @@ export function parsePlan(input: string): PlanResult {
   }
   for (const it of items) questions.push(...it.q);
   // 메모성 텍스트
-  const memo = notes.filter((n) => n && !/^[,.\s]+$/.test(n));
+  const memo = notes.filter((n) => n && !/^[,.\s()&·]+$/.test(n));
   if (memo.length) questions.push(`다음 문구는 치료 항목으로 해석하지 못했습니다. 메모로 분리할까요? → ${memo.map((n) => `'${n}'`).join(", ")}`);
   const status: PlanResult["status"] = !items.length ? "fail" : questions.length ? "check" : "ok";
   return { items, notes: memo, questions: [...new Set(questions)], status };
@@ -171,7 +176,7 @@ export const shortOf = (code: string) => catOf(code)?.short ?? code;
 export function compact(items: PlanItem[]): string {
   return items.map((it) => {
     const c = catOf(it.code); let s = c.short;
-    if (it.code === "abn") s += (it.variant ?? "") + (it.stage ?? "");
+    if (it.code === "abn" || it.code === "isk") s += (it.variant ?? "") + (it.stage ?? "");
     if (it.code === "mes" && it.variant) s = "메시마F";
     s += it.qty ? `${it.qty}${it.unit ?? ""}` : freq(it);
     if (it.follow?.length) s += `(${it.follow.map((f) => f.item.slice(0, 1) + (f.n ?? "") + (f.opt ?? "")).join("·")})`;
@@ -183,7 +188,7 @@ export function compact(items: PlanItem[]): string {
 export function describe(it: PlanItem): string {
   const parts: string[] = [];
   const sh = shortOf(it.code);
-  const nm = it.name + (sh && sh !== it.name ? ` [${sh}]` : "") + (it.variant && it.code === "abn" ? ` ${it.variant}` : "") + (it.stage ? ` ${it.stage}단계` : "");
+  const nm = it.name + (sh && sh !== it.name ? ` [${sh}]` : "") + (it.variant && (it.code === "abn" || it.code === "isk") ? ` ${it.variant}` : "") + (it.stage ? ` ${it.stage}단계` : "");
   if (it.qty) parts.push(`총 ${it.qty}${it.unit ?? ""}`);
   if (it.everyOtherWeek) parts.push(`격주 ${it.everyOtherWeek}회`);
   if (it.perWeek) parts.push(`주 ${it.perWeek}회`);
