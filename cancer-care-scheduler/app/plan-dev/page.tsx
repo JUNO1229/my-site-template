@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
+import { useToast } from "@/lib/toast";
 import { api } from "@/lib/api";
 import { canEditPatients } from "@/lib/perm";
 import { applyCatalog, parsePlan, shortOf, type CatEntry, type PlanItem } from "@/lib/planParse";
@@ -9,13 +10,15 @@ import { Icon } from "@/components/Icons";
 import type { Patient } from "@/lib/types";
 
 /** 개발용 환자명부 — 현재 치료정보(원문)와 새 표기(구조화 요약)를 나란히 보고, 치료정보 입력 화면(시안)을 직접 써 보는 페이지.
- *  여기서 고친 내용은 이 브라우저에만 임시 저장되며 실제 환자명부의 치료정보는 바뀌지 않는다. */
+ *  여기서 고친 내용은 서버에 검토용으로 저장되어 관리자·스케줄관리자가 함께 볼 수 있고, 실제 환자명부의 치료정보는 바뀌지 않는다. */
 interface Cat extends CatEntry { category: string; unit: string; variants: string[]; maxStage: number; followable: boolean; followTargets: string[]; defaultPerWeek: number | null; defaultPerMonth: number | null }
 type It = PlanItem & { memo?: string };
 type Style = "line" | "rows" | "chips";
 const FOLLOW = ["도수", "림프", "파동", "역박동"];
 const OPTS: [string, string][] = [["", "J"], ["K", "K"], ["C", "C"], ["S", "S"], ["기타", "기타"]];
-const KEY = "ccs-plan-drafts";
+const KEY = "ccs-plan-drafts"; // 예전(브라우저 임시 저장) 내용을 서버로 한 번 옮길 때만 쓴다
+interface Draft { items: It[]; by: string; at: string }
+const when = (s: string) => new Date(s).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** 새 표기 한 항목: 약식 + 종류·단계 + 횟수(또는 수량) + (후속) + 옵션 */
 function fmtItem(it: It, showMonth: boolean): string {
@@ -34,7 +37,8 @@ function fmtItem(it: It, showMonth: boolean): string {
 }
 const num = (v: string) => { const n = Number(v.replace(/\D/g, "")); return v.trim() === "" || !Number.isFinite(n) ? undefined : n; };
 
-function Editor({ p, cats, init, parsedQ, showMonth, onSave, onReset, onClose }: { p: Patient; cats: Cat[]; init: It[]; parsedQ: string[]; showMonth: boolean; onSave: (items: It[]) => void; onReset: () => void; onClose: () => void }) {
+function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onClose }: { p: Patient; cats: Cat[]; init: It[]; parsedQ: string[]; showMonth: boolean; saved?: Draft; onSave: (items: It[]) => Promise<void>; onReset: () => Promise<void>; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<It[]>(() => init.map((x) => ({ ...x, follow: x.follow?.map((f) => ({ ...f })) })));
   const cat = (code: string) => cats.find((c) => c.code === code);
   const up = (i: number, patch: Partial<It>) => setItems((a) => a.map((x, k) => (k === i ? { ...x, ...patch } : x)));
@@ -77,21 +81,34 @@ function Editor({ p, cats, init, parsedQ, showMonth, onSave, onReset, onClose }:
               {it.q.length > 0 && <small className="pdflag">확인: {it.q.join(" / ")}</small>}
             </div>); })}
       </div>
-      <div className="actions"><small className="hint">시안입니다. 저장하면 이 브라우저에만 임시 보관되고, 환자명부의 실제 치료정보는 바뀌지 않습니다.</small><span style={{ flex: 1 }} />
-        <button onClick={onReset}>자동 해석으로 되돌리기</button><button onClick={onClose}>취소</button><button className="primary" onClick={() => onSave(items.map((x) => ({ ...x, q: [] })))}>임시 저장</button></div>
+      <div className="actions"><small className="hint">시안입니다. 저장하면 관리자·스케줄관리자가 함께 볼 수 있고, 환자명부의 실제 치료정보는 바뀌지 않습니다.{saved ? ` · 마지막 저장 ${saved.by} ${when(saved.at)}` : ""}</small><span style={{ flex: 1 }} />
+        {saved && <button disabled={busy} onClick={async () => { if (!confirm("저장된 수정 내용을 지우고 자동 해석으로 되돌릴까요? 다른 사람에게도 지워집니다.")) return; setBusy(true); await onReset(); setBusy(false); }}>자동 해석으로 되돌리기</button>}<button onClick={onClose}>취소</button><button className="primary" disabled={busy} onClick={async () => { setBusy(true); await onSave(items.map((x) => ({ ...x, q: [] }))); setBusy(false); }}>{busy ? "저장 중…" : "저장"}</button></div>
     </div></div>
   );
 }
 
 export default function PlanDev() {
-  const { db, me, ready } = useStore();
+  const { db, me, ready } = useStore(); const { toast } = useToast();
   const [cats, setCats] = useState<Cat[]>([]); const [ver, setVer] = useState(0);
   const [style, setStyle] = useState<Style>("line"); const [showMonth, setShowMonth] = useState(true);
   const [filter, setFilter] = useState<"all" | "check" | "draft">("all"); const [kw, setKw] = useState("");
-  const [drafts, setDrafts] = useState<Record<string, It[]>>({}); const [editId, setEditId] = useState<string | null>(null);
+  const [full, setFull] = useState<Record<string, Draft>>({}); const [editId, setEditId] = useState<string | null>(null);
+  const drafts = useMemo(() => Object.fromEntries(Object.entries(full).map(([k, v]) => [k, v.items])) as Record<string, It[]>, [full]);
   useEffect(() => { api<{ items: Cat[] }>("/api/treatments").then((r) => { applyCatalog(r.items); setCats(r.items); setVer((v) => v + 1); }).catch(() => setVer((v) => v + 1)); }, []);
-  useEffect(() => { try { setDrafts(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* ignore */ } }, []);
-  const saveDrafts = (d: Record<string, It[]>) => { setDrafts(d); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* ignore */ } };
+  const loadDrafts = async () => { const r = await api<{ drafts: { patientId: string; items: It[]; by: string; at: string }[] }>("/api/plan-drafts"); setFull(Object.fromEntries(r.drafts.map((d) => [d.patientId, { items: d.items, by: d.by, at: d.at }]))); return r.drafts; };
+  useEffect(() => {
+    if (!canEditPatients(me)) return;
+    (async () => {
+      try {
+        const srv = await loadDrafts();
+        // 예전에 이 브라우저에만 저장했던 수정 내용이 있으면 서버로 한 번 옮긴다(서버에 이미 있는 환자는 건너뜀)
+        let local: Record<string, It[]> = {}; try { local = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { /* ignore */ }
+        const todo = Object.entries(local).filter(([id]) => !srv.some((d) => d.patientId === id));
+        if (Object.keys(local).length) { for (const [id, items] of todo) await api("/api/plan-drafts", "PUT", { patientId: id, items }).catch(() => {}); try { localStorage.removeItem(KEY); } catch { /* ignore */ } if (todo.length) { await loadDrafts(); toast(`이 브라우저에 있던 수정 ${todo.length}건을 서버로 옮겼습니다`); } }
+      } catch (e) { toast((e as Error).message, "err"); }
+    })();
+    const t = setInterval(() => { if (!document.querySelector(".pdmodal")) loadDrafts().catch(() => {}); }, 60000); return () => clearInterval(t);
+  }, [me?.role]); // eslint-disable-line
   const rows = useMemo(() => db.patients.filter((p) => p.source === "registry" && p.status !== "discharged")
     .sort((a, b) => Number(a.ward === "외") - Number(b.ward === "외") || a.bed.localeCompare(b.bed, "ko", { numeric: true }) || a.name.localeCompare(b.name, "ko"))
     .map((p) => { const r = parsePlan(p.plan || ""); return { p, parsed: r }; }), [db.patients, ver]); // eslint-disable-line
@@ -111,7 +128,7 @@ export default function PlanDev() {
         <div className="seg" title="새 표기 모양">{([["line", "A 한 줄"], ["rows", "B 줄바꿈"], ["chips", "C 칩"]] as const).map(([k, t]) => <button key={k} className={style === k ? "on" : ""} onClick={() => setStyle(k)}>{t}</button>)}</div>
         <label className="chk"><input type="checkbox" checked={showMonth} onChange={(e) => setShowMonth(e.target.checked)} />월 횟수 표시(주×4와 다를 때)</label>
         <span className="qwrap"><Icon name="search" size={16} /><input className="qinput" placeholder="이름·치료 검색" value={kw} onChange={(e) => setKw(e.target.value)} /></span>
-        <span className="hint">행을 누르면 치료정보 입력 화면(시안)이 열립니다. 실제 환자명부는 바뀌지 않습니다.</span>
+        <span className="hint">행을 누르면 치료정보 입력 화면(시안)이 열립니다. 수정 내용은 서버에 저장되어 함께 검토할 수 있고, 실제 환자명부는 바뀌지 않습니다.</span>
       </div>
       <div className="tblwrap fixhead" ref={tblRef}><table className="tbl compact pdtbl">
         <thead><tr><th>병동</th><th>병실</th><th>환자명</th><th>현재 치료정보</th><th>새 표기</th><th>확인 필요</th></tr></thead>
@@ -120,12 +137,14 @@ export default function PlanDev() {
             <tr key={p.id} className="clickable" tabIndex={0} onClick={() => setEditId(p.id)} onKeyDown={(e) => { if (e.key === "Enter") setEditId(p.id); }}>
               <td>{p.ward}</td><td>{p.ward === "외" && !p.bed ? "외래" : p.bed}</td><td>{p.name}</td>
               <td className="pdold">{p.plan || <span className="hint">(없음)</span>}</td>
-              <td>{items.length ? view(items) : <span className="hint">-</span>}{d && <em className="tmpbadge" style={{ background: "#dbeafe", color: "#1e40af" }}>직접 수정</em>}</td>
-              <td className="pdqs">{d ? <span className="hint">수정함</span> : parsed.questions.length ? <ul>{parsed.questions.map((q, i) => <li key={i}>{q}</li>)}</ul> : <span className="ok">✓</span>}</td>
+              <td>{items.length ? view(items) : <span className="hint">-</span>}{d && <em className="tmpbadge" style={{ background: "#dbeafe", color: "#1e40af" }} title={`${full[p.id].by} · ${when(full[p.id].at)}`}>직접 수정</em>}</td>
+              <td className="pdqs">{d ? <span className="hint">{full[p.id].by} 수정 · {when(full[p.id].at)}</span> : parsed.questions.length ? <ul>{parsed.questions.map((q, i) => <li key={i}>{q}</li>)}</ul> : <span className="ok">✓</span>}</td>
             </tr>); })}
           {!shown.length && <tr><td colSpan={6} className="empty">해당하는 환자가 없습니다.</td></tr>}</tbody></table></div>
       {ed && <Editor key={ed.p.id} p={ed.p} cats={cats} init={drafts[ed.p.id] ?? ed.parsed.items} parsedQ={drafts[ed.p.id] ? [] : ed.parsed.questions} showMonth={showMonth}
-        onSave={(items) => { saveDrafts({ ...drafts, [ed.p.id]: items }); setEditId(null); }} onReset={() => { const n = { ...drafts }; delete n[ed.p.id]; saveDrafts(n); setEditId(null); }} onClose={() => setEditId(null)} />}
+        saved={full[ed.p.id]}
+        onSave={async (items) => { try { await api("/api/plan-drafts", "PUT", { patientId: ed.p.id, items }); await loadDrafts(); toast("저장했습니다 — 다른 검토자에게도 보입니다"); setEditId(null); } catch (e) { toast((e as Error).message, "err"); } }}
+        onReset={async () => { try { await api(`/api/plan-drafts?patientId=${ed.p.id}`, "DELETE"); await loadDrafts(); toast("자동 해석으로 되돌렸습니다"); setEditId(null); } catch (e) { toast((e as Error).message, "err"); } }} onClose={() => setEditId(null)} />}
     </div>
   );
 }

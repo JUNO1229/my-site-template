@@ -56,6 +56,7 @@ for (const st of [`CREATE TABLE IF NOT EXISTS patient_snapshots (
   room_item_ids TEXT[] NOT NULL DEFAULT '{}', active BOOLEAN NOT NULL DEFAULT true, builtin BOOLEAN NOT NULL DEFAULT false, note TEXT NOT NULL DEFAULT '', sort INT NOT NULL DEFAULT 0)`,
 `CREATE TABLE IF NOT EXISTS treatment_cycles (
   id SERIAL PRIMARY KEY, label TEXT NOT NULL, per_week INT, per_month INT, every_other_week INT, sort INT NOT NULL DEFAULT 0)`,
+`CREATE TABLE IF NOT EXISTS plan_drafts (patient_id TEXT PRIMARY KEY, items JSONB NOT NULL, updated_by TEXT NOT NULL DEFAULT '', updated_name TEXT NOT NULL DEFAULT '', updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
 `CREATE TABLE IF NOT EXISTS audit_log (
   id BIGSERIAL PRIMARY KEY, ts TIMESTAMPTZ NOT NULL DEFAULT now(), username TEXT, action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '')`]) await q(st);
 
