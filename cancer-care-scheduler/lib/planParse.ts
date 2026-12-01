@@ -153,14 +153,18 @@ export function parsePlan(input: string): PlanResult {
     const shared = st.length > 1 && st.every((s) => ["wav", "rev"].includes(s.code)) && /,\s*$/.test(part.slice(st[0].i + st[0].len, st[1].i).trim() + ",") && !/\d/.test(part.slice(st[0].i + st[0].len, st[1].i));
     // 바로 앞 항목이 페인잼머이면 '파동,역박동 (월2회씩S)'는 페인잼머의 후속치료로 붙인다 (각각 같은 횟수·옵션)
     const prev = items[items.length - 1]; const toPj = shared && prev?.code === "pj" ? prev : null;
+    const made: PlanItem[] = [];
     st.forEach((s, k) => {
       const end = k + 1 < st.length ? st[k + 1].i : part.length;
       let seg = part.slice(s.i, end).replace(/[,\s]+$/, "");
       if (shared && k < st.length - 1) seg += " " + part.slice(st[st.length - 1].i + st[st.length - 1].len);
       const one = parseOne(s.code, seg);
       if (toPj) (toPj.follow ??= []).push({ item: s.code === "wav" ? "파동" : "역박동", n: one.perMonth ?? one.perWeek ?? one.total ?? null, basis: one.perMonth ? "month" : one.perWeek ? "week" : undefined, opt: one.option ?? "" });
-      else items.push(one);
+      else { items.push(one); made.push(one); }
     });
+    // 쉼표로 나열한 항목의 맨 끝에만 옵션이 붙은 경우(예: 지씨타치온,메리트씨s) — 앞 항목도 같은 옵션인지 확인
+    const lastOne = made[made.length - 1];
+    if (!shared && made.length > 1 && lastOne.option && lastOne.code !== "pj") made.slice(0, -1).forEach((m, k) => { if (!m.option && m.code !== "pj" && /^[^+*]*,\s*$/.test(part.slice(st[k].i + st[k].len, st[k + 1].i) || "") ) m.q.push(`${m.name}도 옵션 ${lastOne.option}인지 확인이 필요합니다 ('${part}')`); });
     const tail = part.slice(st[st.length - 1].i);
     if (shared && !toPj) questions.push(`'${tail}': 파동·역박동 각각 월 2회, 옵션 S로 보면 되나요?`);
   }
