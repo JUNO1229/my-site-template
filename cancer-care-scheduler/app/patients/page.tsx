@@ -34,6 +34,7 @@ export default function Patients() {
   const [edit, setEdit] = useState<(Omit<Patient, "id"> & { id?: string }) | null>(null);
   const [tempOnly, setTempOnly] = useState(false);
   const [printOpen, setPrintOpen] = useState(false); const [printOff, setPrintOff] = useState<string[]>([]); // 출력에서 뺄 항목
+  const [pIn, setPIn] = useState(true); const [pOut, setPOut] = useState(true); // 출력 대상: 재원(입원)·외래
   useEffect(() => { try { setPrintOff(JSON.parse(localStorage.getItem("ccs-print-off") || "[]")); } catch { /* ignore */ } }, []);
   const tblRef = useFitRows([ready, view, q, showVacant, tempOnly, db.patients.length, db.sickrooms.length]); // 표를 화면 아래 끝까지 채운다
   if (!ready) return <PageSkeleton />;
@@ -68,19 +69,29 @@ export default function Patients() {
     { k: "plan", label: "치료정보", get: (r) => r.p?.plan ?? "", cls: "w" },
     { k: "notes", label: "참고사항", get: (r) => r.p?.notes ?? "", cls: "w" },
   ];
+  // 출력 대상: 재원·외래 화면에서는 둘 중 고른 것(기본 둘 다), 이전환자기록·임시 보기에서는 화면 목록 그대로
+  const scoped = !tempOnly && view !== "ended";
+  const match = (p: Patient) => !q || p.name.includes(q) || p.chartNo.includes(q);
+  const cntIn = registry.filter((p) => !isEnded(p) && !isOut(p) && match(p)).length, cntOut = registry.filter((p) => !isEnded(p) && isOut(p) && match(p)).length;
+  const printRows: Row[] = !scoped ? rows : ([
+    ...registry.filter((p) => !isEnded(p) && match(p) && (isOut(p) ? pOut : pIn)).map((p) => ({ p, bed: bedOf(p) })),
+    ...(pIn && showVacant && !q ? vacant.map((v) => ({ bed: v.label, vacant: true })) : []),
+  ] as Row[]).sort((x, y) => cmpBed(x.bed, y.bed) || Number(!!x.vacant) - Number(!!y.vacant) || (x.p?.name ?? "").localeCompare(y.p?.name ?? "", "ko"));
+  const scopeName = tempOnly ? "임시 환자" : view === "ended" ? "이전환자기록(퇴원·종료)" : pIn && pOut ? "재원·외래" : pOut ? "외래" : "재원";
   const togglePrint = (k: string) => setPrintOff((o) => { const n = o.includes(k) ? o.filter((x) => x !== k) : [...o, k]; try { localStorage.setItem("ccs-print-off", JSON.stringify(n)); } catch { /* ignore */ } return n; });
   const doPrint = () => {
-    const cols = printCols.filter((c) => !printOff.includes(c.k)); if (!cols.length) return;
+    const cols = printCols.filter((c) => !printOff.includes(c.k)); if (!cols.length || !printRows.length) return;
     const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]!));
-    const title = `환자명부 — ${tempOnly ? "임시 환자" : view === "ended" ? "이전환자기록(퇴원·종료)" : view === "out" ? "외래" : "재원"}`;
-    const n = rows.filter((r) => r.p).length;
+    const title = `환자명부 — ${scopeName}`;
+    const rows = printRows; const n = rows.filter((r) => r.p).length;
+    const sub = scoped && pIn && pOut ? ` (재원 ${rows.filter((r) => r.p && !isOut(r.p)).length} · 외래 ${rows.filter((r) => r.p && isOut(r.p)).length})` : "";
     const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
       @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#111;margin:0;font-size:10.5px}
       h1{font-size:16px;margin:0 0 2px}.sub{display:flex;justify-content:space-between;color:#444;font-size:10.5px;margin-bottom:6px}
       table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:3px 5px;text-align:center;vertical-align:middle;white-space:nowrap}
       th{background:#eee;font-weight:700}td.w{white-space:normal;text-align:left;word-break:keep-all;overflow-wrap:anywhere}td.r{text-align:right}
       thead{display:table-header-group}tr{break-inside:avoid}tr.v td{color:#777}
-    </style></head><body><h1>무등산생태요양병원 ${esc(title)}</h1><div class="sub"><span>${todayStr()} 기준 · ${n}명${q ? ` · 검색: ${esc(q)}` : ""}</span><span>ResHub-C</span></div>
+    </style></head><body><h1>무등산생태요양병원 ${esc(title)}</h1><div class="sub"><span>${todayStr()} 기준 · ${n}명${sub}${q ? ` · 검색: ${esc(q)}` : ""}</span><span>ResHub-C</span></div>
     <table><thead><tr><th>No</th>${cols.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr${r.vacant ? ' class="v"' : ""}><td>${i + 1}</td>${cols.map((c) => `<td${c.cls ? ` class="${c.cls}"` : ""}>${esc(c.get(r))}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
     document.getElementById("ccs-print-frame")?.remove();
     const f = document.createElement("iframe"); f.id = "ccs-print-frame"; f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
@@ -152,10 +163,18 @@ export default function Patients() {
       {printOpen && (
         <div className="overlay" onClick={() => setPrintOpen(false)}><div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
           <h3>환자명부 출력</h3>
-          <p className="hint" style={{ margin: 0 }}>지금 화면에 보이는 목록({tempOnly ? "임시 환자" : view === "ended" ? "이전환자기록" : view === "out" ? "외래" : "재원"} {rows.filter((r) => r.p).length}명{rows.some((r) => r.vacant) ? ` + 빈병실 ${rows.filter((r) => r.vacant).length}` : ""}{q ? ` · 검색 "${q}"` : ""})을 출력합니다. 출력에서 뺄 항목의 체크를 해제하세요.</p>
+          {scoped ? <>
+            <div className="fieldlabel" style={{ margin: 0 }}>출력 대상</div>
+            <div className="printcols two">
+              <label className="chk"><input type="checkbox" checked={pIn} onChange={(e) => setPIn(e.target.checked)} />입원(재원) {cntIn}명</label>
+              <label className="chk"><input type="checkbox" checked={pOut} onChange={(e) => setPOut(e.target.checked)} />외래 {cntOut}명</label>
+            </div>
+            <small className="hint">둘 다 체크하면 전체가 출력됩니다.{q ? ` 검색 "${q}"에 해당하는 환자만 출력됩니다.` : ""}{pIn && showVacant && !q ? ` 빈병실 ${vacant.length}곳도 함께 출력됩니다.` : ""}</small>
+          </> : <p className="hint" style={{ margin: 0 }}>지금 화면에 보이는 목록({scopeName} {rows.filter((r) => r.p).length}명{q ? ` · 검색 "${q}"` : ""})을 출력합니다.</p>}
+          <div className="fieldlabel" style={{ margin: 0 }}>출력 항목 <small className="hint">뺄 항목의 체크를 해제하세요</small></div>
           <div className="printcols">{printCols.map((c) => <label key={c.k} className="chk"><input type="checkbox" checked={!printOff.includes(c.k)} onChange={() => togglePrint(c.k)} />{c.label}</label>)}</div>
           <div className="actions"><button onClick={() => { setPrintOff([]); try { localStorage.removeItem("ccs-print-off"); } catch { /* ignore */ } }}>전체 선택</button><span style={{ flex: 1 }} />
-            <button onClick={() => setPrintOpen(false)}>취소</button><button className="primary" disabled={printCols.every((c) => printOff.includes(c.k))} onClick={doPrint}><Icon name="printer" size={16} />출력</button></div>
+            <button onClick={() => setPrintOpen(false)}>취소</button><button className="primary" disabled={printCols.every((c) => printOff.includes(c.k)) || !printRows.some((r) => r.p)} onClick={doPrint}><Icon name="printer" size={16} />출력</button></div>
         </div></div>)}
       {edit && (
         <div className="overlay" onClick={() => setEdit(null)}><div className="modal" onClick={(e) => e.stopPropagation()}>
