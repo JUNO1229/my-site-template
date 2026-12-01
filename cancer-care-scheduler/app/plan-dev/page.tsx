@@ -28,7 +28,7 @@ function parts(it: It, showMonth: boolean): [string, string] {
   if (it.qty) tail = `${it.qty}${it.unit ?? ""}`;
   else {
     tail = it.everyOtherWeek ? `격주${it.everyOtherWeek}` : it.perWeek ? `주${it.perWeek}` : it.perMonth ? `월${it.perMonth}` : it.total ? `총${it.total}회` : "";
-    if (showMonth && it.perWeek && it.perMonth && it.perMonth !== it.perWeek * 4) tail += `(월${it.perMonth})`;
+    if ((it.perWeek || it.everyOtherWeek) && it.perMonth) tail += `/월${it.perMonth}`;
   }
   const fl = (it.follow ?? []).filter((f) => f.n == null || f.n > 0);
   if (fl.length) tail += `(${fl.map((f) => f.item.slice(0, 1) + (f.n ?? "") + (f.opt ?? "")).join(",")}${it.followBasis === "month" ? "/월" : ""})`;
@@ -91,7 +91,7 @@ function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onC
 export default function PlanDev() {
   const { db, me, ready } = useStore(); const { toast } = useToast();
   const [cats, setCats] = useState<Cat[]>([]); const [ver, setVer] = useState(0);
-  const [showMonth, setShowMonth] = useState(true);
+  const showMonth = true;
   const [filter, setFilter] = useState<"all" | "check" | "draft">("all"); const [kw, setKw] = useState("");
   const [full, setFull] = useState<Record<string, Draft>>({}); const [editId, setEditId] = useState<string | null>(null);
   const drafts = useMemo(() => Object.fromEntries(Object.entries(full).map(([k, v]) => [k, v.items])) as Record<string, It[]>, [full]);
@@ -125,7 +125,6 @@ export default function PlanDev() {
     <div className="plandev">
       <div className="toolbar"><h2>치료정보 표기 확인 <small className="devtag">개발용</small></h2>
         <div className="seg">{([["all", `전체 ${rows.length}`], ["check", `확인 필요 ${nCheck}`], ["draft", `직접 수정 ${nDraft}`]] as const).map(([k, t]) => <button key={k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>{t}</button>)}</div>
-        <label className="chk"><input type="checkbox" checked={showMonth} onChange={(e) => setShowMonth(e.target.checked)} />월 횟수 표시(주×4와 다를 때)</label>
         <span className="qwrap"><Icon name="search" size={16} /><input className="qinput" placeholder="이름·치료 검색" value={kw} onChange={(e) => setKw(e.target.value)} /></span>
         <span className="hint">행을 누르면 치료정보 입력 화면(시안)이 열립니다. 수정 내용은 서버에 저장되어 함께 검토할 수 있고, 실제 환자명부는 바뀌지 않습니다.</span>
       </div>
