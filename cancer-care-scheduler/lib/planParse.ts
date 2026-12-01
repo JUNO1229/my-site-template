@@ -126,7 +126,7 @@ function parseOne(code: string, text: string): PlanItem {
       else if (it.perWeek && sum > 0 && sum <= it.perWeek) it.followBasis = "week"; // 후속 숫자는 주 기준이 기본. 합이 주 횟수보다 적어도(매번 붙지 않는 경우) 주 기준으로 본다
       else if (it.perMonth && sum === it.perMonth) it.followBasis = "month";
       else if (sum && (it.perWeek || it.perMonth)) { it.followBasis = "unknown"; it.q.push(`후속치료 합계(${sum})가 페인잼머 주${it.perWeek ?? "?"}회·월${it.perMonth ?? "?"}회와 맞지 않습니다. 어떻게 보면 되나요? ('${it.raw}')`); }
-      if (follow.some((x) => x.n == null) && follow.length > 1) it.q.push("후속치료별 횟수가 적혀 있지 않은 항목이 있습니다.");
+      const noN = follow.filter((x) => x.n == null).map((x) => x.item); if (noN.length) it.q.push(`후속치료 ${noN.join("·")}의 횟수 표기가 없습니다. 기준(주/월 몇 회)을 어떻게 보면 되나요? ('${it.raw}')`);
     }
   }
   if (cat.kind === "s" && it.perWeek == null && it.perMonth == null && it.everyOtherWeek == null && it.total == null && code !== "pj") {
