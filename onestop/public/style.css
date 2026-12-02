@@ -349,6 +349,9 @@ textarea.in{min-height:96px;line-height:var(--lh-normal);resize:vertical}
 .pbox>.tlist{margin-bottom:var(--space-4)}
 .pbox .scrollx{max-height:56vh}
 .pbox>.sec:first-child{margin-top:0}
+.stctl{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3)}
+.stctl .chips{margin:0}
+.stctl-sep{width:1px;height:24px;background:var(--color-primary-soft);opacity:.6}
 .grow{display:flex;flex-direction:column;min-height:0}
 .grow>.scrollx{flex:1 1 auto;min-height:0}
 

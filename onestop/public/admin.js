@@ -74,7 +74,7 @@ function screenAdmin() {
                 aria-label="${name} ${n}${u} — ${name} 화면으로 이동">${name} <span><b>${n}</b>${u}</span></button>`).join("")
           : `<span class="chip stat sk-chip">불러오는 중…</span>`}</div>
       </div>
-      <div class="scroll-area"><div class="page${["post", "apps", "donate", "staff"].includes(S.adminTab) ? " fill" : ""}">${MsgBox()}${body}</div></div>
+      <div class="scroll-area"><div class="page${["post", "apps", "donate", "staff", "stats", "data"].includes(S.adminTab) ? " fill" : ""}">${MsgBox()}${body}</div></div>
     </div>
   </div>`;
 }
@@ -611,6 +611,7 @@ function staffPreview(A) {
 function adminData(A) {
   return `
     ${Note("", "직원 명단은 <b>직원 관리</b> 탭에서 올립니다. 여기서는 봉사 내역만 다룹니다.")}
+    <div class="pbox">
     <div class="card">
       <h3>직원 자원봉사 내역</h3>
       <p class="cap">사번·봉사일·봉사내용·봉사구분·봉사시간·인정횟수·지급포인트·포인트신청여부 열이 있는
@@ -633,6 +634,7 @@ function adminData(A) {
       ${Note("", `폴더 안 <b>data/db.json</b> 파일 하나에 모두 들어 있습니다.
         <b>data/backup</b>에 하루 한 번 자동으로 복사본이 생기고 30일치를 보관합니다.
         접속 기록은 <b>data/log</b>에 날짜별로 쌓입니다.`)}
+    </div>
     </div>`;
 }
 
@@ -709,17 +711,21 @@ function adminStats(A) {
 
   /* 위쪽 공통: 보기 전환(봉사 현황 / 선호 봉사 분석) + 연도 */
   const view = S.statView === "pref" ? "pref" : "base";
+  /* 보기 전환과 연도는 위에 고정, 아래 내용만 칸 안에서 스크롤 */
+  const ctl = `<div class="stctl">
+      <div class="chips" role="group" aria-label="통계 보기">${[["base", "봉사 현황"], ["pref", "선호 봉사 분석"]].map(([id, l]) =>
+        `<button class="chip ${view === id ? "on" : ""}" data-act="statview" data-v="${id}">${l}</button>`).join("")}</div>
+      <span class="stctl-sep" aria-hidden="true"></span>
+      <div class="chips" role="group" aria-label="연도">${years.map((y) =>
+        `<button class="chip ${y === year ? "on" : ""}" data-act="statyear" data-v="${y}">${y}년</button>`).join("")}</div>
+    </div>`;
   const head = (title, cap, tail) => `
     <div class="card">
       <h3>${year}년 ${title}</h3>
-      <p class="cap">${cap}</p>
-      <div class="chips" style="margin-bottom:12px" role="group" aria-label="통계 보기">${[["base", "봉사 현황"], ["pref", "선호 봉사 분석"]].map(([id, l]) =>
-        `<button class="chip ${view === id ? "on" : ""}" data-act="statview" data-v="${id}">${l}</button>`).join("")}</div>
-      <div class="chips" style="margin-bottom:12px">${years.map((y) =>
-        `<button class="chip ${y === year ? "on" : ""}" data-act="statyear" data-v="${y}">${y}년</button>`).join("")}</div>${tail || ""}
+      <p class="cap">${cap}</p>${tail || ""}
     </div>`;
   if (view === "pref")
-    return adminStatsPref(A, year, head("선호 봉사 분석", "직원들이 어떤 봉사를 많이 하고, 어떤 봉사를 하고 싶어 하는지 봅니다. 1월 1일 ~ 12월 31일 기준입니다."));
+    return ctl + `<div class="pbox">` + adminStatsPref(A, year, head("선호 봉사 분석", "직원들이 어떤 봉사를 많이 하고, 어떤 봉사를 하고 싶어 하는지 봅니다. 1월 1일 ~ 12월 31일 기준입니다.")) + `</div>`;
 
   const baseTail = `
       <div class="kpis">
@@ -731,7 +737,7 @@ function adminStats(A) {
       </div>
       ${T.unmatched ? Note("amber", `이 해 봉사 내역 ${T.unmatched}건은 직원 명단에서 찾지 못해 직원별·부서별 항목에서 빠졌습니다. 직원 명단을 올리면 자동으로 맞춰집니다.`) : ""}`;
 
-  return `
+  return `${ctl}<div class="pbox">
     ${head("봉사 통계", "1월 1일 ~ 12월 31일 기준입니다. 직원별 항목은 재직 중인 직원만 셉니다.", baseTail)}
 
     <div class="sec"><h2>월별 봉사 건수</h2></div>
@@ -778,7 +784,8 @@ function adminStats(A) {
       <thead><tr><th>이름</th><th>부서(병동)</th><th>연락처</th><th>올해 건수</th><th>올해 점수</th></tr></thead>
       <tbody>${T.shortList.map((p) => `<tr><td>${esc(p.e.name)}</td><td>${esc(p.e.dept)}</td><td>${esc(p.e.phone)}</td>
         <td>${p.cases}건</td><td>${p.score}점</td></tr>`).join("")}</tbody>
-    </table></div>`}`;
+    </table></div>`}
+    </div>`;
 }
 
 /* ══════════════════════════════════════════════════════════════
