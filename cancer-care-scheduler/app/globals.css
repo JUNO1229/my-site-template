@@ -857,3 +857,26 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
   .mon .dp,.roomweek .dp{padding-top:6px;padding-bottom:6px}
   .mon .dp .icon-btn,.roomweek .dp .icon-btn{width:34px;height:34px}.mon .dp .btn-soft,.roomweek .dp .btn-soft{height:34px}
 }
+/* 날짜 줄 — 모바일도 같은 형태(날짜 한 줄 · 낮은 요일 버튼) */
+@media(max-width:960px){
+  .mon .dp-title span,.roomweek .dp-title span{display:inline}
+  .mon .dp-title b,.roomweek .dp-title b{margin-right:6px}
+  .mon .dp,.roomweek .dp{padding:8px 10px}
+  .mon .dp-head,.roomweek .dp-head{margin-bottom:6px}
+  .mon .dp-row,.roomweek .dp-row{gap:4px}
+  .mon .dcell,.roomweek .dcell{height:32px;flex-direction:row;gap:3px}
+  .mon .dw,.roomweek .dw{font-size:11px}.mon .dn,.roomweek .dn{font-size:14px;line-height:1}
+  .mon .dchk,.roomweek .dchk{display:none}
+  .mon .dcell.today:not(.sel)::after,.roomweek .dcell.today:not(.sel)::after{bottom:3px;width:4px;height:4px}
+  .mon .dp .icon-btn,.roomweek .dp .icon-btn{width:34px;height:34px}.mon .dp .btn-soft,.roomweek .dp .btn-soft{height:34px}
+}
+@media(max-width:960px){
+  .mon .dp-title,.roomweek .dp-title{white-space:nowrap}
+  .mon .dp-actions,.roomweek .dp-actions{gap:4px;flex:none}
+  .mon .dp .btn-soft,.roomweek .dp .btn-soft{white-space:nowrap;padding:0 9px;font-size:12.5px}
+}
+@media(max-width:430px){
+  .mon .dp-title b,.mon .dp-title span,.roomweek .dp-title b,.roomweek .dp-title span{font-size:14.5px}
+  .mon .dp-title b,.roomweek .dp-title b{margin-right:4px}
+  .mon .dp .icon-btn,.roomweek .dp .icon-btn{width:30px;height:30px}.mon .dp .btn-soft,.roomweek .dp .btn-soft{height:30px}
+}
