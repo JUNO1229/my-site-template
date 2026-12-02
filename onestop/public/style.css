@@ -342,8 +342,13 @@ textarea.in{min-height:96px;line-height:var(--lh-normal);resize:vertical}
 .admin .page.fill{height:100%;display:flex;flex-direction:column;padding-bottom:var(--space-3)}
 .admin .page.fill>*{flex:none}
 .admin .page.fill>.scrollx,.admin .page.fill>.grow{flex:1 1 auto;min-height:200px}
-.admin .page.fill .scrollx{max-height:none}
+.admin .page.fill>.scrollx,.admin .page.fill>.grow>.scrollx{max-height:none}
 .admin .page.fill>.scrollx{min-height:200px}
+/* 모집 공고 — 위(제목·안내·정렬)는 고정, 공고 카드와 등록 양식은 아래 칸 안에서 스크롤 */
+.admin .page.fill>.pbox{flex:1 1 auto;min-height:200px;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 0;margin-right:-4px}
+.pbox>.tlist{margin-bottom:var(--space-4)}
+.pbox .scrollx{max-height:56vh}
+.pbox>.sec:first-child{margin-top:0}
 .grow{display:flex;flex-direction:column;min-height:0}
 .grow>.scrollx{flex:1 1 auto;min-height:0}
 

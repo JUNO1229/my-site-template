@@ -74,7 +74,7 @@ function screenAdmin() {
                 aria-label="${name} ${n}${u} — ${name} 화면으로 이동">${name} <span><b>${n}</b>${u}</span></button>`).join("")
           : `<span class="chip stat sk-chip">불러오는 중…</span>`}</div>
       </div>
-      <div class="scroll-area"><div class="page${["apps", "donate", "staff"].includes(S.adminTab) ? " fill" : ""}">${MsgBox()}${body}</div></div>
+      <div class="scroll-area"><div class="page${["post", "apps", "donate", "staff"].includes(S.adminTab) ? " fill" : ""}">${MsgBox()}${body}</div></div>
     </div>
   </div>`;
 }
@@ -178,6 +178,7 @@ function adminPost(A) {
       <button class="chip ${S.order === "score" ? "on" : ""}" data-act="order" data-v="score">의무 미충족 우선</button>
       <button class="chip ${S.order === "time" ? "on" : ""}" data-act="order" data-v="time">접수 순</button>
     </div>
+    <div class="pbox">
     ${shown.length === 0
       ? Empty(I.calendar, S.showDone ? "완료된 공고가 없습니다." : "진행 중인 공고가 없습니다. 아래에서 새로 등록해 주세요.")
       : `<div class="tlist">${cards}</div>`}
@@ -199,7 +200,8 @@ function adminPost(A) {
           <span style="flex:1"></span>
           <button class="btn g" data-act="rowreset">다시 작성</button>
         </div>
-      </div>`}`;
+      </div>`}
+    </div>`;
 }
 
 /** 공고 입력 칸 — 등록과 수정이 같은 모양을 씁니다 */
