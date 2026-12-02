@@ -207,6 +207,12 @@ textarea.in{min-height:96px;line-height:var(--lh-normal);resize:vertical}
 .btn.dg{background:var(--text-danger);color:var(--text-on-color)}
 .btn.dg:hover{filter:brightness(.92)}
 .btn.xs{min-height:34px;padding:0 var(--space-3);font-size:var(--fs-caption)}
+.filebtn{position:relative;cursor:pointer;white-space:nowrap}
+/* 제목 줄 오른쪽 단추 — 아이콘과 글자를 가운데 맞춤 */
+.sec .btns .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.sec .btns .btn svg{width:20px;height:20px;flex:none}
+.filebtn input[type=file]{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:0}
+.filebtn:focus-within{outline:2px solid var(--color-primary);outline-offset:2px}
 .btns{display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center}
 .linkb{font-size:var(--fs-body-s);color:var(--color-primary);font-weight:600;text-decoration:underline}
 

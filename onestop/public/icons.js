@@ -14,6 +14,7 @@ I.back = ico("<path d=\"M14.5 5 7.5 12l7 7\" />");
 I.logout = ico("<path d=\"M14 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8\" /><path d=\"m17 15 3-3-3-3M20 12H10\" />");
 I.refresh = ico("<path d=\"M20 11a8 8 0 1 0-.7 4.4\" /><path d=\"M20 5v6h-6\" />");
 I.plus = ico("<path d=\"M12 5v14M5 12h14\" />");
+I.up = ico("<path d=\"M12 15V4\" /><path d=\"m7.5 8 4.5-4.5L16.5 8\" /><path d=\"M5 20h14\" />");
 I.down = ico("<path d=\"M12 4v11\" /><path d=\"m7.5 11 4.5 4.5 4.5-4.5\" /><path d=\"M5 20h14\" />");
 I.bell = ico("<path d=\"M18 9a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16S18 14 18 9Z\" /><path d=\"M13.7 19a2 2 0 0 1-3.4 0\" />");
 I.people = ico("<circle cx=\"9\" cy=\"8\" r=\"3.2\" /><path d=\"M3.2 19.5a5.8 5.8 0 0 1 11.6 0\" /><path d=\"M16 5.4a3.2 3.2 0 0 1 0 6.2M17.5 14.4a5.8 5.8 0 0 1 3.3 5.1\" />");

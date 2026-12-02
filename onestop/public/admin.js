@@ -374,15 +374,6 @@ function adminStaff(A) {
 
   const w = A.deptCheck;
   return `
-    <div class="card">
-      <h3>직원 명단 올리기</h3>
-      <p class="cap">사번·이름·부서(병동)·연락처 열이 있는 엑셀(.xlsx)이나 CSV를 올리면 됩니다.
-        올리면 먼저 <b>무엇이 바뀌는지 보여드리고</b>, 확인하신 뒤에 반영됩니다.</p>
-      <div class="drop">
-        <p>현재 재직 ${act}명${ret ? ` · 퇴사 ${ret}명` : ""}</p>
-        <input type="file" accept=".xlsx,.xls,.csv" data-act="upemp" aria-label="직원 명단 올리기">
-      </div>
-    </div>
     ${(w.mixed.length || w.noName.length) ? `
       <div class="card" style="border-left:4px solid var(--color-warning)">
         <h3>부서 표기를 정리해 주세요</h3>
@@ -392,6 +383,8 @@ function adminStaff(A) {
       </div>` : ""}
     <div class="sec"><h2 id="empcount">직원 ${staffList(A).length}명</h2>
       <div class="btns">
+        <label class="btn pt xs filebtn" title="사번·이름·부서(병동)·연락처 열이 있는 엑셀(.xlsx)이나 CSV. 올리면 먼저 무엇이 바뀌는지 보여드리고, 확인하신 뒤에 반영됩니다.">${I.up} 명단 올리기
+          <input type="file" accept=".xlsx,.xls,.csv" data-act="upemp" aria-label="직원 명단 올리기"></label>
         <button class="btn g xs" data-act="dupfind">${I.people} 중복 직원 찾기</button>
         <button class="btn g xs" data-act="addtoggle">${I.plus} 한 명 추가</button>
         <button class="btn g xs" data-act="expemp">${I.down} 엑셀</button>
