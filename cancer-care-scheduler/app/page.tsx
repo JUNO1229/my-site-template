@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import DatePicker from "@/components/DatePicker";
 import ApptCard from "@/components/ApptCard";
 import { CountUp, PageSkeleton, ProgressBar } from "@/components/Ui";
@@ -15,7 +15,10 @@ import { isOff, type Appt } from "@/lib/types";
 export default function Monitor() {
   const { db, ready, me, refresh } = useStore(); const { toast } = useToast(); const { openAppt } = useUi(); const setStatus = useStatusChange();
   const [date, setDate] = useState(todayStr());
-  const [view, setView] = useState<"cards" | "timeline">("cards");
+  const [view, setViewRaw] = useState<"cards" | "grid" | "timeline">("cards");
+  // 보기 방식은 이 브라우저에 기억한다 (치료실별 / 시간대별 / 타임라인)
+  useEffect(() => { try { const v = localStorage.getItem("ccs-mon-view"); if (v === "cards" || v === "grid" || v === "timeline") setViewRaw(v); } catch { /* ignore */ } }, []);
+  const setView = (v: "cards" | "grid" | "timeline") => { setViewRaw(v); try { localStorage.setItem("ccs-mon-view", v); } catch { /* ignore */ } };
   const [roomId, setRoomId] = useState("");
   const appts = useAppts(date, date);
   const now = useNow(); const today = todayStr(); const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -57,7 +60,7 @@ export default function Monitor() {
 
   const card = (a: Appt, i: number) => (
     <ApptCard key={a.id} a={a} patient={db.patients.find((p) => p.id === a.patientId)} item={itemOf(a)} room={roomOf(a)} conflict={conflicts.get(a.id)}
-      today={today} nowMin={nowMin} me={me} onOpen={openAppt} onStatus={setStatus} showRoom={view === "timeline" || !!roomId} delay={Math.min(i, 12) * 35} compact={view === "cards"} hideItem={db.items.filter((x) => x.roomId === itemOf(a)?.roomId).length <= 1} />);
+      today={today} nowMin={nowMin} me={me} onOpen={openAppt} onStatus={setStatus} showRoom={view === "timeline" || (view === "cards" && !!roomId)} delay={Math.min(i, 12) * 35} compact={view !== "timeline"} hideItem={db.items.filter((x) => x.roomId === itemOf(a)?.roomId).length <= 1} />);
 
   return (
     <div className="mon">
@@ -68,6 +71,7 @@ export default function Monitor() {
           <span className="kc s-완료">치료완료 <b><CountUp value={count(shown, "완료")} /></b></span><span className="kc s-연기">연기 <b><CountUp value={count(shown, "연기")} /></b></span><span className="kc s-취소">예약취소 <b><CountUp value={count(shown, "취소")} /></b></span>
           <span className={`kc ${conflictCount ? "bad" : ""}`}>충돌 <b><CountUp value={conflictCount} /></b></span></div>{roomId && <button className="btn-soft" onClick={() => setRoomId("")}>전체 치료실 보기</button>}<span className="spacer" />
         <div className="seg" role="tablist"><button className={view === "cards" ? "on" : ""} onClick={() => setView("cards")} role="tab" aria-selected={view === "cards"}>치료실별</button>
+          <button className={view === "grid" ? "on" : ""} onClick={() => setView("grid")} role="tab" aria-selected={view === "grid"} title="시간대를 가로로 맞춰 빈 시간을 한눈에 봅니다">시간대별</button>
           <button className={view === "timeline" ? "on" : ""} onClick={() => setView("timeline")} role="tab" aria-selected={view === "timeline"}>타임라인</button></div>
         {me && me.role !== "viewer" && <button className="primary desk-only" onClick={() => openAppt({ date })}><Icon name="plus" size={18} />스케줄 등록</button>}
       </div>
@@ -99,7 +103,26 @@ export default function Monitor() {
                   </section>);
               })}
             </div>
-          ) : (
+          ) : view === "grid" ? (() => {
+            // 시간대별 보기: 모든 치료실이 같은 시간 줄(8시·9시…)을 공유해 빈 시간이 가로로 바로 보인다
+            const cols = roomId ? rooms.filter((r) => r.id === roomId) : rooms;
+            const hs = sorted.map((a) => Math.floor(toMin(a.time) / 60)); const h0 = Math.min(8, ...hs), h1 = Math.max(17, ...hs);
+            const hours = Array.from({ length: h1 - h0 + 1 }, (_, i) => h0 + i); const nowH = date === today ? Math.floor(nowMin / 60) : -1; let ci = 0;
+            return (
+              <div className="tgrid" ref={roomsRef} style={{ "--n": cols.length, gridTemplateRows: `auto repeat(${hours.length},minmax(min-content,1fr))` } as React.CSSProperties}>
+                <div className="tg-corner">시간</div>
+                {cols.map((r, ri) => { const list = sorted.filter((a) => itemOf(a)?.roomId === r.id); const total = list.filter((a) => !isOff(a.status)).length, done = count(list, "완료");
+                  return <header key={r.id} className={`rhead tg-head g-${ri % 2 ? "b" : "a"} ${roomId === r.id ? "sel" : ""}`} role="button" tabIndex={0} aria-pressed={roomId === r.id} title={roomId === r.id ? "전체 치료실 보기" : "클릭하면 이 치료실만 보기"}
+                    onClick={() => setRoomId(roomId === r.id ? "" : r.id)} onKeyDown={(e) => { if (e.key === "Enter") setRoomId(roomId === r.id ? "" : r.id); }}>
+                    <div className="rh-top"><b>{r.name}</b><span className="tg-cnt">{done}/{total}</span></div>{r.therapist && <div className="rh-sub"><span>담당 {r.therapist}</span></div>}</header>; })}
+                {hours.map((h) => <Fragment key={h}>
+                  <div className={`tg-time ${h === nowH ? "now" : ""}`}>{h}시</div>
+                  {cols.map((r) => { const l = sorted.filter((a) => itemOf(a)?.roomId === r.id && Math.floor(toMin(a.time) / 60) === h); const can = canEditRoom(me, r.id);
+                    return <div key={r.id} className={`tg-cell ${h === nowH ? "now" : ""} ${l.length ? "" : "free"}`}>{l.map((a) => card(a, ci++))}
+                      {!l.length && can && <button className="tg-add" aria-label={`${r.name} ${h}시에 스케줄 등록`} title="이 시간에 스케줄 등록" onClick={() => openAppt({ date, itemId: db.items.find((i) => i.roomId === r.id)?.id, time: `${String(h).padStart(2, "0")}:00` })}>+</button>}</div>; })}
+                </Fragment>)}
+              </div>);
+          })() : (
             <Timeline shown={shown} card={card} nowMin={nowMin} isToday={date === today} />
           )}
         </div>
