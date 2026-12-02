@@ -828,18 +828,19 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 .repbox .repweeks{align-items:end}.repbox .unitin{display:flex;align-items:center;gap:6px}.repbox .unitin input{width:76px}
 .repbox .repprev{margin:0;line-height:1.5}.err.warn{color:#b45309;animation:none;align-items:flex-start;line-height:1.5}
 
-/* 통합모니터링 — 시간대별 보기: 시간 줄을 가로로 맞춘 표 */
-.mon .tgrid{display:grid;grid-template-columns:46px repeat(var(--n),minmax(132px,1fr));overflow:auto;background:var(--surface);border-radius:var(--r-l);box-shadow:var(--sh-card);overscroll-behavior:contain}
+/* 통합모니터링 — 치료실별 목록에 시간 줄 맞춤: 치료실 카드 모양은 그대로, 줄(8시·9시…)만 가로로 맞춘다 */
+.mon .tgrid{display:grid;grid-template-columns:38px repeat(var(--n),minmax(132px,1fr));column-gap:10px;overflow:auto;overscroll-behavior:contain;padding-bottom:2px}
 .mon .tg-corner,.mon .tg-head{position:sticky;top:0;z-index:3}
-.mon .tg-corner{left:0;z-index:4;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--text2);background:var(--surface);border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
-.mon .tg-head{border-radius:0;padding:7px 10px 8px;min-width:0}.mon .tg-head .rh-sub{margin:1px 0 0;min-height:0}
-.mon .tg-cnt{flex:none;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.92);font-variant-numeric:tabular-nums}
-.mon .tg-time{position:sticky;left:0;z-index:2;display:flex;align-items:flex-start;justify-content:center;padding-top:7px;font-size:12.5px;font-weight:700;color:var(--text2);background:var(--surface);border-top:1.5px solid color-mix(in srgb,var(--p2) 28%,transparent);font-variant-numeric:tabular-nums}
-.mon .tg-time.now{color:var(--p2);background:var(--tint)}
-.mon .tg-cell{container-type:inline-size;min-width:0;min-height:40px;display:flex;flex-direction:column;gap:3px;padding:3px 4px;border-top:1.5px solid color-mix(in srgb,var(--p2) 28%,transparent);border-left:1px solid color-mix(in srgb,var(--p2) 10%,transparent)}
-.mon .tg-cell.now{background:color-mix(in srgb,var(--tint) 55%,transparent)}
+.mon .tg-corner{left:0;z-index:4;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:11px;font-weight:600;color:var(--text2);background:var(--bg,transparent)}
+.mon .tg-head{min-width:0;container-type:inline-size}
+.mon .tg-head.dragging{opacity:.45}.mon .tg-head.dropover{outline:3px dashed var(--p1);outline-offset:-3px}
+.mon .tg-time{position:sticky;left:0;z-index:2;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:12.5px;font-weight:700;color:var(--text2);border-top:1.5px solid color-mix(in srgb,var(--p2) 30%,transparent);font-variant-numeric:tabular-nums;background:var(--bg,transparent)}
+.mon .tg-time.now{color:var(--p2)}
+.mon .tg-cell{container-type:inline-size;min-width:0;min-height:38px;display:flex;flex-direction:column;gap:3px;padding:3px 6px;background:var(--surface);border-top:1.5px solid color-mix(in srgb,var(--p2) 30%,transparent)}
+.mon .tg-cell.now{background:color-mix(in srgb,var(--tint) 60%,var(--surface))}
 .mon .tg-cell.free{background-image:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--p2) 5%,transparent) 7px 8px)}
 .mon .tg-cell .acard.compact{min-height:34px;padding-top:3px;padding-bottom:3px;animation:none}
 .mon .tg-add{flex:1;min-height:30px;border:0;background:transparent;color:transparent;font-size:18px;border-radius:var(--r-m);cursor:pointer}
 .mon .tg-add:hover,.mon .tg-add:focus-visible{background:var(--tint);color:var(--p2)}
+.mon .tg-foot{background:var(--surface);border-radius:0 0 var(--r-l) var(--r-l);min-height:10px;display:flex;border-top:1.5px solid color-mix(in srgb,var(--p2) 30%,transparent)}.mon .tg-foot .add{flex:1}
 @media(max-width:960px){.mon .tgrid{max-height:72vh}}
