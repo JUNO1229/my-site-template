@@ -207,6 +207,12 @@ textarea.in{min-height:96px;line-height:var(--lh-normal);resize:vertical}
 .btn.dg{background:var(--text-danger);color:var(--text-on-color)}
 .btn.dg:hover{filter:brightness(.92)}
 .btn.xs{min-height:34px;padding:0 var(--space-3);font-size:var(--fs-caption)}
+/* 직원 관리 — 직원 수 · 검색 · 재직/전체가 한 줄, 단추는 오른쪽 */
+.stbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-3)}
+.stbar-l{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);flex:1 1 420px;min-width:0}
+.stbar-l h2{font-size:var(--fs-title-m);font-weight:600;white-space:nowrap}
+.stbar-q{flex:1 1 220px;min-width:180px;max-width:360px;min-height:40px;padding:8px 14px}
+.stbar .chip{min-height:40px;white-space:nowrap}
 .filebtn{position:relative;cursor:pointer;white-space:nowrap}
 /* 제목 줄 오른쪽 단추 — 아이콘과 글자를 가운데 맞춤 */
 .sec .btns .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}

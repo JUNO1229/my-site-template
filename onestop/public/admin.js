@@ -381,7 +381,15 @@ function adminStaff(A) {
         ${w.mixed.map((m) => Note("amber", `<b>${esc(m.ward)}병동</b> — ${m.forms.map((f) => `「${esc(f)}」`).join(" / ")}`)).join("")}
         ${w.noName.length ? Note("amber", `부서명 없이 번호만 — ${w.noName.map((f) => `「${esc(f)}」`).join(" / ")}`) : ""}
       </div>` : ""}
-    <div class="sec"><h2 id="empcount">직원 ${staffList(A).length}명</h2>
+    <div class="stbar">
+      <div class="stbar-l">
+        <h2 id="empcount">직원 ${staffList(A).length}명</h2>
+        <input id="sq" class="in stbar-q" type="text" value="${esc(S.q)}" placeholder="이름 · 사번 · 부서 검색 (예: 10병동)" aria-label="직원 검색 — 이름, 사번, 부서" data-act="search" autocomplete="off">
+        <div class="chips">
+          <button class="chip ${S.onlyActive ? "on" : ""}" data-act="onlyact" data-v="1">재직 ${act}명</button>
+          <button class="chip ${S.onlyActive ? "" : "on"}" data-act="onlyact" data-v="0">전체 ${A.employees.length}명</button>
+        </div>
+      </div>
       <div class="btns">
         <label class="btn pt xs filebtn" title="사번·이름·부서(병동)·연락처 열이 있는 엑셀(.xlsx)이나 CSV. 올리면 먼저 무엇이 바뀌는지 보여드리고, 확인하신 뒤에 반영됩니다.">${I.up} 명단 올리기
           <input type="file" accept=".xlsx,.xls,.csv" data-act="upemp" aria-label="직원 명단 올리기"></label>
@@ -391,14 +399,6 @@ function adminStaff(A) {
       </div></div>
     ${S.dups ? dupPanel() : ""}
     ${S.adding ? addForm(depts) : ""}
-    <div class="frow" style="margin-bottom:12px">
-      <div class="f" style="margin-bottom:0"><label for="sq">검색 <span class="hint">이름 · 사번 · 부서</span></label>
-        <input id="sq" class="in" value="${esc(S.q)}" placeholder="예: 10병동" data-act="search"></div>
-      <div class="f" style="margin-bottom:0;align-self:flex-end"><div class="chips">
-        <button class="chip ${S.onlyActive ? "on" : ""}" data-act="onlyact" data-v="1">재직 ${act}명</button>
-        <button class="chip ${S.onlyActive ? "" : "on"}" data-act="onlyact" data-v="0">전체 ${A.employees.length}명</button>
-      </div></div>
-    </div>
     <div id="stafftable">${staffTable(A)}</div>
     ${Note("amber", "<b>퇴사와 완전 삭제는 다릅니다.</b> 퇴사는 로그인만 막고 봉사 실적을 남깁니다. 완전 삭제는 명단에서 지웁니다. 잘못 올린 자료가 아니라면 <b>퇴사</b>를 쓰세요.")}`;
 }
