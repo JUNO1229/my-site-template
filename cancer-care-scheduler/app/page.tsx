@@ -83,8 +83,8 @@ export default function Monitor() {
           {view === "cards" ? (() => {
             // 치료실별 목록 + 시간 줄 맞춤: 모든 치료실이 같은 시간 줄(8시·9시…)을 공유해 빈 시간이 가로로 바로 보인다
             const cols = roomId ? rooms.filter((r) => r.id === roomId) : rooms;
-            const hs = sorted.map((a) => Math.floor(toMin(a.time) / 60)); const h0 = Math.min(8, ...hs), h1 = Math.max(17, ...hs);
-            const hours = Array.from({ length: h1 - h0 + 1 }, (_, i) => h0 + i); const nowH = date === today ? Math.floor(nowMin / 60) : -1; let ci = 0;
+            // 기본 시간 줄: 8~11시, 13~16시 (12시·17시 줄은 두지 않는다). 그 밖의 시간에 일정이 있는 날만 해당 줄을 더 보여준다
+            const hours = [...new Set([8, 9, 10, 11, 13, 14, 15, 16, ...sorted.map((a) => Math.floor(toMin(a.time) / 60))])].sort((x, y) => x - y); const nowH = date === today ? Math.floor(nowMin / 60) : -1; let ci = 0;
             return (
               <div className="tgrid" ref={roomsRef} style={{ "--n": cols.length, gridTemplateRows: `auto repeat(${hours.length},minmax(min-content,1fr)) auto` } as React.CSSProperties}>
                 <div className="tg-corner">시간</div>
