@@ -65,6 +65,8 @@ await q("DROP INDEX IF EXISTS patients_name_ward_uq");
 await q("CREATE UNIQUE INDEX IF NOT EXISTS patients_name_ward_active_uq ON patients(name, ward) WHERE status<>'discharged'");
 await q("ALTER TABLE patients ADD COLUMN IF NOT EXISTS contract_amount INT");
 await q("ALTER TABLE users ADD COLUMN IF NOT EXISTS all_rooms BOOLEAN NOT NULL DEFAULT false");
+await q("ALTER TABLE appts ADD COLUMN IF NOT EXISTS series_id TEXT"); // 반복 예약 묶음
+await q("CREATE INDEX IF NOT EXISTS appts_series_idx ON appts(series_id) WHERE series_id IS NOT NULL");
 await q("ALTER TABLE appts DROP CONSTRAINT IF EXISTS appts_status_check");
 await q("ALTER TABLE appts ADD CONSTRAINT appts_status_check CHECK (status IN ('예약','완료','연기','취소'))");
 await q("ALTER TABLE patients ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active'");

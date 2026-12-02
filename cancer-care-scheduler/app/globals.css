@@ -821,3 +821,9 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 .pdcompare p.new .pdchips{margin-top:3px}
 .pdchip.fol{background:transparent;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--p2) 35%,transparent)}.pdchip.fol.q{box-shadow:inset 0 0 0 1.5px #d97706}
 .pdgrp{display:inline-flex;flex-wrap:wrap;gap:4px;max-width:100%}
+
+/* 스케줄 등록: 반복 예약 */
+.repchk{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}.repchk input{width:auto}
+.repbox{border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:10px 12px;display:grid;gap:8px;background:color-mix(in srgb,var(--tint) 45%,transparent)}
+.repbox .repweeks{align-items:end}.repbox .unitin{display:flex;align-items:center;gap:6px}.repbox .unitin input{width:76px}
+.repbox .repprev{margin:0;line-height:1.5}.err.warn{color:#b45309;animation:none;align-items:flex-start;line-height:1.5}

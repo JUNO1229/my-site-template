@@ -18,7 +18,7 @@ export interface Patient {
 }
 export interface Appt {
   id: string; patientId: string; date: string; time: string; itemId: string;
-  option: string; status: Status; memo: string;
+  option: string; status: Status; memo: string; seriesId?: string; // 반복 예약으로 만든 일정의 묶음
 }
 export interface Sickroom { roomNo: string; beds: number; startDate: string; endDate: string; note: string }
 export interface DB { rooms: Room[]; items: Item[]; patients: Patient[]; sickrooms: Sickroom[] }

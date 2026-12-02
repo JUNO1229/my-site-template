@@ -3,16 +3,18 @@ import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useToast } from "@/lib/toast";
 import { OPTIONS, OPTION_LABEL, STATUSES, type Appt } from "@/lib/types";
-import { pname } from "@/lib/util";
+import { addDays, dow, parse, pname } from "@/lib/util";
 import { canEditRoom } from "@/lib/perm";
-import { useUi } from "@/lib/ui";
+import { useCancelFollowing, useUi } from "@/lib/ui";
 import { Icon } from "./Icons";
 import { api } from "@/lib/api";
 import DateField from "./DateField";
 
 export type Draft = Partial<Appt> & { date: string };
 export default function ApptModal({ draft, onClose }: { draft: Draft; onClose: () => void }) {
-  const { db, me, saveAppt, deleteAppt, refresh } = useStore(); const { openMove } = useUi();
+  const { db, me, saveAppt, deleteAppt, refresh } = useStore(); const { openMove } = useUi(); const cancelFollowing = useCancelFollowing();
+  // 반복 예약: 시작일부터 weeks주 동안 고른 요일마다 같은 시간으로 등록
+  const [rep, setRep] = useState(false); const [repDays, setRepDays] = useState<number[] | null>(null); /* null = 아직 고르지 않음(치료일자의 요일이 기본) */ const [repWeeks, setRepWeeks] = useState(4); const [notice, setNotice] = useState("");
   const [tmpOpen, setTmpOpen] = useState(false); const [tmpName, setTmpName] = useState(""); const [tmpBusy, setTmpBusy] = useState(false);
   const { toast } = useToast();
   const [closing, setClosing] = useState(false);
@@ -25,7 +27,11 @@ export default function ApptModal({ draft, onClose }: { draft: Draft; onClose: (
   const item = db.items.find((i) => i.id === f.itemId);
   const patient = db.patients.find((p) => p.id === f.patientId);
   const writable = canEditRoom(me, item?.roomId);
-  const valid = !!f.patientId && !!f.itemId && !!f.time && !!f.date;
+  const repOn = rep && !f.id;
+  const days = repDays ?? (f.date ? [parse(f.date).getDay()] : []);
+  const repDates = repOn && f.date && repWeeks >= 1 && repWeeks <= 12 ? Array.from({ length: repWeeks * 7 }, (_, i) => addDays(f.date, i)).filter((d) => days.includes(parse(d).getDay())) : [];
+  const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}(${dow(d)})`;
+  const valid = !!f.patientId && !!f.itemId && !!f.time && !!f.date && (!repOn || repDates.length > 0);
   const addTemp = async () => {
     if (tmpBusy || tmpName.trim().length < 2) return; setTmpBusy(true); setErr("");
     try {
@@ -40,9 +46,23 @@ export default function ApptModal({ draft, onClose }: { draft: Draft; onClose: (
   const submit = async (keep = false, force = false) => {
     if (!valid || busy) return;
     if (!f.id && Date.now() - openedAt.current < 600) return; // 창이 막 열릴 때의 더블클릭 오입력 방지
-    setBusy(true); setErr(""); setCanForce(false);
+    setBusy(true); setErr(""); setCanForce(false); setNotice("");
     try {
+      if (repOn) {
+        const r = await api<{ created: string[]; skipped: { date: string; reason: string }[] }>("/api/appts/repeat", "POST", { ...f, status: "예약", days, weeks: repWeeks });
+        await refresh();
+        const who = `${pname(patient!)} ${f.time}${item ? ` · ${item.name}` : ""}`;
+        if (r.created.length) setAdded((a) => [...a, `${who} 반복 ${r.created.length}건(${md(r.created[0])}~${md(r.created[r.created.length - 1])})`]);
+        if (r.skipped.length) { // 겹쳐서 만들지 못한 날짜가 있으면 창을 닫지 않고 알려준다
+          setNotice(`${r.created.length}건 등록, ${r.skipped.length}건은 겹쳐서 건너뛰었습니다 — ${r.skipped.map((x) => `${md(x.date)}: ${x.reason}`).join(" / ")}. 건너뛴 날짜는 시간을 바꿔 따로 등록해 주세요.`);
+          toast(`반복 예약 ${r.created.length}건 등록 (${r.skipped.length}건 건너뜀)`); setRep(false); setBusy(false); return;
+        }
+        toast(`반복 예약 ${r.created.length}건을 등록했습니다`);
+        if (keep) { setF((p) => ({ ...p, patientId: "", memo: "" })); setQ(""); setBusy(false); setTimeout(() => qRef.current?.focus(), 30); } else close();
+        return;
+      }
       await saveAppt({ ...f, force } as unknown as Appt);
+      if (f.id && f.status === "취소" && draft.status !== "취소") cancelFollowing(f as Appt, true);
       if (keep && !f.id) {
         setAdded((a) => [...a, `${pname(patient!)} ${f.time}${item ? ` · ${item.name}` : ""}`]);
         toast(`${pname(patient!)}님 등록 — 다음 환자를 선택하세요`); setF((p) => ({ ...p, patientId: "", memo: "" })); setQ(""); setBusy(false);
@@ -73,17 +93,27 @@ export default function ApptModal({ draft, onClose }: { draft: Draft; onClose: (
             <label>치료일자<DateField value={f.date} onChange={(v) => set("date", v)} /></label>
             <label>시작시간<input type="time" value={f.time} onChange={(e) => set("time", e.target.value)} /></label>
           </div>
+          {!f.id && <label className="chk repchk"><input type="checkbox" checked={rep} onChange={(e) => { setRep(e.target.checked); if (e.target.checked) set("status", "예약"); }} />반복 예약 (요일·기간을 정해 한 번에 등록)</label>}
+          {repOn && <div className="repbox">
+            <div className="fieldlabel">반복 요일</div>
+            <div className="chips">{[1, 2, 3, 4, 5, 6, 0].map((d) => <button key={d} type="button" className={`chip ${days.includes(d) ? "on" : ""}`} aria-pressed={days.includes(d)}
+              onClick={() => setRepDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])}>{"일월화수목금토"[d]}</button>)}</div>
+            <div className="row repweeks"><label>반복 기간<span className="unitin"><input type="number" inputMode="numeric" min={1} max={12} value={repWeeks || ""} onChange={(e) => setRepWeeks(Math.floor(Number(e.target.value)))} />주</span></label>
+              <small className="hint">치료일자 {f.date ? md(f.date) : "-"}부터 {repWeeks || "?"}주 동안, 시작시간 {f.time}에 등록합니다. (최대 12주)</small></div>
+            <p className="hint repprev">{repDates.length ? <><b>총 {repDates.length}건</b> · {repDates.map(md).join(", ")}</> : repWeeks >= 1 && repWeeks <= 12 ? "요일을 하나 이상 선택해 주세요." : "반복 기간은 1~12주로 입력해 주세요."}</p>
+          </div>}
           <label>치료<select value={f.itemId} onChange={(e) => set("itemId", e.target.value)}>
             {db.rooms.filter((r) => allowed.some((i) => i.roomId === r.id)).map((r) => <optgroup key={r.id} label={r.name}>
               {allowed.filter((i) => i.roomId === r.id).map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</optgroup>)}</select></label>
           {item && item.slots.length > 0 && <div className="chips" aria-label="추천 시작시간">{item.slots.map((s) =>
             <button key={s} type="button" className={f.time === s ? "chip on" : "chip"} onClick={() => set("time", s)}>{s}</button>)}</div>}
           <div className="fieldlabel">치료상태</div>
-          <div className="chips">{STATUSES.map((s) => <button key={s} type="button" className={`chip ${f.status === s ? "on" : ""}`} onClick={() => set("status", s)}>{s}</button>)}</div>
+          <div className="chips">{STATUSES.map((s) => <button key={s} type="button" disabled={repOn && s !== "예약"} className={`chip ${f.status === s ? "on" : ""}`} onClick={() => set("status", s)}>{s}</button>)}</div>
           <div className="fieldlabel">치료옵션</div>
           <div className="chips">{OPTIONS.map((o) => <button key={o || "none"} type="button" className={`chip ${(f.option === o || (o === "" && f.option === "J")) ? "on" : ""}`} onClick={() => set("option", o)}>{OPTION_LABEL[o]}</button>)}</div>
           <label>비고<input value={f.memo} onChange={(e) => set("memo", e.target.value)} placeholder="필요한 메모를 입력하세요" /></label>
           {added.length > 0 && <p className="hint addedlist"><b>이번에 등록한 스케줄 {added.length}건</b><br />{added.join(" / ")}</p>}
+          {notice && <p className="err warn"><Icon name="alert" size={16} /> {notice}</p>}
           {err && <p className="err"><Icon name="alert" size={16} /> {err}</p>}
           {canForce && <button type="button" className="btn-ghost danger" disabled={busy} onClick={() => submit(lastKeep, true)}>겹쳐도 일단 등록</button>}
           {canForce && <small className="hint">겹친 일정은 충돌(⚠)로 표시됩니다. 등록 후 안 하시는 분의 일정을 취소·삭제해 정리해 주세요.</small>}
@@ -93,7 +123,7 @@ export default function ApptModal({ draft, onClose }: { draft: Draft; onClose: (
           {f.id && writable && <button className="btn-ghost danger" onClick={del}><Icon name="trash" size={18} />삭제</button>}
           {f.id && writable && (draft.status === "예약" || (draft.status === "연기" && !/로 옮김/.test(draft.memo ?? ""))) && <button className="btn-ghost" onClick={() => { close(); setTimeout(() => openMove(draft as Appt), 200); }}>다른 날로 옮기기</button>}
           {writable && !f.id && <button className="btn-ghost" disabled={!valid || busy} onClick={() => submit(true)}>등록 후 계속 입력</button>}
-          {writable && <button className="cta" disabled={!valid || busy} onClick={() => submit(false)}>{busy ? "저장 중…" : f.id ? "저장" : added.length ? "등록 후 닫기" : "등록"}</button>}
+          {writable && <button className="cta" disabled={!valid || busy} onClick={() => submit(false)}>{busy ? "저장 중…" : f.id ? "저장" : repOn ? `반복 ${repDates.length}건 등록` : added.length ? "등록 후 닫기" : "등록"}</button>}
         </div>
       </div>
     </div>
