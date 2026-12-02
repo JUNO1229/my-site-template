@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import DatePicker from "@/components/DatePicker";
 import ApptCard from "@/components/ApptCard";
 import { PageSkeleton } from "@/components/Ui";
@@ -29,21 +29,29 @@ export default function RoomPage() {
         <div className="seg">{rooms.map((r) => <button key={r.id} className={r.id === room.id ? "on" : ""} onClick={() => setRoomId(r.id)}>{r.name}</button>)}</div>
         {room.therapist && <span className="hint">담당 {room.therapist}</span>}</div>
       <DatePicker date={date} setDate={setDate} />
-      <div className="rooms fit" ref={weekRef} style={{ "--n": 5, "--cols": "repeat(5,minmax(0,1fr))" } as React.CSSProperties}>
-        {days.map((d, di) => {
-          const list = appts.filter((a) => a.date === d && lanes.some((l) => l.id === a.itemId)).sort((a, b) => toMin(a.time) - toMin(b.time));
-          return (
-            <section key={d} className={`room ${d === date ? "sel" : ""}`} style={{ animationDelay: `${di * 60}ms` }}>
-              <header><div><b className="dh-compact">{Number(d.slice(5, 7))}월 {Number(d.slice(8))}일 ({label(d).slice(-2, -1)})</b>{d === today && <small>오늘</small>}</div><span className="mini">{list.filter((a) => a.status === "완료").length}/{list.filter((a) => !isOff(a.status)).length}</span></header>
-              <div className="list" style={{ "--rows": Math.max(10, list.length) } as React.CSSProperties}>
-                {list.length ? list.map((a, i) => (
-                  <ApptCard key={a.id} a={a} patient={db.patients.find((p) => p.id === a.patientId)} item={db.items.find((x) => x.id === a.itemId)} room={room} conflict={conflicts.get(a.id)}
-                    today={today} nowMin={nowMin} me={me} onOpen={openAppt} onStatus={setStatus} showRoom={false} delay={Math.min(i, 10) * 35} compact hideItem={lanes.length <= 1} />)) : <p className="empty">스케줄 없음</p>}
-              </div>
-              {canEditRoom(me, room.id) && <button className="add" onClick={() => openAppt({ date: d, itemId: lanes[0]?.id })}>+ 추가</button>}
-            </section>);
-        })}
-      </div>
+      {(() => {
+        // 통합모니터링과 같은 형태: 요일 칸들이 같은 시간 줄(8~11시, 13~16시)을 함께 쓴다. 그 밖의 시간은 일정이 있을 때만 줄이 생긴다
+        const mine = appts.filter((a) => lanes.some((l) => l.id === a.itemId)).sort((a, b) => toMin(a.time) - toMin(b.time));
+        const hours = [...new Set([8, 9, 10, 11, 13, 14, 15, 16, ...mine.map((a) => Math.floor(toMin(a.time) / 60))])].sort((x, y) => x - y);
+        const nowH = Math.floor(nowMin / 60); const can = canEditRoom(me, room.id); let ci = 0;
+        return (
+          <div className="tgrid" ref={weekRef} style={{ "--n": 5, gridTemplateRows: `auto repeat(${hours.length},minmax(min-content,1fr)) auto` } as React.CSSProperties}>
+            <div className="tg-corner">시간</div>
+            {days.map((d) => { const list = mine.filter((a) => a.date === d);
+              return <header key={d} className={`tg-day ${d === date ? "sel" : ""}`} role="button" tabIndex={0} aria-pressed={d === date} onClick={() => setDate(d)} onKeyDown={(e) => { if (e.key === "Enter") setDate(d); }}>
+                <div><b className="dh-compact">{Number(d.slice(5, 7))}월 {Number(d.slice(8))}일 ({label(d).slice(-2, -1)})</b>{d === today && <small>오늘</small>}</div><span className="mini">{list.filter((a) => a.status === "완료").length}/{list.filter((a) => !isOff(a.status)).length}</span></header>; })}
+            {hours.map((h) => <Fragment key={h}>
+              <div className={`tg-time ${days.includes(today) && h === nowH ? "now" : ""}`}>{h}시</div>
+              {days.map((d) => { const l = mine.filter((a) => a.date === d && Math.floor(toMin(a.time) / 60) === h);
+                return <div key={d} className={`tg-cell ${d === today && h === nowH ? "now" : ""} ${l.length ? "" : "free"} ${d === date ? "seld" : ""}`}>
+                  {l.map((a) => <ApptCard key={a.id} a={a} patient={db.patients.find((p) => p.id === a.patientId)} item={db.items.find((x) => x.id === a.itemId)} room={room} conflict={conflicts.get(a.id)}
+                    today={today} nowMin={nowMin} me={me} onOpen={openAppt} onStatus={setStatus} showRoom={false} delay={Math.min(ci++, 10) * 35} compact hideItem={lanes.length <= 1} />)}
+                  {!l.length && can && <button className="tg-add" aria-label={`${d} ${h}시에 스케줄 등록`} title="이 시간에 스케줄 등록" onClick={() => openAppt({ date: d, itemId: lanes[0]?.id, time: `${String(h).padStart(2, "0")}:00` })}>+</button>}</div>; })}
+            </Fragment>)}
+            <div className="tg-foot0" />
+            {days.map((d) => <div key={d} className={`tg-foot ${d === date ? "seld" : ""}`}>{can && <button className="add" onClick={() => openAppt({ date: d, itemId: lanes[0]?.id })}>+ 추가</button>}</div>)}
+          </div>);
+      })()}
     </div>
   );
 }

@@ -880,3 +880,11 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
   .mon .dp-title b,.roomweek .dp-title b{margin-right:4px}
   .mon .dp .icon-btn,.roomweek .dp .icon-btn{width:30px;height:30px}.mon .dp .btn-soft,.roomweek .dp .btn-soft{height:30px}
 }
+
+/* 치료실별 스케줄 — 통합모니터링과 같은 시간 줄 맞춤(요일 칸) */
+.roomweek .tgrid{grid-template-columns:38px repeat(var(--n),minmax(150px,1fr))}
+.roomweek .tg-day{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:9px 12px;background:var(--surface);border-radius:var(--r-l) var(--r-l) 0 0;cursor:pointer}
+.roomweek .tg-day b{font-size:14.5px;font-weight:600;white-space:nowrap}.roomweek .tg-day small{margin-left:6px;color:var(--p2);font-weight:600;font-size:11.5px}
+.roomweek .tg-day.sel{box-shadow:inset 0 2px 0 var(--p1),inset 2px 0 0 var(--p1),inset -2px 0 0 var(--p1)}
+.roomweek .tg-cell.seld{box-shadow:inset 2px 0 0 var(--p1),inset -2px 0 0 var(--p1)}
+.roomweek .tg-foot.seld{box-shadow:inset 0 -2px 0 var(--p1),inset 2px 0 0 var(--p1),inset -2px 0 0 var(--p1)}
