@@ -29,7 +29,7 @@ const EMPTY = {
 const REMOTE = !!process.env.BLOB_READ_WRITE_TOKEN;
 const BLOB_KEY = "onestop/db.json";
 let dirty = false;
-let lastBackupDay = "";
+let lastBody = "";   // 마지막으로 읽거나 쓴 내용 — 같으면 저장하지 않음
 
 let db = null;
 
@@ -44,6 +44,7 @@ async function pull() {
   const r = await blobGet(BLOB_KEY, { access: "private", useCache: false });
   if (r && r.stream) {
     db = { ...EMPTY, ...JSON.parse(await new Response(r.stream).text()) };
+    lastBody = JSON.stringify(db);
   } else {
     db = { ...EMPTY, secret: crypto.randomBytes(32).toString("hex") };
     dirty = true; await flush();
@@ -56,15 +57,16 @@ async function pull() {
 async function flush() {
   if (!REMOTE || !dirty || !db) return;
   const { put } = require("@vercel/blob");
+  const day = new Date().toISOString().slice(0, 10);
+  const needBackup = db.lastBackupDay !== day;   // 백업 날짜는 자료 안에 적어 둠 — 함수가 새로 떠도 같은 날 두 번 쓰지 않음
+  if (needBackup) db.lastBackupDay = day;
   const body = JSON.stringify(db);
+  if (!needBackup && body === lastBody) { dirty = false; return; } // 달라진 게 없으면 쓰지 않음
   const opt = { access: "private", allowOverwrite: true, addRandomSuffix: false, contentType: "application/json" };
   await put(BLOB_KEY, body, opt);
+  lastBody = body;
   dirty = false;
-  const day = new Date().toISOString().slice(0, 10);
-  if (day !== lastBackupDay) {            // 하루 한 번 백업 한 벌
-    await put(`onestop/backup/db-${day}.json`, body, opt);
-    lastBackupDay = day;
-  }
+  if (needBackup) await put(`onestop/backup/db-${day}.json`, body, opt); // 하루 한 번 백업 한 벌
 }
 
 function load() {

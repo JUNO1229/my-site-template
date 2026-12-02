@@ -180,7 +180,7 @@ on("POST", "/api/login", async (req, res) => {
       writeLog({ event: "login_fail", role: "admin", id: key, ip });
       return err(res, 401, "비밀번호가 맞지 않습니다.");
     }
-    auth.noteOk(adm); store.save();
+    if (auth.noteOk(adm)) store.save();
     writeLog({ event: "login", role: "admin", id: adm.id, ip });
     return ok(res, { me: { role: "admin", id: adm.id, name: adm.name, mustChange: !!adm.mustChange } },
       { "set-cookie": setCookie(auth.makeSession("admin", adm.id)) });
@@ -208,7 +208,7 @@ on("POST", "/api/login", async (req, res) => {
   if (live.length > 1)
     return err(res, 409, "같은 이름과 비밀번호를 가진 직원이 여러 명입니다. 사회사업실로 문의해 주세요.");
   const { emp, acc } = live[0];
-  auth.noteOk(acc); store.save();
+  if (auth.noteOk(acc)) store.save();
   writeLog({ event: "login", role: "staff", id: emp.empNo, ip });
   return ok(res, { me: { role: "staff", empNo: emp.empNo, name: emp.name, dept: emp.dept, phone: emp.phone, mustChange: false } },
     { "set-cookie": setCookie(auth.makeSession("staff", emp.empNo)) });

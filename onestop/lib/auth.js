@@ -59,10 +59,15 @@ function noteFail(acc) {
     acc.failCount = 0;
   }
 }
+/** 로그인 성공 기록. 저장해야 할 만큼 바뀌었으면 true.
+ *  마지막 접속 시각은 1시간 안에는 다시 쓰지 않습니다 (Blob 저장소의 쓰기 횟수를 아끼려고) */
 function noteOk(acc) {
-  acc.failCount = 0;
-  acc.lockedUntil = 0;
-  acc.lastLogin = new Date().toISOString();
+  let changed = false;
+  if (acc.failCount) { acc.failCount = 0; changed = true; }
+  if (acc.lockedUntil) { acc.lockedUntil = 0; changed = true; }
+  const last = acc.lastLogin ? Date.parse(acc.lastLogin) : 0;
+  if (!last || Date.now() - last > 60 * 60 * 1000) { acc.lastLogin = new Date().toISOString(); changed = true; }
+  return changed;
 }
 
 /** 무작위 6자리 임시 비밀번호 */
