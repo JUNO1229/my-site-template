@@ -8,7 +8,7 @@ export const MENU: { href: string; label: string; icon: string; roles?: Role[] }
   { href: "/monthly", label: "월간 치료현황", icon: "cal2" },
   { href: "/calendar", label: "환자별 치료캘린더", icon: "calendar" },
   { href: "/list", label: "기간별 리스트", icon: "list" },
-  { href: "/plan-dev", label: "치료정보 표기 확인(개발)", icon: "list", roles: ["admin", "manager"] },
+  { href: "/plan-dev", label: "치료정보 표기 확인", icon: "list", roles: ["admin", "manager"] },
   { href: "/treatment-settings", label: "치료항목 설정", icon: "sliders", roles: ["admin", "manager"] },
   { href: "/settings", label: "치료실 설정", icon: "sliders", roles: ["admin"] },
   { href: "/sickrooms", label: "병실관리", icon: "bed", roles: ["admin", "manager", "viewer"] },
