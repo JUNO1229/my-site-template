@@ -336,7 +336,26 @@ textarea.in{min-height:96px;line-height:var(--lh-normal);resize:vertical}
 .admin{display:flex;height:100%;min-height:0}
 .side{display:none}
 .admin .main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
-.admin .page{max-width:1200px}
+/* 담당자 화면 — 좌우 여백 최소, 하단 문구 없음, 긴 표(신청·후원·직원)는 남은 높이를 가득 채움 */
+.admin{--page-padding-x:var(--space-3)}
+.admin .page{max-width:none;padding-top:var(--space-2);padding-bottom:var(--space-8)}
+.admin .page.fill{height:100%;display:flex;flex-direction:column;padding-bottom:var(--space-3)}
+.admin .page.fill>*{flex:none}
+.admin .page.fill>.scrollx,.admin .page.fill>.grow{flex:1 1 auto;min-height:200px}
+.admin .page.fill .scrollx{max-height:none}
+.admin .page.fill>.scrollx{min-height:200px}
+.grow{display:flex;flex-direction:column;min-height:0}
+.grow>.scrollx{flex:1 1 auto;min-height:0}
+
+/* ═══ 스크롤바 — 시스템 보라색, 얇고 단순하게 ═══ */
+*{scrollbar-width:thin;scrollbar-color:var(--color-primary-soft) transparent}
+@supports selector(::-webkit-scrollbar){
+  *{scrollbar-width:auto;scrollbar-color:auto}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--color-primary-soft);border-radius:var(--radius-full);border:2px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:var(--color-primary);background-clip:content-box}
+}
 .toolbar{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;
   padding:var(--space-3) var(--page-padding-x);background:var(--color-bg);flex:0 0 auto}
 .toolbar .stats{display:flex;gap:var(--space-2);flex-wrap:wrap}

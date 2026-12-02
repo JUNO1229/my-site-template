@@ -74,7 +74,7 @@ function screenAdmin() {
                 aria-label="${name} ${n}${u} — ${name} 화면으로 이동">${name} <span><b>${n}</b>${u}</span></button>`).join("")
           : `<span class="chip stat sk-chip">불러오는 중…</span>`}</div>
       </div>
-      <div class="scroll-area"><div class="page">${MsgBox()}${body}${Mission()}</div></div>
+      <div class="scroll-area"><div class="page${["apps", "donate", "staff"].includes(S.adminTab) ? " fill" : ""}">${MsgBox()}${body}</div></div>
     </div>
   </div>`;
 }
@@ -399,7 +399,7 @@ function adminStaff(A) {
       </div></div>
     ${S.dups ? dupPanel() : ""}
     ${S.adding ? addForm(depts) : ""}
-    <div id="stafftable">${staffTable(A)}</div>
+    <div id="stafftable" class="grow">${staffTable(A)}</div>
     ${Note("amber", "<b>퇴사와 완전 삭제는 다릅니다.</b> 퇴사는 로그인만 막고 봉사 실적을 남깁니다. 완전 삭제는 명단에서 지웁니다. 잘못 올린 자료가 아니라면 <b>퇴사</b>를 쓰세요.")}`;
 }
 
