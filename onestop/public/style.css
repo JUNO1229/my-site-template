@@ -241,7 +241,9 @@ textarea.in{min-height:96px;line-height:var(--lh-normal);resize:vertical}
 .kpi .v small{font-size:var(--fs-caption);font-weight:500;color:var(--text-secondary);margin-left:2px}
 
 /* ═══ 표 ═══ */
-.scrollx{overflow-x:auto;border-radius:var(--radius-m);background:var(--color-surface);box-shadow:var(--shadow-card)}
+/* 표가 길면 표 안에서만 스크롤하고, 제목 행은 맨 위에 고정(틀 고정) */
+.scrollx{overflow:auto;max-height:72vh;overscroll-behavior:auto;border-radius:var(--radius-m);background:var(--color-surface);box-shadow:var(--shadow-card)}
+.scrollx .tbl thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 rgba(31,29,43,.08)}
 .tbl{width:100%;border-collapse:collapse;font-size:var(--fs-body-s)}
 .tbl th{background:var(--color-field);color:var(--text-primary);text-align:left;
   padding:11px 12px;font-weight:600;white-space:nowrap;font-size:var(--fs-caption)}
