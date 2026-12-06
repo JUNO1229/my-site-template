@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { Appt, DB, Patient, Sickroom } from "./types";
+import type { Appt, ApptChange, DB, Patient, Sickroom } from "./types";
 import type { Me } from "./perm";
 import { api } from "./api";
 
@@ -64,4 +64,18 @@ export function useAppts(from: string, to: string, patientId?: string) {
     return () => { alive = false; clearInterval(t); };
   }, [from, to, patientId, rev, ready]);
   return appts;
+}
+
+/** 기간 내 당일 변경 내역 조회 (20초마다 자동 갱신) */
+export function useChanges(from: string, to: string) {
+  const { rev, ready } = useStore();
+  const [changes, setChanges] = useState<ApptChange[]>([]);
+  useEffect(() => {
+    if (!ready) return;
+    let alive = true;
+    const load = () => api<{ changes: ApptChange[] }>(`/api/appts/changes?from=${from}&to=${to}`).then((r) => alive && setChanges(r.changes)).catch(() => {});
+    load(); const t = setInterval(load, 20000);
+    return () => { alive = false; clearInterval(t); };
+  }, [from, to, rev, ready]);
+  return changes;
 }

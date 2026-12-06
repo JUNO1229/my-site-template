@@ -4,7 +4,8 @@ import DatePicker from "@/components/DatePicker";
 import ApptCard from "@/components/ApptCard";
 import { CountUp, PageSkeleton, ProgressBar } from "@/components/Ui";
 import { Icon } from "@/components/Icons";
-import { useAppts, useStore } from "@/lib/store";
+import { useAppts, useChanges, useStore } from "@/lib/store";
+import ChangesModal from "@/components/Changes";
 import { useFitRows, useNow, useStatusChange, useUi } from "@/lib/ui";
 import { canEditRoom } from "@/lib/perm";
 import { api } from "@/lib/api";
@@ -17,7 +18,9 @@ export default function Monitor() {
   const [date, setDate] = useState(todayStr());
   const [view, setView] = useState<"cards" | "timeline">("cards");
   const [roomId, setRoomId] = useState("");
-  const appts = useAppts(date, date);
+  const appts = useAppts(date, date); const changes = useChanges(date, date); const [chgOpen, setChgOpen] = useState(false);
+  const chgOf = useMemo(() => { const m = new Map<string, typeof changes>(); changes.forEach((c) => m.set(c.apptId, [...(m.get(c.apptId) ?? []), c])); return m; }, [changes]);
+  useEffect(() => { if (new URLSearchParams(location.search).get("changes")) setChgOpen(true); }, []);
   const now = useNow(); const today = todayStr(); const nowMin = now.getHours() * 60 + now.getMinutes();
   const conflicts = useMemo(() => findConflicts(appts, db.items), [appts, db.items]);
   // 치료실 카드 순서: 관리자·스케줄관리자는 끌어서 바꾸면 모두에게 적용, 그 외 계정은 이 브라우저에만 저장
@@ -56,7 +59,7 @@ export default function Monitor() {
   if (!ready) return <PageSkeleton />;
 
   const card = (a: Appt, i: number) => (
-    <ApptCard key={a.id} a={a} patient={db.patients.find((p) => p.id === a.patientId)} item={itemOf(a)} room={roomOf(a)} conflict={conflicts.get(a.id)}
+    <ApptCard key={a.id} changes={chgOf.get(a.id)} a={a} patient={db.patients.find((p) => p.id === a.patientId)} item={itemOf(a)} room={roomOf(a)} conflict={conflicts.get(a.id)}
       today={today} nowMin={nowMin} me={me} onOpen={openAppt} onStatus={setStatus} showRoom={view === "timeline"} delay={Math.min(i, 12) * 35} compact={view !== "timeline"} hideItem={db.items.filter((x) => x.roomId === itemOf(a)?.roomId).length <= 1} />);
 
   return (
@@ -66,11 +69,13 @@ export default function Monitor() {
                 <div className="kchips" aria-label="일정 요약">
           <span className="kc">전체 <b><CountUp value={shown.length} /></b></span><span className="kc s-예약">예약 <b><CountUp value={count(shown, "예약")} /></b></span>
           <span className="kc s-완료">치료완료 <b><CountUp value={count(shown, "완료")} /></b></span><span className="kc s-연기">연기 <b><CountUp value={count(shown, "연기")} /></b></span><span className="kc s-취소">예약취소 <b><CountUp value={count(shown, "취소")} /></b></span>
-          <span className={`kc ${conflictCount ? "bad" : ""}`}>충돌 <b><CountUp value={conflictCount} /></b></span></div>{roomId && <button className="btn-soft" onClick={() => setRoomId("")}>전체 치료실 보기</button>}<span className="spacer" />
+          <span className={`kc ${conflictCount ? "bad" : ""}`}>충돌 <b><CountUp value={conflictCount} /></b></span>
+          {(() => { const n = changes.filter((c) => c.date === date && (!roomId || c.roomId === roomId)).length; return <button type="button" className={`kc kc-btn ${n ? "chg" : ""}`} title="치료일 전날 18시 이후 변경된 일정 보기" onClick={() => setChgOpen(true)}>당일 변경 <b><CountUp value={n} /></b></button>; })()}</div>{roomId && <button className="btn-soft" onClick={() => setRoomId("")}>전체 치료실 보기</button>}<span className="spacer" />
         <div className="seg" role="tablist"><button className={view === "cards" ? "on" : ""} onClick={() => setView("cards")} role="tab" aria-selected={view === "cards"}>치료실별</button>
           <button className={view === "timeline" ? "on" : ""} onClick={() => setView("timeline")} role="tab" aria-selected={view === "timeline"}>타임라인</button></div>
         {me && me.role !== "viewer" && <button className="primary desk-only" onClick={() => openAppt({ date })}><Icon name="plus" size={18} />스케줄 등록</button>}
       </div>
+      {chgOpen && <ChangesModal date={date} changes={changes} roomId={roomId} onClose={() => setChgOpen(false)} />}
       <DatePicker date={date} setDate={setDate} />
 
       <div className="dash">

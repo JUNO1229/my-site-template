@@ -4,6 +4,7 @@ import { mAppt } from "@/lib/server/map";
 import { isDate, need } from "@/lib/server/validate";
 import { checkConflicts, validAppt } from "@/lib/server/appt";
 import crypto from "node:crypto";
+import { logChange } from "@/lib/server/change";
 
 export const dynamic = "force-dynamic";
 export const GET = route(async (req) => {
@@ -22,5 +23,6 @@ export const POST = route(async (req, _c, me) => {
   await q("INSERT INTO appts(id,patient_id,appt_date,appt_time,item_id,opt,status,memo,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
     [id, v.patientId, v.date, v.time, v.itemId, v.opt, v.status, v.memo, me.username]);
   await audit(me.username, "appt_create", `${v.date} ${v.time} ${v.itemId} patient=${v.patientId}${forced ? " (겹친 채 등록)" : ""}`);
+  await logChange(me, { apptId: id, date: v.date, time: v.time, patientId: v.patientId, itemId: v.itemId, action: "create" });
   return { id };
 }, { roles: ["admin", "manager", "therapist"] });

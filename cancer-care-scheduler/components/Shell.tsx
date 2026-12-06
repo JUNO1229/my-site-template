@@ -4,7 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icons";
 import { Avatar } from "./Ui";
-import { useStore, useAppts } from "@/lib/store";
+import { useStore, useAppts, useChanges } from "@/lib/store";
+import { CHANGE_LABEL, roomName } from "./Changes";
 import { useToast } from "@/lib/toast";
 import { useUi, useNow } from "@/lib/ui";
 import { roleLabel } from "@/lib/perm";
@@ -21,6 +22,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const bellRef = useRef<HTMLDivElement>(null);
   const today = todayStr(); const now = useNow(); const nowMin = now.getHours() * 60 + now.getMinutes();
   const appts = useAppts(today, today);
+  // 당일 변경 알림: 내 담당 치료실(담당자) 또는 전체(그 외)의 오늘 일정 변경. 숫자는 아직 보지 않은, 다른 사람이 바꾼 건수
+  const allChanges = useChanges(today, today); const [seen, setSeen] = useState(0);
+  useEffect(() => { try { setSeen(Number(localStorage.getItem("ccs-chg-seen") || 0)); } catch { /* ignore */ } }, []);
+  const mineOnly = me?.role === "therapist" && !me.allRooms;
+  const myChanges = useMemo(() => allChanges.filter((c) => !mineOnly || me!.roomIds.includes(c.roomId)), [allChanges, mineOnly, me]);
+  const unseen = myChanges.filter((c) => c.id > seen && c.by !== me?.username).length;
+  const openBell = () => setBell((b) => { if (!b && myChanges.length) { const mx = Math.max(...myChanges.map((c) => c.id)); setTimeout(() => { setSeen(mx); try { localStorage.setItem("ccs-chg-seen", String(mx)); } catch { /* ignore */ } }, 1500); } return !b; });
   const canNew = !!me && me.role !== "viewer";
   useEffect(() => setDrawer(false), [path]);
   useEffect(() => {
@@ -83,14 +91,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <div><b>안녕하세요, {me?.name ?? ""}님</b><small><span className="role">{me ? roleLabel(me) : ""} · </span><LiveClock /></small></div>
           </Link>
           <div className="popwrap" ref={bellRef} style={{ marginLeft: "auto" }}>
-            <button className="icon-btn bellbtn" aria-label={`알림 ${alerts.total}건`} aria-expanded={bell} onClick={() => setBell((b) => !b)}>
-              <Icon name="bell" />{alerts.total > 0 && <span className="badge-dot">{alerts.total > 9 ? "9+" : alerts.total}</span>}
+            <button className="icon-btn bellbtn" aria-label={`알림 ${alerts.total + unseen}건`} aria-expanded={bell} onClick={openBell}>
+              <Icon name="bell" />{alerts.total + unseen > 0 && <span className="badge-dot">{alerts.total + unseen > 9 ? "9+" : alerts.total + unseen}</span>}
             </button>
             {bell && <div className="popmenu bellmenu" role="dialog" aria-label="알림">
               <h4>오늘의 알림</h4>
               <Link href="/" onClick={() => setBell(false)}><Icon name="clock" size={18} /><div><b>남은 예약 {alerts.left}건</b><small>오늘 아직 진행하지 않은 치료</small></div></Link>
               <Link href="/" onClick={() => setBell(false)} className={alerts.unhandled ? "alert" : ""}><Icon name="alert" size={18} /><div><b>처리 안 된 예약 {alerts.unhandled}건</b><small>시간이 지났지만 완료/취소 처리가 없음</small></div></Link>
               <Link href="/" onClick={() => setBell(false)} className={alerts.conflicts ? "alert" : ""}><Icon name="alert" size={18} /><div><b>일정 충돌 {alerts.conflicts}건</b><small>동시 수용 인원 초과 · 환자 시간 겹침</small></div></Link>
+              <Link href="/?changes=1" onClick={() => setBell(false)} className={unseen ? "alert" : ""}><Icon name="clock" size={18} /><div><b>{mineOnly ? "내 담당 치료실 " : ""}당일 변경 {myChanges.length}건{unseen > 0 && <em className="newcnt">새 변경 {unseen}</em>}</b><small>전날 18시 이후 신규·변경·취소·연기·삭제</small>
+                {myChanges.slice(0, 5).map((c) => <small key={c.id} className={`chgmini ${c.id > seen && c.by !== me?.username ? "new" : ""}`}>{new Date(c.at).toTimeString().slice(0, 5)} {roomName(db, c)} {c.patientName} · {CHANGE_LABEL[c.action]}{c.detail ? ` ${c.detail}` : ""} ({c.byName})</small>)}</div></Link>
             </div>}
           </div>
         </header>

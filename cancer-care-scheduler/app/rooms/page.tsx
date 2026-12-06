@@ -3,7 +3,7 @@ import { Fragment, useMemo, useState } from "react";
 import DatePicker from "@/components/DatePicker";
 import ApptCard from "@/components/ApptCard";
 import { PageSkeleton } from "@/components/Ui";
-import { useAppts, useStore } from "@/lib/store";
+import { useAppts, useChanges, useStore } from "@/lib/store";
 import { useFitRows, useNow, useStatusChange, useUi } from "@/lib/ui";
 import { canEditRoom } from "@/lib/perm";
 import { isOff } from "@/lib/types";
@@ -17,7 +17,8 @@ export default function RoomPage() {
   const own = me?.role === "therapist" ? (rooms.find((r) => r.id === me.roomIds[0]) ?? rooms.find((r) => me.roomIds.includes(r.id))) : undefined; // 담당 치료실이 여러 개면 첫 번째(본인 치료실)를 먼저 보여준다
   const room = rooms.find((r) => r.id === roomId) ?? own ?? rooms[0];
   const mon = mondayOf(date); const days = [0, 1, 2, 3, 4].map((i) => addDays(mon, i));
-  const appts = useAppts(mon, addDays(mon, 4));
+  const appts = useAppts(mon, addDays(mon, 4)); const changes = useChanges(mon, addDays(mon, 4));
+  const chgOf = useMemo(() => { const m = new Map<string, typeof changes>(); changes.forEach((c) => m.set(c.apptId, [...(m.get(c.apptId) ?? []), c])); return m; }, [changes]);
   const now = useNow(); const today = todayStr(); const nowMin = now.getHours() * 60 + now.getMinutes();
   const conflicts = useMemo(() => findConflicts(appts, db.items), [appts, db.items]);
   const weekRef = useFitRows([ready, room?.id, date, appts.length]);
@@ -44,7 +45,7 @@ export default function RoomPage() {
               <div className={`tg-time ${days.includes(today) && h === nowH ? "now" : ""}`}>{h}시</div>
               {days.map((d) => { const l = mine.filter((a) => a.date === d && Math.floor(toMin(a.time) / 60) === h);
                 return <div key={d} className={`tg-cell ${d === today && h === nowH ? "now" : ""} ${l.length ? "" : "free"} ${d === date ? "seld" : ""}`}>
-                  {l.map((a) => <ApptCard key={a.id} a={a} patient={db.patients.find((p) => p.id === a.patientId)} item={db.items.find((x) => x.id === a.itemId)} room={room} conflict={conflicts.get(a.id)}
+                  {l.map((a) => <ApptCard key={a.id} changes={chgOf.get(a.id)} a={a} patient={db.patients.find((p) => p.id === a.patientId)} item={db.items.find((x) => x.id === a.itemId)} room={room} conflict={conflicts.get(a.id)}
                     today={today} nowMin={nowMin} me={me} onOpen={openAppt} onStatus={setStatus} showRoom={false} delay={Math.min(ci++, 10) * 35} compact hideItem={lanes.length <= 1} />)}
                   {!l.length && can && <button className="tg-add" aria-label={`${d} ${h}시에 스케줄 등록`} title="이 시간에 스케줄 등록" onClick={() => openAppt({ date: d, itemId: lanes[0]?.id, time: `${String(h).padStart(2, "0")}:00` })}>+</button>}</div>; })}
             </Fragment>)}

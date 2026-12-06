@@ -4,6 +4,7 @@ import { canEditRoom } from "@/lib/perm";
 import { checkConflicts } from "@/lib/server/appt";
 import { isDate, isTime, need, OPTS, str } from "@/lib/server/validate";
 import crypto from "node:crypto";
+import { logChange } from "@/lib/server/change";
 
 /** 연기 후 다른 날로 옮기기 — 원래 일정은 '연기'로 남기고, 같은 환자·치료로 새 날짜에 예약을 만든다 */
 export const POST = route(async (req, ctx, me) => {
@@ -23,5 +24,7 @@ export const POST = route(async (req, ctx, me) => {
     [nid, old.patient_id, date, time, old.item_id, opt, `${mmdd(old.appt_date)} ${old.appt_time}에서 연기`.slice(0, 300), me.username]);
   await q("UPDATE appts SET status='연기', memo=$2, updated_at=now() WHERE id=$1", [id, [old.memo, `→ ${mmdd(date)} ${time}로 옮김`].filter(Boolean).join(" ").slice(0, 300)]);
   await audit(me.username, "appt_move", `${id} ${old.appt_date} ${old.appt_time} → ${date} ${time}${forced ? " (겹친 채 등록)" : ""}`);
+  await logChange(me, { apptId: id, date: old.appt_date, time: old.appt_time, patientId: old.patient_id, itemId: old.item_id, action: "postpone", detail: `${mmdd(date)} ${time}(으)로 옮김` });
+  await logChange(me, { apptId: nid, date, time, patientId: old.patient_id, itemId: old.item_id, action: "create", detail: `${mmdd(old.appt_date)} ${old.appt_time}에서 연기되어 옴` });
   return { id: nid };
 }, { roles: ["admin", "manager", "therapist"] });

@@ -65,6 +65,9 @@ await q("DROP INDEX IF EXISTS patients_name_ward_uq");
 await q("CREATE UNIQUE INDEX IF NOT EXISTS patients_name_ward_active_uq ON patients(name, ward) WHERE status<>'discharged'");
 await q("ALTER TABLE patients ADD COLUMN IF NOT EXISTS contract_amount INT");
 await q("ALTER TABLE users ADD COLUMN IF NOT EXISTS all_rooms BOOLEAN NOT NULL DEFAULT false");
+await q(`CREATE TABLE IF NOT EXISTS appt_changes (id BIGSERIAL PRIMARY KEY, appt_id TEXT NOT NULL, appt_date TEXT NOT NULL, appt_time TEXT NOT NULL DEFAULT '', patient_id TEXT NOT NULL DEFAULT '', patient_name TEXT NOT NULL DEFAULT '',
+  item_id TEXT NOT NULL DEFAULT '', room_id TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', by_username TEXT NOT NULL DEFAULT '', by_name TEXT NOT NULL DEFAULT '', at TIMESTAMPTZ NOT NULL DEFAULT now())`); // 당일 변경 표시용 일정 변경 기록
+await q("CREATE INDEX IF NOT EXISTS appt_changes_date_idx ON appt_changes(appt_date)");
 await q("ALTER TABLE appts ADD COLUMN IF NOT EXISTS series_id TEXT"); // 반복 예약 묶음
 await q("CREATE INDEX IF NOT EXISTS appts_series_idx ON appts(series_id) WHERE series_id IS NOT NULL");
 await q("ALTER TABLE appts DROP CONSTRAINT IF EXISTS appts_status_check");

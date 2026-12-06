@@ -20,5 +20,7 @@ export interface Appt {
   id: string; patientId: string; date: string; time: string; itemId: string;
   option: string; status: Status; memo: string; seriesId?: string; // 반복 예약으로 만든 일정의 묶음
 }
+/** 당일 변경 기록 (치료일 전날 18시 이후의 신규·변경·취소·연기·되돌림·삭제) */
+export interface ApptChange { id: number; apptId: string; date: string; time: string; patientName: string; itemId: string; roomId: string; action: "create" | "update" | "cancel" | "postpone" | "restore" | "delete"; detail: string; by: string; byName: string; at: string }
 export interface Sickroom { roomNo: string; beds: number; startDate: string; endDate: string; note: string }
 export interface DB { rooms: Room[]; items: Item[]; patients: Patient[]; sickrooms: Sickroom[] }

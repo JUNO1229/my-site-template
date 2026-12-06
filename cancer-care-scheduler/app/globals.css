@@ -888,3 +888,19 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 .roomweek .tg-day.sel{box-shadow:inset 0 2px 0 var(--p1),inset 2px 0 0 var(--p1),inset -2px 0 0 var(--p1)}
 .roomweek .tg-cell.seld{box-shadow:inset 2px 0 0 var(--p1),inset -2px 0 0 var(--p1)}
 .roomweek .tg-foot.seld{box-shadow:inset 0 -2px 0 var(--p1),inset 2px 0 0 var(--p1),inset -2px 0 0 var(--p1)}
+
+/* 당일 변경 표시 — 카드 테두리·표시, 요약 칩, 변경 내역 창, 알림 */
+.acard.chg{box-shadow:0 0 0 2px #0ea5e9,var(--sh-card)}.acard.chg.conflict{box-shadow:0 0 0 2px var(--aline),0 0 0 4px #0ea5e9,var(--sh-card)}
+.chgbadge{flex:none;font-style:normal;font-size:10px;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;background:#0ea5e9;color:#fff;white-space:nowrap}
+.ht-chg{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(127,127,127,.35);display:grid;gap:3px;font-size:12px}.ht-chg b{color:#0284c7;font-size:11.5px}
+.mon .kc.kc-btn{border:0;cursor:pointer;font-family:inherit}.mon .kc.kc-btn:hover{filter:brightness(.97)}.mon .kc.chg{box-shadow:inset 0 0 0 1.5px #0ea5e9,var(--sh-card)}.mon .kc.chg b{color:#0284c7}
+.chgmodal{width:min(640px,100%)}.chgmodal h3 small{font-size:12.5px;font-weight:500;color:var(--text2);margin-left:6px}
+.chghint{padding:0 20px;margin:0 0 8px}.chgrooms{padding:0 20px 8px}
+.chglist{padding:0 12px 16px;overflow:auto;display:grid;gap:2px}
+.chgrow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 8px;border-radius:var(--r-m)}.chgrow:hover{background:var(--field)}
+.chg-at{font-size:12.5px;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}.chg-by{font-size:12px;color:var(--text2);white-space:nowrap}
+.chg-main{min-width:0;font-size:13.5px}.chg-main span{color:var(--text2);font-size:12.5px}.chg-main small{display:block;color:var(--text2);font-size:12px}
+.chgtag{font-style:normal;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap;background:#e0f2fe;color:#0369a1}
+.chgtag.a-cancel,.chgtag.a-delete{background:#fee2e2;color:#b91c1c}.chgtag.a-postpone{background:#fef3c7;color:#92400e}.chgtag.a-create{background:#dcfce7;color:#166534}
+.bellmenu .newcnt{font-style:normal;margin-left:6px;font-size:11px;font-weight:700;padding:2px 6px;border-radius:999px;background:#0ea5e9;color:#fff}
+.bellmenu .chgmini{margin-top:3px;font-size:11.5px;line-height:1.35}.bellmenu .chgmini.new{color:#0284c7;font-weight:600}
