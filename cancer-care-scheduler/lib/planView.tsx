@@ -33,7 +33,7 @@ export function chipsOf(it: It): Chip[] {
 const kindOf = (cats: CatView[], code: string) => { const c = cats.find((x) => x.code === code); return c?.category === "주사" ? "inj" : c?.kind === "qty" ? "med" : "room"; };
 
 /** 칩 묶음. notes = 치료 항목으로 해석하지 못한 문구(회색 칩으로 그대로 보여 준다) */
-export function PlanChips({ items, cats, notes, flags = true }: { items: It[]; cats: CatView[]; notes?: string[]; flags?: boolean }) {
+export function PlanChips({ items, cats, notes, flags = false }: { items: It[]; cats: CatView[]; notes?: string[]; flags?: boolean }) {
   return <span className="pdchips">{items.map((x, i) => <span key={i} className="pdgrp">{chipsOf(x).map((ch, j) =>
     <span key={j} className={`pdchip k-${kindOf(cats, x.code)} ${ch.fol ? "fol" : ""} ${flags && ch.q ? "q" : ""}`} title={(ch.fol ? `${x.name} 후속치료: ${ch.h}` : x.name) + (x.memo ? ` — ${x.memo}` : "") + (flags && ch.q ? " (확인 필요)" : "")}><b>{ch.h}</b>{ch.t && <><i>·</i>{ch.t}</>}</span>)}
     {x.memo && <span className="pdchip k-note" title="메모">{x.memo}</span>}</span>)}
