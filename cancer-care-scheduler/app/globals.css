@@ -910,3 +910,5 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 .tbl.compact td.plan .pdchips{gap:3px}.tbl.compact td.plan .pdchip{font-size:12px;padding:2px 8px}
 .planprev{display:flex;flex-direction:column;gap:4px;margin:-4px 0 8px}.planprev small{color:var(--muted,#6b7280);font-size:12px}
 .planhint .pdchips{gap:3px}.planhint .plannote{display:block;margin-top:4px}.planhint .pdchips+.plannote:empty{display:none}
+.planfield{display:flex;flex-direction:column;gap:6px}.planbox{display:flex;align-items:center;gap:10px;background:var(--field);border-radius:var(--r-m);padding:10px 12px;min-height:46px}.planbox>.pdchips,.planbox>.hint{flex:1;min-width:0}.planbox>button{flex:none}
+.overlay:has(.pdmodal){z-index:61}

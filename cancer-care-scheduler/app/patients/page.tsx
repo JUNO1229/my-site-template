@@ -13,7 +13,9 @@ import { Icon } from "@/components/Icons";
 import TodayDate from "@/components/TodayDate";
 import { useToast } from "@/lib/toast";
 import { useFitRows } from "@/lib/ui";
-import { PlanChips, planText, usePlanNotation } from "@/lib/planView";
+import { PlanChips, planText, usePlanNotation, type It } from "@/lib/planView";
+import PlanEditor, { type Cat } from "@/components/PlanEditor";
+import { api } from "@/lib/api";
 
 const blank: Omit<Patient, "id"> = { chartNo: "", name: "", ward: "1", bed: "", admitDate: "", dischargeDate: "", plan: "", notes: "", contractAmount: null };
 export default function Patients() {
@@ -34,7 +36,10 @@ export default function Patients() {
     const on = (e: Event) => setQ((e as CustomEvent<string>).detail ?? "");
     window.addEventListener("global-search", on); return () => window.removeEventListener("global-search", on);
   }, []);
-  const [edit, setEdit] = useState<(Omit<Patient, "id"> & { id?: string }) | null>(null);
+  const [edit, setEdit0] = useState<(Omit<Patient, "id"> & { id?: string }) | null>(null);
+  // 치료정보 수정(새 입력 화면): 적용한 항목은 환자 정보를 저장할 때 함께 반영한다. planOrig = 수정 창을 열었을 때의 치료정보(처음 바꿀 때 원문 보관용)
+  const [planItems, setPlanItems] = useState<It[] | null>(null); const [planOpen, setPlanOpen] = useState(false); const [planOrig, setPlanOrig] = useState("");
+  const setEdit: typeof setEdit0 = (v) => { if (typeof v !== "function") { setPlanItems(null); setPlanOpen(false); setPlanOrig(v?.plan ?? ""); } setEdit0(v); };
   const [tempOnly, setTempOnly] = useState(false);
   const [printOpen, setPrintOpen] = useState(false); const [printOff, setPrintOff] = useState<string[]>([]); // 출력에서 뺄 항목
   const [pIn, setPIn] = useState(true); const [pOut, setPOut] = useState(true); // 출력 대상: 재원(입원)·외래
@@ -132,7 +137,7 @@ export default function Patients() {
           ) : (() => { const p = r.p; return (
             <tr key={p.id} className={`clickable ${isEnded(p) ? "ended" : ""}`} tabIndex={0} onClick={() => setInfo(p.id)} onKeyDown={(e) => { if (e.key === "Enter") setInfo(p.id); }}><td>{p.ward}</td><td>{r.bed}</td><td>{p.name}{p.source === "temp" && <em className="tmpbadge" title="치료실에서 임시로 입력한 환자 — 상담실 등록 대기">임시</em>}</td><td>{p.chartNo}</td><td>{p.admitDate}</td><td>{p.dischargeDate}</td>
               {editable && <td style={{ textAlign: "right" }}>{p.contractAmount != null ? `${p.contractAmount.toLocaleString("ko-KR")}만원` : ""}</td>}
-              <td className="plan" title={p.plan ? `원문: ${p.plan}` : undefined}>{planCell(p)}</td><td className="notes">{p.notes}</td>
+              <td className="plan">{planCell(p)}</td><td className="notes">{p.notes}</td>
               <td className="rowact" onClick={(e) => e.stopPropagation()}>{editable && (isEnded(p) ? <>{p.ward !== "외" && <button className="btn-soft" onClick={() => setEnd({ p, date: todayStr(), out: true, start: outStart(p), ward: p.ward, bed: p.bed })}>외래 시작</button>}<button className="btn-restore" onClick={() => setEnd({ p, date: todayStr(), out: p.ward === "외", start: outStart(p), ward: p.ward, bed: p.bed })}>복귀</button></> : <button className="btn-end" onClick={() => setEnd({ p, date: todayStr() })}>퇴원/종료</button>)}{editable && <button onClick={() => setEdit(p)}>수정</button>}</td></tr>); })())}</tbody></table>
       </div>
       </div>
@@ -185,6 +190,8 @@ export default function Patients() {
           <div className="actions"><button onClick={() => { setPrintOff([]); try { localStorage.removeItem("ccs-print-off"); } catch { /* ignore */ } }}>전체 선택</button><span style={{ flex: 1 }} />
             <button onClick={() => setPrintOpen(false)}>취소</button><button className="primary" disabled={printCols.every((c) => printOff.includes(c.k)) || !printRows.some((r) => r.p)} onClick={doPrint}><Icon name="printer" size={16} />출력</button></div>
         </div></div>)}
+      {edit && planOpen && <PlanEditor live p={edit} cats={pn.cats as Cat[]} init={planItems ?? pn.of(edit).items} parsedQ={[]} showMonth onClose={() => setPlanOpen(false)}
+        onSave={async (items) => { setPlanItems(items); setEdit0((e) => e && { ...e, plan: planText(items).slice(0, 500) }); setPlanOpen(false); }} />}
       {edit && (
         <div className="overlay" onClick={() => setEdit(null)}><div className="modal" onClick={(e) => e.stopPropagation()}>
           <h3>{edit.id ? "환자 수정" : "환자 등록"}</h3>
@@ -201,13 +208,17 @@ export default function Patients() {
           <div className="row"><label>입원일/시작일<DateField value={edit.admitDate} allowClear onChange={(v) => set("admitDate", v)} /></label>
             <label>퇴원/종료(예정)일<DateField value={edit.dischargeDate} allowClear onChange={(v) => set("dischargeDate", v)} /></label></div>
           <label>치료계약금액(본인부담, 만원 단위)<input type="number" min={0} value={edit.contractAmount ?? ""} onChange={(e) => setEdit((x) => x && { ...x, contractAmount: e.target.value === "" ? null : Number(e.target.value) })} /></label>
-          <label>치료정보<input value={edit.plan} onChange={(e) => set("plan", e.target.value)} /></label>
-          {edit.plan && pn.ready && <div className="planprev"><small>새 표기</small>{planCell(edit)}</div>}
+          <div className="planfield"><span className="fieldlabel">치료정보</span>
+            <div className="planbox">{planItems ? (planItems.length ? <PlanChips items={planItems} cats={pn.cats} /> : <span className="hint">등록된 치료정보가 없습니다</span>) : (planCell(edit) ?? <span className="hint">등록된 치료정보가 없습니다</span>)}
+              <button type="button" className="btn-soft" disabled={!pn.ready} onClick={() => setPlanOpen(true)}>치료정보 수정</button></div></div>
           <label>참고사항<input value={edit.notes} onChange={(e) => set("notes", e.target.value)} /></label>
           <div className="actions">
             {edit.id && isAdmin(me) && <button className="danger" onClick={async () => { if (confirm("이 환자 기록을 삭제합니다. (스케줄이 있는 환자는 삭제되지 않으며, 퇴원/종료 처리만 가능합니다)")) { try { await deletePatient(edit.id!); toast("환자를 삭제했습니다"); setEdit(null); } catch (e) { setErr((e as Error).message); } } }}>삭제</button>}
             <span style={{ flex: 1 }} /><button onClick={() => setEdit(null)}>취소</button>
-            <button className="primary" onClick={async () => { if (!edit.name) return; try { await savePatient(edit); toast("환자 정보를 저장했습니다"); setEdit(null); setErr(""); } catch (e) { setErr((e as Error).message); } }}>저장</button></div>{err && <p className="err">{err}</p>}
+            <button className="primary" onClick={async () => { if (!edit.name) return; try { const id = await savePatient(edit);
+              // 치료정보를 새 입력 화면에서 고쳤으면 그 내용(항목)도 함께 저장한다
+              if (planItems) { try { await api("/api/plan-drafts", "PUT", { patientId: id, items: planItems, orig: planOrig }); pn.setDraft(id, planItems, edit.plan); } catch (e) { toast(`환자 정보는 저장했지만 치료정보 항목 저장에 실패했습니다: ${(e as Error).message}`, "err"); } }
+              toast("환자 정보를 저장했습니다"); setEdit(null); setErr(""); } catch (e) { setErr((e as Error).message); } }}>저장</button></div>{err && <p className="err">{err}</p>}
         </div></div>)}
     </>
   );

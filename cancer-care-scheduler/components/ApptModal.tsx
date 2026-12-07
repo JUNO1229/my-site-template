@@ -90,7 +90,7 @@ export default function ApptModal({ draft, onClose }: { draft: Draft; onClose: (
                 <button type="button" className="btn-ghost" onClick={() => setTmpOpen(false)}>취소</button></div></div>
           ) : <button type="button" className="linkbtn" onClick={() => setTmpOpen(true)}>+ 명단에 없는 환자 (이름만 먼저 임시 등록)</button>)}
           {patient && (patient.plan || patient.notes) && (() => { const v = pn.of(patient); const chips = !!patient.plan && pn.ready && v.items.length > 0;
-            return <div className="hint planhint" title={patient.plan ? `원문: ${patient.plan}` : undefined}>{chips ? <PlanChips items={v.items} notes={v.notes} cats={pn.cats} /> : patient.plan}{patient.notes && <span className="plannote">{chips || !patient.plan ? "" : " / "}{patient.notes}</span>}</div>; })()}
+            return <div className="hint planhint">{chips ? <PlanChips items={v.items} notes={v.notes} cats={pn.cats} /> : patient.plan}{patient.notes && <span className="plannote">{chips || !patient.plan ? "" : " / "}{patient.notes}</span>}</div>; })()}
           <div className="row">
             <label>치료일자<DateField value={f.date} onChange={(v) => set("date", v)} /></label>
             <label>시작시간<input type="time" value={f.time} onChange={(e) => set("time", e.target.value)} /></label>

@@ -61,5 +61,6 @@ export function usePlanNotation() {
     let v = cache.get(plan); if (!v) { const r = parsePlan(plan); v = { items: r.items, notes: r.notes, draft: false }; cache.set(plan, v); }
     return v;
   }, [drafts, cache]);
-  return { ready: ver > 0, cats, of };
+  const setDraft = useCallback((id: string, items: It[], src: string) => setDrafts((d) => ({ ...d, [id]: { items, src } })), []);
+  return { ready: ver > 0, cats, of, setDraft };
 }

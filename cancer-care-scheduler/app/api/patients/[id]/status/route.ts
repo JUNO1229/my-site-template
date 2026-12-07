@@ -19,6 +19,9 @@ async function startNewRecord(p: any, ward: string, bed: string, start: string, 
     nid = crypto.randomUUID();
     await q("INSERT INTO patients(id,chart_no,name,ward,bed,admit_date,discharge_date,plan,notes,contract_amount,source,status) VALUES($1,$2,$3,$4,$5,$6,'',$7,$8,NULL,'registry','active')", [nid, p.chart_no, p.name, ward, bed, start, p.plan, notes]);
   }
+  // 치료정보 입력 내용(새 표기)도 새 기록으로 이어 준다
+  await q(`INSERT INTO plan_drafts(patient_id,items,updated_by,updated_name,plan_src,plan_orig) SELECT $2,items,updated_by,updated_name,plan_src,plan_orig FROM plan_drafts WHERE patient_id=$1
+    ON CONFLICT (patient_id) DO UPDATE SET items=EXCLUDED.items,updated_by=EXCLUDED.updated_by,updated_name=EXCLUDED.updated_name,plan_src=EXCLUDED.plan_src,plan_orig=EXCLUDED.plan_orig,updated_at=now()`, [p.id, nid]).catch(() => {});
   const mv = await q("WITH u AS (UPDATE appts SET patient_id=$2 WHERE patient_id=$1 AND appt_date>=$3 RETURNING 1) SELECT count(*)::int AS n FROM u", [p.id, nid, start]);
   await audit(who, ward === "외" ? "patient_to_outpatient" : "patient_readmit", `${p.name} ${hist} · ${wl} 시작 ${start} · 스케줄 ${mv[0].n}건 이동 (${p.id} → ${nid})`);
   return { ok: true, id: nid, moved: mv[0].n as number };
