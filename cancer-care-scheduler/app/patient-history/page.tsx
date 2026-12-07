@@ -9,6 +9,7 @@ import { useToast } from "@/lib/toast";
 import { api } from "@/lib/api";
 import { cmpBed } from "@/lib/sickroom";
 import { csvEscape, dow, fmtMan } from "@/lib/util";
+import { PlanChips, planText, usePlanNotation } from "@/lib/planView";
 
 interface SnapItem { date: string; takenAt: string; source: "cron" | "manual"; total: number; inCount: number; outCount: number; endedCount: number; amountSum: number | null; added: number | null; endedNew: number | null; changed: number | null }
 interface SP { id: string; name: string; ward: string; bed: string; chartNo: string; admitDate: string; dischargeDate: string; plan: string; notes: string; contractAmount?: number | null; status: string }
@@ -24,6 +25,11 @@ export default function PatientHistory() {
   const [loading, setLoading] = useState(false); const [err, setErr] = useState("");
   const [view, setView] = useState<View>("in"); const [q, setQ] = useState(""); const [busy, setBusy] = useState(false);
   const canAmount = me?.role === "admin" || me?.role === "manager";
+  // 치료정보는 그날 저장된 글자를 새 표기(칩)로 바꿔 보여 준다. 해석된 항목이 없으면 글자 그대로
+  const pn = usePlanNotation();
+  const planView = (p: SP) => (p.plan && pn.ready ? pn.of(p) : null);
+  const planCell = (p: SP) => { const v = planView(p); return v?.items.length ? <PlanChips items={v.items} notes={v.notes} cats={pn.cats} /> : p.plan; };
+  const planStr = (p: SP) => { const v = planView(p); return v?.items.length ? planText(v.items, v.notes) : p.plan; };
 
   const load = useCallback(async (keep?: string) => {
     try { const r = await api<{ snapshots: SnapItem[] }>("/api/snapshots"); setList(r.snapshots); setSel((s) => keep || s || r.snapshots[0]?.date || ""); }
@@ -50,7 +56,7 @@ export default function PatientHistory() {
   const exportCsv = () => {
     if (!detail) return;
     const head = ["병동", "병실", "환자명", "차트번호", "입원일", "퇴원(예정)일", ...(canAmount ? ["계약금액(만원)"] : []), "치료정보", "참고사항", "구분"];
-    const body = [...pts].sort((a, b) => cmpBed(a.bed || "외래", b.bed || "외래")).map((p) => [p.ward, p.bed, p.name, p.chartNo, p.admitDate, p.dischargeDate, ...(canAmount ? [p.contractAmount == null ? "" : String(p.contractAmount)] : []), p.plan, p.notes, isEnded(p) ? "퇴원·종료" : isOut(p) ? "외래" : "재원"]);
+    const body = [...pts].sort((a, b) => cmpBed(a.bed || "외래", b.bed || "외래")).map((p) => [p.ward, p.bed, p.name, p.chartNo, p.admitDate, p.dischargeDate, ...(canAmount ? [p.contractAmount == null ? "" : String(p.contractAmount)] : []), planStr(p), p.notes, isEnded(p) ? "퇴원·종료" : isOut(p) ? "외래" : "재원"]);
     const csv = "﻿" + [head, ...body].map((r) => r.map(csvEscape).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); const a = document.createElement("a");
     a.href = url; a.download = `환자명부_${detail.date}.csv`; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -102,7 +108,7 @@ export default function PatientHistory() {
                   <tbody>{rows.map((p) => (
                     <tr key={p.id} className={isEnded(p) ? "ended" : ""}><td>{p.ward}</td><td>{p.ward === "외" && !p.bed ? "외래" : p.bed}</td><td>{p.name}</td><td>{p.chartNo}</td><td>{p.admitDate}</td><td>{p.dischargeDate}</td>
                       {canAmount && <td style={{ textAlign: "right" }}>{p.contractAmount != null ? `${p.contractAmount.toLocaleString("ko-KR")}만원` : ""}</td>}
-                      <td className="plan">{p.plan}</td><td className="notes">{p.notes}</td></tr>))}</tbody></table>)}
+                      <td className="plan">{planCell(p)}</td><td className="notes">{p.notes}</td></tr>))}</tbody></table>)}
               {!loading && rows.length === 0 && <p className="empty">해당하는 환자가 없습니다</p>}
             </div>
           </div>
