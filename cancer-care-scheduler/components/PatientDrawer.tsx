@@ -1,4 +1,5 @@
 "use client";
+import { PlanChips, usePlanNotation } from "@/lib/planView";
 import { useEffect, useMemo, useState } from "react";
 import { Avatar } from "./Ui";
 import { Icon } from "./Icons";
@@ -17,6 +18,7 @@ const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일(
 export default function PatientDrawer({ p, canSeeAmount, canEdit, onClose, onEdit, onEnd }: {
   p: Patient; canSeeAmount: boolean; canEdit: boolean; onClose: () => void; onEdit: (p: Patient) => void; onEnd: (p: Patient) => void;
 }) {
+  const pn = usePlanNotation();
   const { db, me, refresh } = useStore(); const { openAppt } = useUi(); const { toast } = useToast();
   const [target, setTarget] = useState(""); const [merging, setMerging] = useState(false);
   const isTemp = p.source === "temp";
@@ -68,7 +70,7 @@ export default function PatientDrawer({ p, canSeeAmount, canEdit, onClose, onEdi
             <div className="ig"><small>{ended ? "퇴원 / 종료일" : "퇴원 예정일"}</small><b>{p.dischargeDate || "-"}</b></div>
             {canSeeAmount && <div className="ig wide"><small>치료계약금액 (본인부담)</small><b>{p.contractAmount != null ? `${p.contractAmount.toLocaleString("ko-KR")}만원` : "-"}</b></div>}
           </div>
-          <div className="dsec"><h4>치료정보</h4><p className="dtext">{p.plan || "등록된 치료정보가 없습니다"}</p></div>
+          <div className="dsec"><h4>치료정보</h4>{(() => { const v = pn.of(p); return p.plan && pn.ready && v.items.length ? <><PlanChips items={v.items} notes={v.notes} cats={pn.cats} /><p className="dtext hint" style={{ marginTop: 6 }}>원문: {p.plan}</p></> : <p className="dtext">{p.plan || "등록된 치료정보가 없습니다"}</p>; })()}</div>
           <div className="dsec"><h4>참고사항</h4><p className="dtext">{p.notes || "등록된 참고사항이 없습니다"}</p></div>
           <div className="dsec"><h4>치료 현황 <small>최근 6개월 ~ 향후 3개월{recs.length > 1 ? ` · 이전 기록 포함(${recs.filter((r) => r.id !== p.id).map(recLabel).join(", ")})` : ""}</small></h4>
             <div className="kpis"><div className="kpi s-예약"><b>{cnt("예약")}</b>예약</div><div className="kpi s-완료"><b>{cnt("완료")}</b>완료</div><div className="kpi s-연기"><b>{cnt("연기")}</b>연기</div><div className="kpi s-취소"><b>{cnt("취소")}</b>취소</div></div></div>

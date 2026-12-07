@@ -904,3 +904,7 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 .chgtag.a-cancel,.chgtag.a-delete{background:#fee2e2;color:#b91c1c}.chgtag.a-postpone{background:#fef3c7;color:#92400e}.chgtag.a-create{background:#dcfce7;color:#166534}
 .bellmenu .newcnt{font-style:normal;margin-left:6px;font-size:11px;font-weight:700;padding:2px 6px;border-radius:999px;background:#0ea5e9;color:#fff}
 .bellmenu .chgmini{margin-top:3px;font-size:11.5px;line-height:1.35}.bellmenu .chgmini.new{color:#0284c7;font-weight:600}
+/* 환자명부 치료정보 새 표기 */
+.pdchip.k-note{background:var(--line,#e5e7eb);color:var(--muted,#6b7280);font-weight:500;white-space:normal}
+.tbl.compact td.plan .pdchips{gap:3px}.tbl.compact td.plan .pdchip{font-size:12px;padding:2px 8px}
+.planprev{display:flex;flex-direction:column;gap:4px;margin:-4px 0 8px}.planprev small{color:var(--muted,#6b7280);font-size:12px}

@@ -4,7 +4,8 @@ import { useStore } from "@/lib/store";
 import { useToast } from "@/lib/toast";
 import { api } from "@/lib/api";
 import { canEditPatients } from "@/lib/perm";
-import { applyCatalog, parsePlan, shortOf, type CatEntry, type PlanItem } from "@/lib/planParse";
+import { applyCatalog, parsePlan, type CatEntry } from "@/lib/planParse";
+import { chipsOf as chipsOf0, type It } from "@/lib/planView";
 import { useFitRows } from "@/lib/ui";
 import { Icon } from "@/components/Icons";
 import type { Patient } from "@/lib/types";
@@ -12,34 +13,13 @@ import type { Patient } from "@/lib/types";
 /** 개발용 환자명부 — 현재 치료정보(원문)와 새 표기(구조화 요약)를 나란히 보고, 치료정보 입력 화면(시안)을 직접 써 보는 페이지.
  *  여기서 고친 내용은 서버에 검토용으로 저장되어 관리자·스케줄관리자가 함께 볼 수 있고, 실제 환자명부의 치료정보는 바뀌지 않는다. */
 interface Cat extends CatEntry { category: string; unit: string; variants: string[]; maxStage: number; followable: boolean; followTargets: string[]; defaultPerWeek: number | null; defaultPerMonth: number | null }
-type It = PlanItem & { memo?: string };
+const chipsOf = (it: It, _m: boolean) => chipsOf0(it); // eslint-disable-line @typescript-eslint/no-unused-vars
 const FOLLOW = ["도수", "림프", "파동", "역박동"];
 const OPTS: [string, string][] = [["", "J"], ["K", "K"], ["C", "C"], ["S", "S"], ["기타", "기타"]];
 const KEY = "ccs-plan-drafts"; // 예전(브라우저 임시 저장) 내용을 서버로 한 번 옮길 때만 쓴다
 interface Draft { items: It[]; by: string; at: string }
 const when = (s: string) => new Date(s).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
-/** 새 표기 한 항목(칩): [치료(약식+종류·단계)] · [횟수 또는 수량 (후속) 옵션] — 치료와 횟수 사이는 가운뎃점으로 구분 */
-function parts(it: It, showMonth: boolean): [string, string] {
-  let head = shortOf(it.code);
-  if (it.code === "abn" || it.code === "isk") head += (it.variant ?? "") + (it.stage ?? "");
-  if (it.code === "mes" && it.variant === "F") head = "메시마F";
-  let tail = "";
-  if (it.qty) tail = `${it.qty}${it.unit ?? ""}`;
-  else {
-    tail = it.everyOtherWeek ? `격주${it.everyOtherWeek > 1 ? it.everyOtherWeek : ""}` : it.perWeek ? `주${it.perWeek}` : it.perMonth ? `월${it.perMonth}` : it.total ? `총${it.total}회` : "";
-    if ((it.perWeek || it.everyOtherWeek) && it.perMonth) tail += `/월${it.perMonth}`; // 월 횟수는 입력된 경우에만(자동 계산 없음)
-  }
-  if (it.option) tail += (tail ? "·" : "") + it.option;
-  return [head, tail];
-}
-/** 한 항목 → 칩 목록. 후속치료(도수·림프·파동·역박동)는 본 치료 뒤에 각각의 칩으로 풀어 적는다 */
-function chipsOf(it: It, showMonth: boolean): { h: string; t: string; fol?: boolean; q?: boolean }[] {
-  const [h, t] = parts(it, showMonth);
-  const fl = (it.follow ?? []).filter((f) => f.n == null || f.n > 0);
-  // 확인 필요 표시는 해당 칩에만: 본 치료 칩은 후속치료 외의 질문이 있을 때, 후속 칩은 횟수가 없거나 기준을 알 수 없을 때
-  return [{ h, t, q: it.q.some((x) => !x.startsWith("후속치료")) }, ...fl.map((f) => { const b = f.basis ?? it.followBasis; const known = b === "week" || b === "month" || b === "biweek"; return { q: it.q.some((x) => x.startsWith("후속치료")) && (f.n == null || !known), h: f.item, t: [f.n == null ? "" : b === "biweek" ? `격주${f.n > 1 ? f.n : ""}${f.perMonth ? `/월${f.perMonth}` : ""}` : `${b === "month" ? "월" : b === "week" ? "주" : ""}${f.n}${known ? "" : "회"}${b === "week" && f.perMonth ? `/월${f.perMonth}` : ""}`, f.opt ?? ""].filter(Boolean).join("·"), fol: true }; })];
-}
 const num = (v: string) => { const n = Number(v.replace(/\D/g, "")); return v.trim() === "" || !Number.isFinite(n) ? undefined : n; };
 
 function Editor({ p, cats, init, parsedQ, showMonth, saved, onSave, onReset, onClose }: { p: Patient; cats: Cat[]; init: It[]; parsedQ: string[]; showMonth: boolean; saved?: Draft; onSave: (items: It[]) => Promise<void>; onReset: () => Promise<void>; onClose: () => void }) {
