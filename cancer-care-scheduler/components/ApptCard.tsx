@@ -50,14 +50,13 @@ export default function ApptCard({ changes, a, patient, item, room, conflict, to
     <div className={`acard compact ${current ? "current" : ""} ${past ? "past" : ""} s-${a.status} ${conflict ? "conflict" : ""} ${chg ? "chg" : ""}`} style={{ animationDelay: `${delay}ms` }}
       role="button" tabIndex={0} onClick={() => onOpen(a)} onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onOpen(a); } }}
       onMouseEnter={tipOn} onMouseLeave={tipOff} onMouseDown={tipOff}
-      aria-label={`${a.time} ${patient?.name ?? ""} ${item?.name ?? ""} ${a.status}`}>
+      aria-label={`${a.time} ${patient?.name ?? ""} ${item?.name ?? ""} ${a.status}${chg ? ` · 당일 ${chgLabel}` : ""}`}>
       <span className="ac-t">{hm(s)}</span>
       <div className="ac-body">
         <span className="ac-n"><b>{patient?.name ?? "?"}</b>{a.option && <em className="ac-opt">{a.option}</em>}{!hideItem && item?.name && <em className="ac-it">{item.name}</em>}
           {patient?.ward && (patient.ward === "외" ? <small className="out"><span className="full">외래</span><span className="short">외</span></small> : <small>{patient.ward}병동</small>)}</span>
       </div>
       {conflict && <span className="warn-ic"><Icon name="alert" size={14} /></span>}
-      {chg && <em className="chgbadge" aria-label={`당일 ${chgLabel}`}>{chgLabel}</em>}
       <span className="ac-s">{current && <em className="ac-live">진행 중</em>}<em className={`pill st-${a.status}`} aria-label={a.status}>{a.status === "완료" && <Icon name="check" size={11} />}<span className="full">{a.status}</span>{a.status !== "완료" && <span className="short">{a.status.slice(0, 1)}</span>}</em></span>
       <span onMouseEnter={tipOff}><PopMenu items={menu} label="일정 메뉴" tone={current ? "on-grad" : ""} /></span>
       {tipEl && <HoverTip anchor={tipEl}>
@@ -76,10 +75,10 @@ export default function ApptCard({ changes, a, patient, item, room, conflict, to
   return (
     <div className={`acard ${current ? "current" : ""} ${past ? "past" : ""} s-${a.status} ${conflict ? "conflict" : ""} ${chg ? "chg" : ""}`} title={chg ? `당일 변경 — ${chg.slice(0, 3).map(changeLine).join(" / ")}` : undefined} style={{ animationDelay: `${delay}ms` }}
       role="button" tabIndex={0} onClick={() => onOpen(a)} onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onOpen(a); } }}
-      aria-label={`${a.time} ${patient?.name ?? ""} ${item?.name ?? ""} ${a.status}`}>
+      aria-label={`${a.time} ${patient?.name ?? ""} ${item?.name ?? ""} ${a.status}${chg ? ` · 당일 ${chgLabel}` : ""}`}>
       <div className="ac-main">
         <div className="ac-title">{patient?.name ?? "?"}{patient?.ward && <small>{patient.ward === "외" ? "외래" : `${patient.ward}병동`}</small>}
-          {conflict && <span className="warn-ic" title={conflict}><Icon name="alert" size={15} /></span>}{chg && <em className="chgbadge">{chgLabel}</em>}</div>
+          {conflict && <span className="warn-ic" title={conflict}><Icon name="alert" size={15} /></span>}</div>
         <div className="ac-cap">{item?.name}{a.option && ` · ${a.option}`}{showRoom && room && ` · ${room.name}`}</div>
         <div className="ac-time"><Icon name="clock" size={13} />{hm(s)} – {hm(e)}{current && <b className="live">진행 중</b>}</div>
       </div>

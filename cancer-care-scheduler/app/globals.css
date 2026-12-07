@@ -890,10 +890,11 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 .roomweek .tg-foot.seld{box-shadow:inset 0 -2px 0 var(--p1),inset 2px 0 0 var(--p1),inset -2px 0 0 var(--p1)}
 
 /* 당일 변경 표시 — 카드 테두리·표시, 요약 칩, 변경 내역 창, 알림 */
-.acard.chg{box-shadow:0 0 0 2px #0ea5e9,var(--sh-card)}.acard.chg.conflict{box-shadow:0 0 0 2px var(--aline),0 0 0 4px #0ea5e9,var(--sh-card)}
+/* 당일 변경: 글자 표시 없이 녹색 테두리만 (환자 이름을 가리지 않도록) */
+.acard.chg{box-shadow:0 0 0 2px #16a34a,var(--sh-card)}.acard.chg.conflict{box-shadow:0 0 0 2px var(--aline),0 0 0 4px #16a34a,var(--sh-card)}
 .chgbadge{flex:none;font-style:normal;font-size:10px;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;background:#0ea5e9;color:#fff;white-space:nowrap}
-.ht-chg{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(127,127,127,.35);display:grid;gap:3px;font-size:12px}.ht-chg b{color:#0284c7;font-size:11.5px}
-.mon .kc.kc-btn{border:0;cursor:pointer;font-family:inherit}.mon .kc.kc-btn:hover{filter:brightness(.97)}.mon .kc.chg{box-shadow:inset 0 0 0 1.5px #0ea5e9,var(--sh-card)}.mon .kc.chg b{color:#0284c7}
+.ht-chg{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(127,127,127,.35);display:grid;gap:3px;font-size:12px}.ht-chg b{color:#15803d;font-size:11.5px}
+.mon .kc.kc-btn{border:0;cursor:pointer;font-family:inherit}.mon .kc.kc-btn:hover{filter:brightness(.97)}.mon .kc.chg{box-shadow:inset 0 0 0 1.5px #16a34a,var(--sh-card)}.mon .kc.chg b{color:#15803d}
 .chgmodal{width:min(640px,100%)}.chgmodal h3 small{font-size:12.5px;font-weight:500;color:var(--text2);margin-left:6px}
 .chghint{padding:0 20px;margin:0 0 8px}.chgrooms{padding:0 20px 8px}
 .chglist{padding:0 12px 16px;overflow:auto;display:grid;gap:2px}
