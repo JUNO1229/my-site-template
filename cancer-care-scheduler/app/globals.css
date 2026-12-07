@@ -908,3 +908,4 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 .pdchip.k-note{background:var(--line,#e5e7eb);color:var(--muted,#6b7280);font-weight:500;white-space:normal}
 .tbl.compact td.plan .pdchips{gap:3px}.tbl.compact td.plan .pdchip{font-size:12px;padding:2px 8px}
 .planprev{display:flex;flex-direction:column;gap:4px;margin:-4px 0 8px}.planprev small{color:var(--muted,#6b7280);font-size:12px}
+.planhint .pdchips{gap:3px}.planhint .plannote{display:block;margin-top:4px}.planhint .pdchips+.plannote:empty{display:none}

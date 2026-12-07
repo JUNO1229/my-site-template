@@ -9,6 +9,7 @@ import { useCancelFollowing, useUi } from "@/lib/ui";
 import { Icon } from "./Icons";
 import { api } from "@/lib/api";
 import DateField from "./DateField";
+import { PlanChips, usePlanNotation } from "@/lib/planView";
 
 export type Draft = Partial<Appt> & { date: string };
 export default function ApptModal({ draft, onClose }: { draft: Draft; onClose: () => void }) {
@@ -16,7 +17,7 @@ export default function ApptModal({ draft, onClose }: { draft: Draft; onClose: (
   // 반복 예약: 시작일부터 weeks주 동안 고른 요일마다 같은 시간으로 등록
   const [rep, setRep] = useState(false); const [repDays, setRepDays] = useState<number[] | null>(null); /* null = 아직 고르지 않음(치료일자의 요일이 기본) */ const [repWeeks, setRepWeeks] = useState(4); const [notice, setNotice] = useState("");
   const [tmpOpen, setTmpOpen] = useState(false); const [tmpName, setTmpName] = useState(""); const [tmpBusy, setTmpBusy] = useState(false);
-  const { toast } = useToast();
+  const { toast } = useToast(); const pn = usePlanNotation();
   const [closing, setClosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(""); const [canForce, setCanForce] = useState(false);
@@ -88,7 +89,8 @@ export default function ApptModal({ draft, onClose }: { draft: Draft; onClose: (
                 <button type="button" className="btn-soft" disabled={tmpBusy || tmpName.trim().length < 2} onClick={addTemp}>{tmpBusy ? "등록 중…" : "임시 등록"}</button>
                 <button type="button" className="btn-ghost" onClick={() => setTmpOpen(false)}>취소</button></div></div>
           ) : <button type="button" className="linkbtn" onClick={() => setTmpOpen(true)}>+ 명단에 없는 환자 (이름만 먼저 임시 등록)</button>)}
-          {patient && (patient.plan || patient.notes) && <p className="hint planhint">{patient.plan}{patient.notes && ` / ${patient.notes}`}</p>}
+          {patient && (patient.plan || patient.notes) && (() => { const v = pn.of(patient); const chips = !!patient.plan && pn.ready && v.items.length > 0;
+            return <div className="hint planhint" title={patient.plan ? `원문: ${patient.plan}` : undefined}>{chips ? <PlanChips items={v.items} notes={v.notes} cats={pn.cats} /> : patient.plan}{patient.notes && <span className="plannote">{chips || !patient.plan ? "" : " / "}{patient.notes}</span>}</div>; })()}
           <div className="row">
             <label>치료일자<DateField value={f.date} onChange={(v) => set("date", v)} /></label>
             <label>시작시간<input type="time" value={f.time} onChange={(e) => set("time", e.target.value)} /></label>
