@@ -912,3 +912,12 @@ button.btn-end,button.btn-restore{display:inline-flex;align-items:center;justify
 .planhint .pdchips{gap:3px}.planhint .plannote{display:block;margin-top:4px}.planhint .pdchips+.plannote:empty{display:none}
 .planfield{display:flex;flex-direction:column;gap:6px}.planbox{display:flex;align-items:center;gap:10px;background:var(--field);border-radius:var(--r-m);padding:10px 12px;min-height:46px}.planbox>.pdchips,.planbox>.hint{flex:1;min-width:0}.planbox>button{flex:none}
 .overlay:has(.pdmodal){z-index:61}
+/* 치료정보 입력 화면 — 모바일: 창 전체를 스크롤하고(항목 영역이 좁아지지 않게), 항목 추가는 가로로 넘겨 보며, 아래 버튼은 항상 보이게 고정 */
+@media (max-width:640px){
+  .pdmodal{overflow-y:auto;padding:14px 14px 0!important;max-height:92vh}
+  .pdmodal .pdrows{overflow:visible;min-height:0;flex:none}
+  .pdcompare{grid-template-columns:1fr}
+  .pdadd{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;flex:none;-webkit-overflow-scrolling:touch}.pdadd .chip,.pdadd small{flex:none;white-space:nowrap}
+  .pdmodal .actions{position:sticky;bottom:0;background:var(--surface);flex-wrap:wrap;gap:8px;padding:10px 0 12px;margin:0;z-index:1;box-shadow:0 -8px 12px -8px rgba(0,0,0,.12)}
+  .pdmodal .actions .hint{flex:1 0 100%;font-size:11.5px}.pdmodal .actions button{white-space:nowrap;flex:none}
+}
