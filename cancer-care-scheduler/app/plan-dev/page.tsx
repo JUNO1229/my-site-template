@@ -36,7 +36,7 @@ export default function PlanDev() {
         if (Object.keys(local).length) { for (const [id, items] of todo) await api("/api/plan-drafts", "PUT", { patientId: id, items }).catch(() => {}); try { localStorage.removeItem(KEY); } catch { /* ignore */ } if (todo.length) { await loadDrafts(); toast(`이 브라우저에 있던 수정 ${todo.length}건을 서버로 옮겼습니다`); } }
       } catch (e) { toast((e as Error).message, "err"); }
     })();
-    const t = setInterval(() => { if (!document.querySelector(".pdmodal")) loadDrafts().catch(() => {}); }, 60000); return () => clearInterval(t);
+    const t = setInterval(() => { if (!document.hidden && !document.querySelector(".pdmodal")) loadDrafts().catch(() => {}); }, 120000); return () => clearInterval(t);
   }, [me?.role]); // eslint-disable-line
   const rows = useMemo(() => db.patients.filter((p) => p.source === "registry" && p.status !== "discharged")
     .sort((a, b) => Number(a.ward === "외") - Number(b.ward === "외") || a.bed.localeCompare(b.bed, "ko", { numeric: true }) || a.name.localeCompare(b.name, "ko"))
