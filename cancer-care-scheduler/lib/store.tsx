@@ -8,7 +8,7 @@ import { api } from "./api";
 type PatientInput = Omit<Patient, "id"> & { id?: string };
 type ApptInput = Omit<Appt, "id"> & { id?: string };
 interface Ctx {
-  db: DB; me: Me | null; ready: boolean; rev: number; apptRev: string; chgRev: string; refresh: (force?: boolean) => Promise<void>;
+  db: DB; me: Me | null; ready: boolean; rev: number; apptRev: string; chgRev: string; apptV: string; chgV: string; refresh: (force?: boolean) => Promise<void>;
   saveAppt: (a: ApptInput) => Promise<void>; deleteAppt: (id: string) => Promise<void>;
   savePatient: (p: PatientInput) => Promise<string>; deletePatient: (id: string) => Promise<void>;
   setPatientStatus: (id: string, status: "discharged" | "outpatient" | "restart", date: string, extra?: { start?: string; ward?: string; bed?: string }) => Promise<void>;
@@ -32,34 +32,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
      - 번호 확인이 2분 넘게 실패하면 예전처럼 전체를 주기적으로 다시 받는다(화면이 멈춰 보이지 않게). */
   type Revs = { appts: string; patients: string; base: string; changes: string };
   const [revs, setRevs] = useState<Revs | null>(null); const revRef = useRef<Revs | null>(null); const failSince = useRef(0); const [tick, setTick] = useState(0);
-  const loadBoot = useCallback(async () => {
-    const r = await api<{ me: Me } & DB>("/api/bootstrap");
+  const lastAct = useRef(Date.now()); const lastPoll = useRef(0);
+  const loadBoot = useCallback(async (v = "") => {
+    const r = await api<{ me: Me } & DB>(`/api/bootstrap${v ? `?v=${encodeURIComponent(v)}` : ""}`);
     setMe(r.me); setDb({ rooms: r.rooms, items: r.items, patients: r.patients, sickrooms: r.sickrooms ?? [] }); setRev((x) => x + 1);
   }, []);
   const refresh = useCallback(async (force = false) => {
-    let r: Revs;
+    let r: Revs; lastPoll.current = Date.now();
     try { r = (await api<{ revs: Revs }>("/api/rev")).revs; failSince.current = 0; }
     catch {
       if (!failSince.current) failSince.current = Date.now();
-      if (force || !revRef.current || Date.now() - failSince.current > 120000) { await loadBoot(); setTick((x) => x + 1); }
+      if (force || !revRef.current || Date.now() - failSince.current > 120000) { revRef.current = null; setRevs(null); await loadBoot(); setTick((x) => x + 1); }
       return;
     }
     const prev = revRef.current; revRef.current = r;
-    if (force || !prev || prev.patients !== r.patients || prev.base !== r.base) await loadBoot();
+    if (force || !prev || prev.patients !== r.patients || prev.base !== r.base) await loadBoot(`${r.patients}_${r.base}`);
     if (!prev || prev.appts !== r.appts || prev.patients !== r.patients || prev.base !== r.base || prev.changes !== r.changes) setRevs(r);
   }, [loadBoot]);
 
   useEffect(() => {
     if (isLogin) return;
     refresh(true).then(() => setReady(true)).catch(() => {});
-    const go = () => { if (!document.hidden) refresh().catch(() => {}); };
-    const t = setInterval(go, 15000); document.addEventListener("visibilitychange", go);
-    return () => { clearInterval(t); document.removeEventListener("visibilitychange", go); };
+    // 5분 넘게 조작이 없는 화면은 확인 간격을 15초 → 60초로 늦추고, 다시 조작하면 바로 확인한다
+    const idle = () => Date.now() - lastAct.current > 300000;
+    const go = () => { if (document.hidden) return; if (idle() && Date.now() - lastPoll.current < 58000) return; refresh().catch(() => {}); };
+    const act = () => { const was = idle(); lastAct.current = Date.now(); if (was && Date.now() - lastPoll.current > 14000) go(); };
+    const evs = ["pointerdown", "keydown", "wheel", "touchstart", "mousemove"] as const;
+    const t = setInterval(go, 15000); document.addEventListener("visibilitychange", go); evs.forEach((e) => window.addEventListener(e, act, { passive: true }));
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", go); evs.forEach((e) => window.removeEventListener(e, act)); };
   }, [isLogin, refresh]);
   useEffect(() => { if (me?.mustChange && path !== "/account") router.replace("/account"); }, [me, path, router]);
 
   const value = useMemo<Ctx>(() => ({
-    db, me, ready, rev, refresh, apptRev: `${revs?.appts ?? 0}-${revs?.patients ?? 0}-${tick}`, chgRev: `${revs?.changes ?? 0}-${tick}`,
+    db, me, ready, rev, refresh, apptRev: `${revs?.appts ?? 0}-${revs?.patients ?? 0}-${tick}`, chgRev: `${revs?.changes ?? 0}-${tick}`, apptV: revs?.appts ?? "", chgV: revs?.changes ?? "",
     saveAppt: async (a) => { await (a.id ? api(`/api/appts/${a.id}`, "PUT", a) : api("/api/appts", "POST", a)); await refresh(); },
     deleteAppt: async (id) => { await api(`/api/appts/${id}`, "DELETE"); await refresh(); },
     savePatient: async (p) => { const r = p.id ? (await api(`/api/patients/${p.id}`, "PUT", p), { id: p.id }) : await api<{ id: string }>("/api/patients", "POST", p); await refresh(); return r.id; },
@@ -71,31 +76,42 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 
+/* 같은 주소·같은 변경 번호의 조회는 한 화면 안에서 한 번만 보낸다(상단 틀과 본문이 같은 날짜를 따로 받던 중복 제거) */
+const shared = new Map<string, Promise<unknown>>();
+function once<T>(url: string, v: string): Promise<T> {
+  if (!v) return api<T>(url);
+  const full = `${url}&v=${encodeURIComponent(v)}`; const h = shared.get(full);
+  if (h) return h as Promise<T>;
+  const p = api<T>(full); shared.set(full, p); p.catch(() => shared.delete(full));
+  for (const k of shared.keys()) { if (shared.size <= 40) break; shared.delete(k); }
+  return p;
+}
+
 /** 기간 내 스케줄 조회 — 일정이 바뀌었을 때(변경 확인 번호가 바뀌면)만 다시 받는다 */
 export function useAppts(from: string, to: string, patientId?: string) {
-  const { apptRev, ready } = useStore();
+  const { apptRev, apptV, ready } = useStore();
   const [appts, setAppts] = useState<Appt[]>([]);
   useEffect(() => {
     if (!ready) return;
     let alive = true;
-    const load = () => api<{ appts: Appt[] }>(`/api/appts?from=${from}&to=${to}${patientId ? `&patientId=${patientId}` : ""}`)
+    const load = () => once<{ appts: Appt[] }>(`/api/appts?from=${from}&to=${to}${patientId ? `&patientId=${patientId}` : ""}`, apptV)
       .then((r) => alive && setAppts(r.appts)).catch(() => {});
     load();
     return () => { alive = false; };
-  }, [from, to, patientId, apptRev, ready]);
+  }, [from, to, patientId, apptRev, apptV, ready]);
   return appts;
 }
 
 /** 기간 내 당일 변경 내역 조회 — 변경 기록이 늘었을 때만 다시 받는다 */
 export function useChanges(from: string, to: string) {
-  const { chgRev, ready } = useStore();
+  const { chgRev, chgV, ready } = useStore();
   const [changes, setChanges] = useState<ApptChange[]>([]);
   useEffect(() => {
     if (!ready) return;
     let alive = true;
-    const load = () => api<{ changes: ApptChange[] }>(`/api/appts/changes?from=${from}&to=${to}`).then((r) => alive && setChanges(r.changes)).catch(() => {});
+    const load = () => once<{ changes: ApptChange[] }>(`/api/appts/changes?from=${from}&to=${to}`, chgV).then((r) => alive && setChanges(r.changes)).catch(() => {});
     load();
     return () => { alive = false; };
-  }, [from, to, chgRev, ready]);
+  }, [from, to, chgRev, chgV, ready]);
   return changes;
 }

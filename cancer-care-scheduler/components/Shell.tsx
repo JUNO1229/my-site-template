@@ -55,7 +55,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const tabs: [string, string, string][] = [["/patients", "환자명부", "users"], ["/", "치료실 통합모니터링", "activity"], ["/rooms", "치료실", "grid"], ["/calendar", "환자별 치료캘린더", "calendar"]];
   const on = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
   const { toast } = useToast();
-  const toggleRw = async () => { try { await api("/api/admin/viewas", "POST", { username: me!.username.split("(")[0], rw: !me!.viewAs!.rw }); await refresh(); } catch (e) { toast((e as Error).message, "err"); } };
+  const toggleRw = async () => { try { await api("/api/admin/viewas", "POST", { username: me!.username.split("(")[0], rw: !me!.viewAs!.rw }); await refresh(true); } catch (e) { toast((e as Error).message, "err"); } };
   const endView = async () => { try { await api("/api/admin/viewas", "POST", { username: "" }); location.href = "/devmon"; } catch (e) { toast((e as Error).message, "err"); } };
   const logout = async () => { await api("/api/auth/logout", "POST").catch(() => {}); location.href = "/login"; };
   const Item = ({ h, t, ic }: { h: string; t: string; ic: string }) => (

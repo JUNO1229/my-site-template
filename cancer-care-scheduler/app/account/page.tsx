@@ -13,7 +13,7 @@ export default function Account() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(""); setMsg("");
     if (nw !== nw2) return setErr("새 비밀번호가 서로 다릅니다");
-    try { await api("/api/auth/password", "POST", { current: cur, next: nw }); setMsg("비밀번호가 변경되었습니다"); setCur(""); setNw(""); setNw2(""); await refresh(); if (me.mustChange) location.href = "/"; }
+    try { await api("/api/auth/password", "POST", { current: cur, next: nw }); setMsg("비밀번호가 변경되었습니다"); setCur(""); setNw(""); setNw2(""); await refresh(true); if (me.mustChange) location.href = "/"; }
     catch (x) { setErr((x as Error).message); }
   };
   return (

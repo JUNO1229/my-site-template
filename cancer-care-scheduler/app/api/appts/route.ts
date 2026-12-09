@@ -3,6 +3,7 @@ import { q } from "@/lib/server/db";
 import { mAppt } from "@/lib/server/map";
 import { isDate, need } from "@/lib/server/validate";
 import { checkConflicts, validAppt } from "@/lib/server/appt";
+import { cached, verOf } from "@/lib/server/cache";
 import crypto from "node:crypto";
 import { logChange } from "@/lib/server/change";
 
@@ -11,9 +12,10 @@ export const GET = route(async (req) => {
   const u = new URL(req.url); const from = u.searchParams.get("from"), to = u.searchParams.get("to"), pid = u.searchParams.get("patientId");
   need(isDate(from) && isDate(to), "기간이 올바르지 않습니다");
   if ((Date.parse(to!) - Date.parse(from!)) / 86400000 > 400) throw new HttpError(400, "조회 기간이 너무 깁니다(최대 400일)");
-  const rows = pid
-    ? await q("SELECT * FROM appts WHERE appt_date BETWEEN $1 AND $2 AND patient_id = ANY($3::text[]) ORDER BY appt_date,appt_time", [from, to, pid.split(",").filter(Boolean).slice(0, 50)])
-    : await q("SELECT * FROM appts WHERE appt_date BETWEEN $1 AND $2 ORDER BY appt_date,appt_time", [from, to]);
+  const v = verOf(u); const ids = pid ? pid.split(",").filter(Boolean).slice(0, 50) : null;
+  const rows = await cached(v && `appts|${from}|${to}|${ids ? ids.join(",") : "*"}|${v}`, () => ids
+    ? q("SELECT * FROM appts WHERE appt_date BETWEEN $1 AND $2 AND patient_id = ANY($3::text[]) ORDER BY appt_date,appt_time", [from, to, ids])
+    : q("SELECT * FROM appts WHERE appt_date BETWEEN $1 AND $2 ORDER BY appt_date,appt_time", [from, to]));
   return { appts: rows.map(mAppt) };
 });
 
