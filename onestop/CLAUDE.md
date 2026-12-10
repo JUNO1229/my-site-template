@@ -33,6 +33,7 @@ Windows 원내 PC에서는 `시작.bat` 을 두 번 눌러 켭니다. `백업.ba
 | `node tests/demo.test.js` | **체험판 브라우저 검사 28건.** 먼저 `build-demo.js` 를 돌려야 함 |
 | `node tests/dept-limit.test.js` | **부서별 제한 검사 24건.** 건별·월별·둘 다·제한 없음. 엑셀 샘플 없이 혼자 돌아감 |
 | `node presentation/build.js` | **발표자료**(`원스탑서비스-발표자료.html`)를 만들고 `public/presentation.html` 로도 복사. 체험판·글꼴·로고를 HTML 한 장에 담음 |
+| `node presentation/pdf.js` | **발표자료 PDF**(`원스탑서비스-발표자료.pdf`, 21쪽). 슬라이드마다 → 를 끝까지 누르고 시연 단계도 실행한 모습으로 찍어 묶음. 먼저 `presentation/build.js` 를 돌려야 함 (playwright 필요) |
 | `node --check 파일.js` | 문법만 빠르게 확인 |
 
 **바깥에서 가져다 쓰는 것이 하나도 없습니다.** `npm install` 할 것이 없고, `package.json` 도 없습니다.
