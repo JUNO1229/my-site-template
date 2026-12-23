@@ -23,7 +23,8 @@ import analyze as A  # noqa: E402
 
 EXPORT = ROOT / "export"
 DOC = "넥스트에너지 판매상품 분석 보고서"
-VERSION = "2.0"
+VERSION = "3.0"
+ENTRY = "https://nextgate.kr/?CD=1707897200"
 COMPANY = "(주)모두패스"
 AUTHOR = "전준호"
 FONT_WEIGHTS = {400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold"}
@@ -49,7 +50,9 @@ def short(d):
 
 
 def pname(p):
-    return f"[{p['region']}] {p['name']}" if p["region"] else p["name"]
+    # Pretendard에 없는 한자(外)는 보고서 표기만 한글로 바꾼다 (원자료는 그대로)
+    n = p["name"].replace("外", "외")
+    return f"[{p['region']}] {n}" if p["region"] else n
 
 
 # ---------- 블록 ----------
@@ -140,6 +143,17 @@ def plain(s):
 
 
 # ---------- 본문 ----------
+def req_stats():
+    """가장 최근 수집 로그에서 요청 수를 센다."""
+    import json
+    log = sorted((ROOT / "raw" / "logs").glob("full_*.json"))[-1]
+    L = json.loads(log.read_text())
+    k = Counter(r["path"].split("?")[0] or "/" for r in L)
+    bad = sum(1 for r in L if r.get("status") != 200)
+    return dict(total=len(L), entry=k.get("/", 0) + k.get("eventCodeAjax", 0), lst=k.get("cartListAjax", 0),
+                det=k.get("cartProduct", 0), bad=bad)
+
+
 def build(c):
     prods, opts, priced, groups = c["prods"], c["opts"], c["priced"], c["groups"]
     by_pid, ch, wp, wtop, today, d = c["by_pid"], c["ch"], c["wp"], c["wtop"], c["today"], c["diff"]
@@ -161,6 +175,10 @@ def build(c):
                    f"가격 통계는 광고상품·가격 없음 {len(ad)}개를 뺀 {len(priced)}개 기준"),
     ])
     miss = [n for n, h in wtop if not h]
+    old_wtop = {n: [p for p in old_p if re.search(pat, p["name"] + " " + p["vendor_name"]) and any(x[0] == "워터파크" for x in p["cats"])]
+                for n, pat in A.WATERPARK_TOP10}
+    new_top = [n for n, h in wtop if h and not old_wtop[n]]
+    gone_top = [n for n, h in wtop if not h and old_wtop[n]]
     wp_med = gmed(("워터파크", "워터파크"))
     ls = ch.get("엘에스컴퍼니", [])
     jb = [p for p in c["focus"] if "전북" in p["sido"]]
@@ -170,7 +188,9 @@ def build(c):
         f"할인율 중간값은 {pct(med(old_priced))} → {pct(med(priced))}",
         f"**워터파크 할인율 중간값 {pct(wp_med)}**: {len(groups[('워터파크', '워터파크')])}개 중 "
         f"{sum(1 for p in groups[('워터파크', '워터파크')] if p['discount_pct'] >= 40)}개가 40% 이상으로 가격 경쟁이 가장 치열함",
-        f"**과거 매출 상위 워터파크 미판매: {', '.join(miss)}**. 테르메덴은 {short(old_day)}에는 없었으나 새로 판매 시작",
+        f"**과거 매출 상위 워터파크 미판매: {', '.join(miss)}**"
+        + (f". {', '.join(new_top)}은 {short(old_day)}에는 없었으나 새로 판매 시작" if new_top else "")
+        + (f". {', '.join(gone_top)}은 {short(old_day)}에 판매하다 빠짐" if gone_top else ""),
         f"**전북 {len(jb)}개 · 충남 {len(cn)}개**: 전북은 여전히 경쟁 상품이 없는 공백 지역",
         f"**발권 대행 의존**: 엘에스컴퍼니 {len(ls)}개({len(ls) / len(prods) * 100:.0f}%)로 최대. 공룡월드 체인이 직계약 1순위 후보",
     ])
@@ -197,22 +217,35 @@ def build(c):
     D.note(f"※ 같은 상품 판정은 지역 태그와 상품명 일치 기준. 상품 번호가 새로 바뀐 {len(d['new_id'])}개도 같은 상품으로 셈")
 
     D.sub("2-2.", f"새로 올라온 상품 ({len(d['added'])}개)")
+    ren_new = {id(a) for _, a in d["renamed"]}
+    ren_old = {id(r) for r, _ in d["renamed"]}
     D.table(["카테고리", "상품", "판매가", "할인율", "발송채널"],
-            [[p["cat2"], pname(p), won(p["sale_price"]), pct(p["discount_pct"]), p["issue_channel"] or p["issue_medium"] or "-"]
+            [[p["cat2"], pname(p) + (" " + tag("t2", "이름 변경") if id(p) in ren_new else ""), won(p["sale_price"]),
+              pct(p["discount_pct"]), p["issue_channel"] or p["issue_medium"] or "-"]
              for p in d["added"]], align=["c", "l", "r", "r", "l"])
+    if d["renamed"]:
+        D.note("※ 이름 변경: 시설명·소분류가 같은 종료 상품이 있어 상품명만 바뀌어 다시 올라온 것으로 보이는 상품 ("
+               + "; ".join(f"{r['name']} → {a['name']}" for r, a in d["renamed"]) + ")")
     D.sub("2-3.", f"판매가 끝난 상품 ({len(d['removed'])}개)")
-    D.p(f"{short(old_day)} 목록에 있었으나 {short(today)} 목록에서 빠진 상품. 직전 유효기간이 9월·10월에 끝난 상품이 대부분이며, "
-        "씨랄라 워터파크와 경주 뽀로로아쿠아빌리지 워터파크가 포함됨.")
+    rm = d["removed"]
+    ended = sum(1 for p in rm if p["valid_to"] and p["valid_to"] < today.isoformat())
+    rm_wp = [p["name"] for p in rm if any(x[0] == "워터파크" for x in p["cats"]) and id(p) not in ren_old]
+    D.p(f"{short(old_day)} 목록에 있었으나 {short(today)} 목록에서 빠진 상품. {len(rm)}개 중 {ended}개는 직전 유효기간이 "
+        f"{short(today)} 이전에 끝난 상품"
+        + (f"이고, {len(d['renamed'])}개는 이름을 바꿔 다시 올라온 것으로 보임" if d["renamed"] else "")
+        + (f". 워터파크는 {', '.join(rm_wp)}이 빠짐." if rm_wp else "."))
     D.table(["카테고리", "상품", "직전 판매가", "직전 할인율", "직전 유효기간 종료"],
-            [[p["cat2"], pname(p), won(p["sale_price"]), pct(p["discount_pct"]), p["valid_to"] or "-"]
+            [[p["cat2"], pname(p) + (" " + tag("t2", "이름 변경") if id(p) in ren_old else ""), won(p["sale_price"]),
+              pct(p["discount_pct"]), p["valid_to"] or "-"]
              for p in sorted(d["removed"], key=lambda p: p["valid_to"] or "")], align=["c", "l", "r", "r", "c"])
     D.sub("2-4.", f"대표가격·할인율이 바뀐 상품 ({len(d['changed'])}개)")
     ch_rows = sorted(d["changed"], key=lambda x: (x[1]["discount_pct"] or 0) - (x[0]["discount_pct"] or 0), reverse=True)
     D.table(["상품", "직전", "현재", "할인율 변화"],
             [[pname(n), f"{won(o['sale_price'])} · {pct(o['discount_pct'])}", f"{won(n['sale_price'])} · {pct(n['discount_pct'])}",
               f"{n['discount_pct'] - o['discount_pct']:+d}%p"] for o, n in ch_rows], align=["l", "r", "r", "r"])
-    D.note("※ 대표가격은 첫 번째 옵션 기준. 시즌 권종이 바뀌거나 옵션 순서가 바뀌면 같은 시설이라도 값이 달라짐 "
-           "(예: 클럽디오아시스는 9월 단일권이 빠지고 10회권만 남음)")
+    basis_ch = [n for o, n in d["changed"] if o["basis"] != n["basis"]]
+    D.note("※ 대표가격은 첫 번째 옵션 기준. 시즌 권종이 바뀌거나 옵션 순서가 바뀌면 같은 시설이라도 값이 달라짐. "
+           f"{len(d['changed'])}개 중 {len(basis_ch)}개는 대표 권종 자체가 바뀜")
 
     # 03 카테고리
     D.chapter(3, "카테고리별 할인율 현황")
@@ -250,7 +283,8 @@ def build(c):
     # 04 지역
     D.chapter(4, "지역별 판매 상품 분포")
     D.sub("4-1.", "권역 × 대분류 상품 수")
-    main_c = ["테마파크", "워터파크", "레져", "공연", "숙박"]
+    c1cnt = Counter(x[0] for p in prods for x in {y[0]: y for y in p["cats"]}.values())
+    main_c = [k for k, v in c1cnt.most_common() if v >= 3][:6]
     rows = []
     for g in A.GWON_ORDER:
         m = c["mat"].get(g)
@@ -258,8 +292,8 @@ def build(c):
             continue
         etc = sum(v for k, v in m.items() if k not in main_c)
         rows.append([g] + [m.get(k, 0) or "·" for k in main_c] + [etc or "·", sum(m.values())])
-    D.table(["권역"] + main_c + ["기타", "합계"], rows, align=["l"] + ["r"] * 7)
-    D.note("※ 여러 지역에 걸친 상품(예: [서울/천안])은 해당 권역마다 1개씩 셈. 기타 = 전시·의료·자동차·푸드")
+    D.table(["권역"] + main_c + ["기타", "합계"], rows, align=["l"] + ["r"] * (len(main_c) + 2))
+    D.note("※ 여러 지역에 걸친 상품(예: [서울/천안])은 해당 권역마다 1개씩 셈. 기타 = " + "·".join(k for k in c1cnt if k not in main_c))
     D.p("시도별: " + ", ".join(f"{k} {v}개" for k, v in c["sido_cnt"].most_common()) + ". **전북은 0개**.")
     D.sub("4-2.", f"충남 판매 상품 ({len(cn)}개)")
     D.table(["카테고리", "상품", "정상가", "판매가", "할인율", "발송채널"],
@@ -289,9 +323,11 @@ def build(c):
     D.chapter(6, "유효기간")
     soon = sorted(c["soon"], key=lambda x: x[1])
     D.sub("6-1.", f"30일 안에 판매가 끝나는 상품 ({len(soon)}개)")
-    end_nov = sum(1 for p, _ in soon if p["valid_to"].endswith("-11-30"))
+    top_end, end_n = Counter(p["valid_to"] for p, _ in soon).most_common(1)[0] if soon else ("", 0)
+    te = A.date.fromisoformat(top_end) if top_end else today
+    nxt = te + timedelta(days=1)
     D.p(f"{dot(today)} 기준. 유효기간 종료일은 옵션 종료일 중 가장 늦은 날. "
-        f"{len(soon)}개 중 {end_nov}개가 11월 30일에 끝나므로 12월 재오픈 여부를 다시 확인해야 함. "
+        f"{len(soon)}개 중 {end_n}개가 {te.month}월 {te.day}일에 끝나므로 {nxt.month}월 재오픈 여부를 다시 확인해야 함. "
         f"기간이 지났는데 판매 중인 상품은 {len(c['expired'])}개.")
     D.table(["카테고리", "상품", "종료일", "남은 일수"],
             [[p["cat2"], pname(p), p["valid_to"], f"{dd}일"] for p, dd in soon], align=["c", "l", "c", "r"])
@@ -330,8 +366,6 @@ def build(c):
             align=["l", "c", "r", "r", "c", "l"])
     D.note("※ 옵션별 가격(대소·주중/주말)은 엑셀 '워터파크' 시트와 nextgate_options.csv 참고")
     D.sub("8-2.", "과거 매출 상위 10곳 판매 여부")
-    old_wtop = {n: [p for p in old_p if re.search(pat, p["name"] + " " + p["vendor_name"]) and any(x[0] == "워터파크" for x in p["cats"])]
-                for n, pat in A.WATERPARK_TOP10}
     rows = []
     for i, (n, hit) in enumerate(wtop, 1):
         before = "판매" if old_wtop[n] else "미판매"
@@ -357,12 +391,16 @@ def build(c):
 
     D.sub("9-2.", "넥스트에너지가 비어 있는 지역·카테고리")
     honam = [p for p in prods if "호남" in p["gwon"]]
+    winter = [p for p in prods if any(re.search("스키|눈썰매|스노우", x[1]) for x in p["cats"])]
+    n_sub = len({x for p in prods for x in p["cats"]})
     cn_cat = Counter(x[0] for p in cn for x in p["cats"])
     D.ul([
         f"**전북 0개**: 호남 전체 {len(honam)}개({', '.join(pname(p) for p in honam)})뿐. 전북은 경쟁 상품이 없는 공백 지역",
         f"**충남 {len(cn)}개**: " + ", ".join(f"{k} {v}개" for k, v in cn_cat.most_common())
         + ". 공연·전시·레져 상품 없음",
-        "**겨울 시즌 상품 없음**: 소분류 15개에 스키·눈썰매·캠핑 소분류가 없음. 12월 이후 신규 개설 여부는 재수집으로 확인 필요 (추정)",
+        (f"**겨울 시즌 상품 {len(winter)}개 신설**: " + ", ".join(f"{pname(p)} {pct(p['discount_pct'])}" for p in winter)
+         + f". 충청·호남·제주에는 없음" if winter else
+         f"**겨울 시즌 상품 없음**: 소분류 {n_sub}개에 스키·눈썰매·캠핑 소분류가 없음 (추정)"),
     ])
 
     D.sub("9-3.", "직계약 우선 후보")
@@ -372,9 +410,9 @@ def build(c):
     D.ol([
         (f"미판매 상위 워터파크: {', '.join(miss)}", [
             "넥스트에너지 채널에 상품이 없어 경쟁 없이 제안 가능",
-            f"씨랄라는 {short(old_day)}에 {won(old_wtop['씨랄라'][0]['sale_price'])}({pct(old_wtop['씨랄라'][0]['discount_pct'])})에 판매하다 빠짐"
-            if old_wtop.get("씨랄라") else "씨랄라는 판매 이력 없음",
-        ]),
+        ] + [f"{n}는 {short(old_day)}에 {won(old_wtop[n][0]['sale_price'])}({pct(old_wtop[n][0]['discount_pct'])})에 판매하다 빠짐"
+             for n in miss if old_wtop[n]]
+          + ([f"{', '.join(n for n in miss if not old_wtop[n])}는 {short(old_day)}에도 판매하지 않음"] if any(not old_wtop[n] for n in miss) else [])),
         (f"공룡월드 체인 {len(dino)}곳 (엘에스컴퍼니 발권)", [
             f"평균 할인율 {st.mean(p['discount_pct'] for p in dino):.1f}%로 테마파크 기준선({pct(gmed(('테마파크', '테마파크')))}) 수준",
             "충남 지점: " + ", ".join(pname(p) for p in dino if "충남" in p["sido"]) + " → 1차 공략 지역과 겹침",
@@ -390,21 +428,42 @@ def build(c):
         f"{', '.join(miss)} 영업 접촉 일정 수립",
         "공룡월드 체인(아산·천안 포함) 직계약 제안서 작성: 할인율 기준선 이상으로 설계",
         "전북 1차 상품 구성안 작성 (경쟁 상품 0개)",
-        f"12월 첫 주 재수집: 11월 30일 종료 {end_nov}개 상품의 재오픈 여부와 겨울 시즌 상품 개설 확인",
+        f"{nxt.month}월 첫 주 재수집: {te.month}월 {te.day}일 종료 {end_n}개 상품의 재오픈 여부 확인",
     ], cls="check")
 
-    # 10 참고
-    D.chapter(10, "수집 방법·참고자료")
+    # 10 분야별 시설 목록
+    D.chapter(10, "분야별 시설 목록")
+    D.p(f"{dot(today)} 판매 중인 상품 {len(prods)}개를 분야(대분류·소분류)별로 정리. 시설명은 상품 상세의 업체 정보 기준. "
+        "여러 분야에 걸친 상품은 분야마다 1번씩 실음.")
+    frows = A.facility_rows(prods)
+    order1 = list(dict.fromkeys(r[0] for r in frows))
+    k = 0
+    for c1 in order1:
+        for c2 in dict.fromkeys(r[1] for r in frows if r[0] == c1):
+            g = [r[2] for r in frows if r[0] == c1 and r[1] == c2]
+            k += 1
+            D.sub(f"10-{k}.", f"{c2 if c2 == c1 else f'{c1} · {c2}'} ({len(g)}개)")
+            D.table(["시설명", "상품", "시도", "판매가", "할인율", "발송채널"],
+                    [[p["vendor_name"] or "-", pname(p), "/".join(p["sido"]),
+                      won(p["sale_price"]) if p["priced"] else "-", pct(p["discount_pct"]) if p["priced"] else "-",
+                      p["issue_channel"] or p["issue_medium"] or "-"] for p in g],
+                    widths=["150px", None, "52px", "78px", "52px", "96px"], align=["l", "l", "c", "r", "r", "l"], cls="fac")
+    D.note("※ 판매가·할인율은 대표가격(첫 번째 옵션) 기준. '-'는 광고상품 등 가격이 없는 상품. 원자료: 엑셀 '분야별시설목록' 시트")
+
+    # 11 참고
+    rq = req_stats()
+    D.chapter(11, "수집 방법·참고자료")
     D.dl([
-        ("수집 방식", "사이트 공개 목록(cartListAjax)과 상품 상세(cartProduct)만 조회. 읽기 전용"),
-        ("요청 수", "109건 (목록 16건, 상세 91건, 입장 2건), 간격 2~3초, 동시 1건, 실패 0건"),
+        ("수집 경로", f"{ENTRY} → 상품 목록(cartListAjax, 전체 1회 + 소분류별) → 상품 상세(cartProduct, 상품별 1회)"),
+        ("수집 방식", "사이트 공개 목록과 상품 상세만 조회. 읽기 전용"),
+        ("요청 수", f"{rq['total']}건 (입장 {rq['entry']}건, 목록 {rq['lst']}건, 상세 {rq['det']}건), 간격 2~3초, 동시 1건, 실패 {rq['bad']}건"),
         ("보내지 않은 요청", "조회수 증가, 장바구니, 재고 확인, 주문, 로그인, 문의 작성"),
         ("검증", f"목록과 상세의 상품명·대표가격·옵션 수 교차검증 불일치 0건 ({len(prods)}개)"),
         ("원자료", "nextgate/data/nextgate_products.csv · nextgate_options.csv · nextgate_products.xlsx"),
     ])
     refs = [
         ("1", f"(주)넥스트에너지 판매사이트 (수집 {dot(today)})", "https://nextgate.kr/", "nextgate.kr"),
-        ("2", f"넥스트에너지 판매상품 분석 보고서 v1.0 (수집 {dot(old_day)})", None, "nextgate/data/archive"),
+        ("2", f"넥스트에너지 판매상품 분석 보고서 v2.0 (수집 {dot(old_day)})", None, "nextgate/data/archive"),
         ("3", "작업지시서 「넥스트에너지 판매사이트 상품 수집·분석」 (과거 워터파크 매출 순위)", None, "내부 자료"),
     ]
     D.html.append('<ul class="refs">' + "".join(
@@ -457,6 +516,13 @@ body{margin:0;background:var(--desk);color:var(--body);font-family:var(--font);w
 .tb .by b{font-size:14px;font-weight:800;color:var(--main)}
 .tb .by i{font-style:normal;font-size:12px;font-weight:500;color:var(--black)}
 .tb + .ch{margin-top:12px}
+.tb .src{display:flex;gap:8px;align-items:baseline;margin-top:2px;font-size:12px;line-height:1.7;color:var(--g1)}
+.tb .src b{font-size:14px;font-weight:800;color:var(--main);flex:none}
+.tb .src a{color:var(--g1);text-decoration:none;border-bottom:1px solid var(--line2)}
+.tbl.fac{font-size:12.5px}
+.tbl.fac td{padding:8px 10px}
+.pb.tight .tbl.fac td{padding:6px 10px}
+.tbl.fac td:first-child{white-space:normal}
 
 /* 장·소제목 */
 .ch{position:relative;display:flex;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line2);margin-top:8px}
@@ -637,7 +703,9 @@ def render_html(D, today, font_dir, logo=None, symbol=None):
     title_words = DOC.rsplit(" ", 1)
     tb = (f'<div class="tb"><div class="ar">»»»</div><h1>{e(title_words[0])} <em>{e(title_words[1])}</em></h1>'
           f'<div class="by"><span><b>작성</b><i>{e(COMPANY)} {e(AUTHOR)}</i></span>'
-          f'<span><b>작성일</b><i>{dot(today)}</i></span></div></div>')
+          f'<span><b>작성일</b><i>{dot(today)}</i></span></div>'
+          f'<div class="src"><b>수집 경로</b><span><a href="{ENTRY}" target="_blank" rel="noopener">{e(ENTRY)}</a>'
+          f' → 상품 목록(cartListAjax) → 상품 상세(cartProduct)<br>수집일 {dot(today)} · 공개 정보만 읽기 전용으로 조회</span></div></div>')
     logo_html = f'<img class="logo" src="{logo}" alt="모두패스">' if logo else '<span class="logo-slot"></span>'
     sym_html = f'<img src="{symbol}" alt="">' if symbol else ""
     page_tpl = (f'<template id="tpl"><section class="page"><div class="tab"></div>'
@@ -701,6 +769,7 @@ def main():
     out = EXPORT / f"약식 보고서 - {DOC}.html"
     out.write_text(render_html(D, c["today"], a.fonts, datauri(a.logo), datauri(a.symbol)))
     md = [f"# {DOC} v{VERSION}", "", f"- 작성: {COMPANY} {AUTHOR}", f"- 작성일: {dot(c['today'])}",
+          f"- 수집 경로: {ENTRY} → 상품 목록(cartListAjax) → 상품 상세(cartProduct) (수집일 {dot(c['today'])})",
           f"- 형태: 약식 보고서 (디자인 문서: 약식 보고서 - {DOC}.html / PDF)", ""] + D.md
     md += appendix(c)
     (EXPORT / f"{DOC}_v{VERSION}.md").write_text("\n".join(md))
@@ -712,20 +781,23 @@ def main():
 
 def appendix(c):
     d = c["diff"]
+    rq = req_stats()
     L = ["## 부록 A. 미결 검토 사항", ""]
     L.append(A.table(["항목", "내용", "상태"], [
         ["로고", "가로형 로고·심벌 파일을 받지 못해 머리글 로고 자리는 비워 두고, 하단은 회사명 글자만 표기", "파일 필요"],
         ["과거 워터파크 매출 순위", "작업지시서 제공 정보(수집 데이터 아님)", "출처 확인 필요"],
-        ["겨울 시즌 상품 공백", "스키·눈썰매 소분류 부재에서 나온 추정. 12월 재수집으로 확인", "추정"],
+        ["시설명", "상품 상세의 업체명(vendor_name) 그대로. 운영사명·지점명이 섞여 있어 시설 단위 정리 필요", "검증 필요"],
+        ["이름 변경 판정", f"시설명·소분류가 같은 종료·신규 상품 {len(d['renamed'])}쌍을 이름 변경으로 표시(집계는 신규·종료 그대로)", "기준 확인 필요"],
         ["광고상품 6개", "외부 상담 연결 상품이라 가격 통계에서 제외", "기준 확인 필요"],
         ["대인·주말 판정", "옵션 권종 구분(대소·주중/주말)과 옵션명으로 자동 판정. 사이트 권종 표기 오류 가능(예: 썬밸리 소인권이 '대인'으로 등록)", "검증 필요"],
         ["같은 상품 판정", f"지역 태그+상품명 일치 기준. 상품 번호가 바뀐 상품 {len(d['new_id'])}개 포함", "기준 확인 필요"],
     ]))
     L += ["", "## 부록 B. 계산 검증 결과", ""]
     L.append(A.table(["검증 항목", "결과"], [
-        ["수집 요청", "109건 모두 HTTP 200, 실패 0건. 조회수·장바구니·재고확인 요청 0건"],
+        ["수집 요청", f"{rq['total']}건 중 HTTP 200 아닌 응답 {rq['bad']}건. 조회수·장바구니·재고확인 요청 0건"],
+        ["분야별 시설 목록", f"목록 행 수 {len(A.facility_rows(c['prods']))}행 = 상품별 분야 수 합계 {sum(len(p['cats']) for p in c['prods'])}행"],
         ["상세 HTML ↔ 목록 JSON 교차검증", f"상품명·대표가격·옵션 수 불일치 0건 ({len(c['prods'])}개)"],
-        ["소분류 합계", f"소분류 15개 목록 합계 {len(c['prods'])}개 = 전체 목록 {len(c['prods'])}개"],
+        ["소분류 합계", f"소분류 {len({x for p in c['prods'] for x in p['cats']})}개 목록 합계 {len(c['prods'])}개 = 전체 목록 {len(c['prods'])}개"],
         ["직전 수집 대비", f"{len(d['old_p'])} − 종료 {len(d['removed'])} + 신규 {len(d['added'])} = {len(d['old_p']) - len(d['removed']) + len(d['added'])}개 (현재 {len(c['prods'])}개와 일치)"],
         ["PDF 출력", "쪽마다 본문 넘침 0px 확인 후 출력, Pretendard 내장"],
     ]))

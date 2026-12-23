@@ -941,11 +941,13 @@ function submitNotice(count)
 				            
 								<li class="li_item" onclick="categorySearch('삼성미라클안과')" >삼성미라클안과</li>
 							
-								<li class="li_item" onclick="categorySearch('워터파크')" >워터파크</li>
-							
 								<li class="li_item" onclick="categorySearch('숙박')" >숙박</li>
 							
+								<li class="li_item" onclick="categorySearch('스노우파크')" >스노우파크</li>
+							
 								<li class="li_item" onclick="categorySearch('테마파크')" >테마파크</li>
+							
+								<li class="li_item" onclick="categorySearch('워터파크')" >워터파크</li>
 							
 								<li class="li_item" onclick="categorySearch('공연')" >공연</li>
 							
@@ -1014,10 +1016,10 @@ function submitNotice(count)
 	                <p class="tit_01">한강에서 펼쳐지는 이색 경험!</p>
 	                <p class="detail_tit">[여의도] 선셋 크루즈</p>
 	                <p class="pre_price">정상가 <span style="text-decoration:line-through">17,900원</span></p>
-	                <p class="detail_price">판매가 13,900원<span style="font-weight:400;font-size:18px;color:#333333;letter-spacing:-0.02em;margin:0 20px;">([여의도] 선셋 크루즈 소인이용권(~12/31) 기준)</span></p>
+	                <p class="detail_price">판매가 13,900원<span style="font-weight:400;font-size:18px;color:#333333;letter-spacing:-0.02em;margin:0 20px;">([여의도] 선셋 크루즈 소인이용권(~27/1/31) 기준)</span></p>
 <!-- 	                 option_hide-->
 	                <div id="normal_option" class=" "> 
-	                	<p class="option">유효기간 | 2026-11-01 ~ 2026-12-31</p>
+	                	<p class="option">유효기간 | 2026-11-01 ~ 2027-01-31</p>
 	                	
 		                <!-- 구매 -->
 		                <form action="cartOrder" id="orderDirect" method="post">
@@ -1035,7 +1037,7 @@ function submitNotice(count)
 													data-discount="22" 
 													data-min_ticket_unit="1"
 													value="13900">
-														[여의도] 선셋 크루즈 소인이용권(~12/31)
+														[여의도] 선셋 크루즈 소인이용권(~27/1/31)
 											</option>
 										
 											<option data-id="4391934" 
@@ -1043,7 +1045,7 @@ function submitNotice(count)
 													data-discount="23" 
 													data-min_ticket_unit="1"
 													value="19900">
-														[여의도] 선셋 크루즈 대인이용권(~12/31)
+														[여의도] 선셋 크루즈 대인이용권(~27/1/31)
 											</option>
 										
 			                        </select>
@@ -1137,17 +1139,17 @@ function submitNotice(count)
 							
 						</ul>
 					
-						<div class="accordion" onclick="categorySearch('워터파크')" >워터파크</div>
-						<ul>	
-							
-								<li><a href="javascript:categorySubSearch('워터파크', '워터파크')" >워터파크</a></li>
-							
-						</ul>
-					
 						<div class="accordion" onclick="categorySearch('숙박')" >숙박</div>
 						<ul>	
 							
 								<li><a href="javascript:categorySubSearch('숙박', '숙박')" >숙박</a></li>
+							
+						</ul>
+					
+						<div class="accordion" onclick="categorySearch('스노우파크')" >스노우파크</div>
+						<ul>	
+							
+								<li><a href="javascript:categorySubSearch('스노우파크', '스키/눈썰매/아이스링크')" >스키/눈썰매/아이스링크</a></li>
 							
 						</ul>
 					
@@ -1159,6 +1161,13 @@ function submitNotice(count)
 								<li><a href="javascript:categorySubSearch('테마파크', '놀이공원')" >놀이공원</a></li>
 							
 								<li><a href="javascript:categorySubSearch('테마파크', '아쿠아리움')" >아쿠아리움</a></li>
+							
+						</ul>
+					
+						<div class="accordion" onclick="categorySearch('워터파크')" >워터파크</div>
+						<ul>	
+							
+								<li><a href="javascript:categorySubSearch('워터파크', '워터파크')" >워터파크</a></li>
 							
 						</ul>
 					
@@ -1873,7 +1882,7 @@ function submitNotice(count)
 		            <div class="contents_box">
 		                <section>
 		                    <h3 style="margin-top: 0;">▷ 상품 기본정보</h3>
-		                    <p>[필독!! 발송정보]<br><br><br>◇ 예약 필수 상품 : 모바일 이용권 수신 후 직접 예약해주셔야 하며, 결제 내역으로는 이용 불가합니다.<br><br>　<span style="color: rgb(255, 0, 0); font-size: 13pt;"><strong><u>※ 사전예약 필수 : 구매 당일 날짜는 예약이 불가합니다.</u></strong></span><br><br>　<span style="color: rgb(255, 0, 0); font-size: 13pt;"><strong><u>※ 예약 시 대표자 및 일행정보 기입 필수 → 탑승 시 예약 대표자 성함 및 연락처를 확인합니다.(대표자 및 일행 신분증을 지참해주세요!)</u></strong></span><br><br><span style="color: rgb(255, 0, 0); font-size: 13pt;"><strong><u>[취소/환불규정]</u></strong></span><br><br>※ 업체 확인 후 취소가 완료되는 상품입니다.<br>※ 영업일(주말, 공휴일 제외) 16시 기준으로 취소 위약금이 부과됩니다.<br>- 지정한 날짜 1일 전 16시 이전 접수 시 100% 환불 가능합니다.<br>※ 16시 이후 일괄 사용처리되므로 취소 접수 불가합니다.<br>※ 토,일,월 이용 고객은 금요일 16시까지 취소해야 환불 가능하며,<br>금요일이 공휴일일 경우 목요일 16시까지 취소해야 환불 가능합니다.<br>- 재입장 불가합니다.<br>- 사용 후 부분취소 및 환불 불가합니다.<br><br>[필독!! 이용정보]<br><br>◆ 유효 기간 : ~ 2026년 12월 31일까지 <br><br>◆ 이용 업체 : LS컴퍼니<br>◆ 구매 수량 : 1인당 10매까지 구입 가능<br>◆ 이용 방법 : 구매 후 발송되는 알림톡 내 링크를 통해 사전예약 후 이용 가능(재발송 가능 상품)<br>★ 구매당일 이용불가<br>◆ 권종 구분 : 주중/주말/공휴일 구분없이 1인 1매 (24개월 미만 아기는 보호자 신분증 및 확인서류 지참시에만 무료 이용 가능!!)<br>★ 대인권 및 소인권 옵션 확인 후 구매해주시기 바랍니다.<br>　※ 대인 : 중학생 이상 / 소인 : 24개월 ~ 초등학생<br>◆ 추가 할인 : 해당 상품은 할인 가격으로 판매되는 상품으로 추가 할인을 받으실 수 없습니다.<br>◆ 컨텐츠 내 크루즈 운행안내 시간 참고하시어 예약 부탁드립니다.<br>◆ 유선 및 도선 사업 법에 의해 승선하시는 모든 분들(성인만) 신분증 지참 필수입니다. (현장확인)<br>◆ 미성년자는 동승 보호자의 신분증만 확인합니다.<br>◆ 탑승 전, 매표소에 방문하여 승선신고서 작성 후 티켓을 수령해주시기 바랍니다. (온라인 예약자도 필수)<br>◆ 매표소 미 방문 및 티켓 미 수령 시 크루즈 탑승이 불가하며, 발권을 위해 최소 30분 전 매표소 방문 바랍니다.<br>◆ 승선 전 신분증 지참 및 승선신고서 작성 필수입니다.<br>◆ 주차확인은 매표소에서 승선신고서 내 차량번호 기재 시, 이용당일 자정까지 무료입니다. ('여의도 제 1주차장'만 무료주차가능)<br>◆ 이용 인원에 따라 대기시간이 지연될 수 있습니다.<br>◆ 강풍, 폭설 등 기상악화로 인한 결항 확정 시 날짜 변경, 취소가 가능합니다. (사전 개별 통보)<br>◆ 선박사정에 의해 운항스케줄이 개정 될수 있으니 양해부탁드립니다.<br>◆ 당일 예약 취소변경은 공석운항 수수료로 인해 환불이 불가합니다.<br>◆ 선박 변경으로 인해 모든 휠체어 및 유모차 승선이 불가하며, 선착장 내 보관장소에 보관 후 탑승하실 수 있습니 다.<br>◆ 최소 인원(20명 미만) 미달로 인한 결항 시, 고객님께 문자 또는 유선 안내 드리며 100% 환불 또는 이용날짜 변경이 가능합니다.<br><br>☎고객센터 연락처 : 02-536-0836<br>운영시간 [주중 및 주말 동일]<br>● 오전 10시 ~ 오후 4시<br>● 점심시간 : 12:00 ~13:00<br><br>※ 취소 및 환불문의<br>▷ 취소 및 환불 요청은 주중에 유선으로만 가능합니다.(취소 및 환불 요청 고객센터 ☎ 02-536-0836)<br>→ 토요일 및 일요일 그리고 공휴일은 제외</p>
+		                    <p>[필독!! 발송정보]<br><br><br>◇ 예약 필수 상품 : 모바일 이용권 수신 후 직접 예약해주셔야 하며, 결제 내역으로는 이용 불가합니다.<br><br>　<span style="color: rgb(255, 0, 0); font-size: 13pt;"><strong><u>※ 사전예약 필수 : 구매 당일 날짜는 예약이 불가합니다.</u></strong></span><br><br>　<span style="color: rgb(255, 0, 0); font-size: 13pt;"><strong><u>※ 예약 시 대표자 및 일행정보 기입 필수 → 탑승 시 예약 대표자 성함 및 연락처를 확인합니다.(대표자 및 일행 신분증을 지참해주세요!)</u></strong></span><br><br><span style="color: rgb(255, 0, 0); font-size: 13pt;"><strong><u>[취소/환불규정]</u></strong></span><br><br>※ 업체 확인 후 취소가 완료되는 상품입니다.<br>※ 영업일(주말, 공휴일 제외) 16시 기준으로 취소 위약금이 부과됩니다.<br>- 지정한 날짜 1일 전 16시 이전 접수 시 100% 환불 가능합니다.<br>※ 16시 이후 일괄 사용처리되므로 취소 접수 불가합니다.<br>※ 토,일,월 이용 고객은 금요일 16시까지 취소해야 환불 가능하며,<br>금요일이 공휴일일 경우 목요일 16시까지 취소해야 환불 가능합니다.<br>- 재입장 불가합니다.<br>- 사용 후 부분취소 및 환불 불가합니다.<br><br>[필독!! 이용정보]<br><br>◆ 유효 기간 : ~ 2027년 1월 31일까지 <br><br>◆ 이용 업체 : LS컴퍼니<br>◆ 구매 수량 : 1인당 10매까지 구입 가능<br>◆ 이용 방법 : 구매 후 발송되는 알림톡 내 링크를 통해 사전예약 후 이용 가능(재발송 가능 상품)<br>★ 구매당일 이용불가<br>◆ 권종 구분 : 주중/주말/공휴일 구분없이 1인 1매 (24개월 미만 아기는 보호자 신분증 및 확인서류 지참시에만 무료 이용 가능!!)<br>★ 대인권 및 소인권 옵션 확인 후 구매해주시기 바랍니다.<br>　※ 대인 : 중학생 이상 / 소인 : 24개월 ~ 초등학생<br>◆ 추가 할인 : 해당 상품은 할인 가격으로 판매되는 상품으로 추가 할인을 받으실 수 없습니다.<br>◆ 컨텐츠 내 크루즈 운행안내 시간 참고하시어 예약 부탁드립니다.<br>◆ 유선 및 도선 사업 법에 의해 승선하시는 모든 분들(성인만) 신분증 지참 필수입니다. (현장확인)<br>◆ 미성년자는 동승 보호자의 신분증만 확인합니다.<br>◆ 탑승 전, 매표소에 방문하여 승선신고서 작성 후 티켓을 수령해주시기 바랍니다. (온라인 예약자도 필수)<br>◆ 매표소 미 방문 및 티켓 미 수령 시 크루즈 탑승이 불가하며, 발권을 위해 최소 30분 전 매표소 방문 바랍니다.<br>◆ 승선 전 신분증 지참 및 승선신고서 작성 필수입니다.<br>◆ 주차확인은 매표소에서 승선신고서 내 차량번호 기재 시, 이용당일 자정까지 무료입니다. ('여의도 제 1주차장'만 무료주차가능)<br>◆ 이용 인원에 따라 대기시간이 지연될 수 있습니다.<br>◆ 강풍, 폭설 등 기상악화로 인한 결항 확정 시 날짜 변경, 취소가 가능합니다. (사전 개별 통보)<br>◆ 선박사정에 의해 운항스케줄이 개정 될수 있으니 양해부탁드립니다.<br>◆ 당일 예약 취소변경은 공석운항 수수료로 인해 환불이 불가합니다.<br>◆ 선박 변경으로 인해 모든 휠체어 및 유모차 승선이 불가하며, 선착장 내 보관장소에 보관 후 탑승하실 수 있습니 다.<br>◆ 최소 인원(20명 미만) 미달로 인한 결항 시, 고객님께 문자 또는 유선 안내 드리며 100% 환불 또는 이용날짜 변경이 가능합니다.<br><br>☎고객센터 연락처 : 02-536-0836<br>운영시간 [주중 및 주말 동일]<br>● 오전 10시 ~ 오후 4시<br>● 점심시간 : 12:00 ~13:00<br><br>※ 취소 및 환불문의<br>▷ 취소 및 환불 요청은 주중에 유선으로만 가능합니다.(취소 및 환불 요청 고객센터 ☎ 02-536-0836)<br>→ 토요일 및 일요일 그리고 공휴일은 제외</p>
 		                </section>             
 		                <section>
 		                    <h3 id="details_tab02">▷ 취소˙환불규정을 확인하세요!</h3>
@@ -1891,7 +1900,7 @@ function submitNotice(count)
 	            <div class="contents_box">
 	            	
 	            		
-	            			<img src="https://nextgate.kr/bori/upload/detail/20261104_59111301.jpg">
+	            			<img src="https://nextgate.kr/bori/upload/detail/20261204_52873308.jpg">
 	            		
 	            	
 	                

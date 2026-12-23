@@ -448,7 +448,13 @@ def implications(md, prods, priced, groups, mat, focus, ch, wtop, by_pid):
     only_sudo = [c for c in ("공연", "전시") if all(g == "수도권" for g in mat if mat[g].get(c))]
     n_sub = len({c for p in prods for c in p["cats"]})
     L.append(f"- {'·'.join(only_sudo)}는 수도권에만 있음. " if only_sudo else "- ")
-    L[-1] += (f"수집된 {n_sub}개 소분류에 스키·눈썰매·골프·캠핑·영화 소분류는 없음 (추정: 겨울 시즌 상품 공백).")
+    winter = [p for p in prods if any(re.search("스키|눈썰매|스노우", c[1]) for c in p["cats"])]
+    if winter:
+        L[-1] += (f"수집된 {n_sub}개 소분류 중 겨울 시즌 소분류(스키/눈썰매) {len(winter)}개 상품이 새로 열림"
+                  f"({'·'.join(sorted({g for p in winter for g in p['gwon']}, key=GWON_ORDER.index))}). "
+                  "골프·캠핑·영화 소분류는 없음.")
+    else:
+        L[-1] += (f"수집된 {n_sub}개 소분류에 스키·눈썰매·골프·캠핑·영화 소분류는 없음 (추정: 겨울 시즌 상품 공백).")
     L.append("")
     L.append("### 발권 대행사를 거치는 상품 중 직계약 후보")
     L.append("")
@@ -497,6 +503,12 @@ def compare(prods, opts, today):
     changed = [(o, n) for o, n in kept
                if (o["discount_pct"], o["sale_price"], o["list_price"]) != (n["discount_pct"], n["sale_price"], n["list_price"])]
     new_id = [(o, n) for o, n in kept if o["product_id"] != n["product_id"]]
+    # 이름만 바뀌어 다시 올라온 것으로 보이는 쌍 (시설명·소분류 일치). 판정은 그대로 두고 표시만 한다.
+    renamed, used = [], set()
+    for r in removed:
+        for a in added:
+            if id(a) not in used and r["vendor_name"] and r["vendor_name"] == a["vendor_name"] and r["cat2"] == a["cat2"]:
+                renamed.append((r, a)); used.add(id(a)); break
     L = [f"## 8. 직전 수집({old_day.isoformat()}) 대비 변동", ""]
     L.append(f"상품 {len(old_p)}개 → {len(prods)}개 ({len(prods) - len(old_p):+d}), "
              f"옵션 {len(old_o)}개 → {len(opts)}개 ({len(opts) - len(old_o):+d}). "
@@ -528,7 +540,12 @@ def compare(prods, opts, today):
         L.append("")
         L.append("※ 대표가격은 첫 번째 옵션 기준이라, 옵션 순서·시즌 권종이 바뀌면 같은 시설이라도 값이 달라짐.")
         L.append("")
-    return dict(md=L, old_day=old_day, old_p=old_p, old_o=old_o, added=added, removed=removed, changed=changed, new_id=new_id)
+    if renamed:
+        L.append(f"※ 상품명만 바뀌어 다시 올라온 것으로 보이는 상품 {len(renamed)}쌍(시설명·소분류 일치, 신규·종료에 각각 포함): "
+                 + "; ".join(f"{r['name']} → {a['name']}" for r, a in renamed))
+        L.append("")
+    return dict(md=L, old_day=old_day, old_p=old_p, old_o=old_o, added=added, removed=removed, changed=changed, new_id=new_id,
+                renamed=renamed)
 
 
 # ---------- 엑셀 ----------
@@ -556,6 +573,15 @@ PCOLS = ["product_id", "cat1", "cat2", "sido", "gwon", "region", "name", "taglin
 OCOLS = ["product_id", "option_id", "cat1", "cat2", "region", "name", "option", "detail_div", "week_div", "time_div",
          "list_price", "sale_price", "discount_pct", "calc_discount_pct", "min_ticket_unit", "start_div",
          "start_date", "end_div", "end_date", "is_basis"]
+
+
+def facility_rows(prods):
+    """분야(대분류·소분류)별 시설 목록. 여러 분야에 걸친 상품은 분야마다 1번씩. 대분류는 상품 수 순, 소분류 안은 시설명 순."""
+    cnt1 = Counter(c[0] for p in prods for c in p["cats"])
+    cnt2 = Counter(c for p in prods for c in p["cats"])
+    rows = [(c[0], c[1], p) for p in prods for c in p["cats"]]
+    rows.sort(key=lambda r: (-cnt1[r[0]], r[0], -cnt2[(r[0], r[1])], r[1], r[2]["vendor_name"] or r[2]["name"], r[2]["name"]))
+    return rows
 
 
 def build_xlsx(prods, opts, focus, wp, wtop):
@@ -700,6 +726,13 @@ def build_xlsx(prods, opts, focus, wp, wtop):
 
     from openpyxl.workbook.properties import CalcProperties
     wb.calculation = CalcProperties(fullCalcOnLoad=True)
+    wf = wb.create_sheet("분야별시설목록")
+    wf.append(["대분류", "소분류", "시설명", "상품", "시도", "정상가", "판매가", "할인율(%)", "발권 방식", "발송채널", "유효기간 종료"])
+    for c1, c2, p in facility_rows(prods):
+        wf.append([c1, c2, p["vendor_name"], f"[{p['region']}] {p['name']}" if p["region"] else p["name"], "/".join(p["sido"]),
+                   p["list_price"], p["sale_price"], p["discount_pct"], p["issue_type"],
+                   p["issue_channel"] or p["issue_medium"] or "", p["valid_to"]])
+    style_sheet(wf, {"시설명": 26, "상품": 40, "발송채널": 18})
     wb.save(DATA / "nextgate_products.xlsx")
 
 
